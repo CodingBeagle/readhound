@@ -52,7 +52,7 @@ describe('BeagleBuddy quotes', () => {
     const buddy = await renderBuddy()
     const quote = await within(buddy).findByTestId('buddy-quote')
     expect(within(quote).getByRole('status')).toHaveTextContent(/—\s.+, .+/)
-    expect(within(quote).getByRole('link', { name: q.find })).toHaveAttribute('href', expect.stringMatching(/^\/search\?q=/))
+    expect(within(quote).getByRole('link', { name: q.find })).toHaveAttribute('href', expect.stringMatching(/^\/library\?find=/))
 
     const first = shownQuote(buddy)
     await user.click(within(buddy).getByRole('button', { name: /^Zico/ }))

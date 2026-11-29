@@ -4,7 +4,7 @@ test('find a book, add the edition I own and log reading', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('Nothing on the go')).toBeVisible()
 
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Search' }).click()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Library' }).click()
   await page.getByRole('searchbox', { name: 'Search Open Library' }).fill('Froken Smilla')
   await page.getByRole('searchbox', { name: 'Search Open Library' }).press('Enter')
   await page.getByRole('link', { name: /Frøken Smillas fornemmelse for sne/ }).first().click()
@@ -29,7 +29,7 @@ test('find a book, add the edition I own and log reading', async ({ page }) => {
 })
 
 test('add a book by hand and finish it', async ({ page }) => {
-  await page.goto('/search')
+  await page.goto('/library')
   await page.getByRole('searchbox', { name: 'Search Open Library' }).fill('nothing matches this')
   await page.getByRole('searchbox', { name: 'Search Open Library' }).press('Enter')
   await expect(page.getByText('No books found for “nothing matches this”.')).toBeVisible()

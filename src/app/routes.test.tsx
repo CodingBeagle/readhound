@@ -21,11 +21,11 @@ function renderAt(path: string) {
 }
 
 describe('app shell', () => {
-  it('shows the five tabs in order', () => {
+  it('shows the four tabs in order', () => {
     renderAt('/')
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
     const links = Array.from(nav.querySelectorAll('a')).map((a) => a.textContent)
-    expect(links).toEqual(['Home', 'Search', 'Library', 'Stats', 'Profile'])
+    expect(links).toEqual(['Home', 'Library', 'Stats', 'Profile'])
   })
 
   it('opens Home by default and marks it active', () => {

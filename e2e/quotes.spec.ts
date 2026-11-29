@@ -26,7 +26,7 @@ test('Zico shares book quotes on my favourite themes', async ({ page }) => {
 
   // Find this book searches Open Library for it.
   await buddy.getByRole('link', { name: 'Find book on Open Library' }).click()
-  await expect(page).toHaveURL(/\/search\?q=/)
+  await expect(page).toHaveURL(/\/library\?find=/)
 
   // Turning quotes off leaves the buddy to its own lines.
   await page.goto('/profile')
