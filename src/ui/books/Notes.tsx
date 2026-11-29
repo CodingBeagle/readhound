@@ -3,15 +3,20 @@ import { Pencil, Quote, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { useServices } from '@/app/services'
+import { ocrLanguageFor } from '@/domain/ocr'
 import type { Note } from '@/domain/types'
 import { t } from '@/i18n'
 import { Button } from '@/ui/components/ui/button'
 import { Field, Input, Select, Textarea } from '@/ui/components/ui/input'
+import { PageQuotePicker } from '@/ui/quotes/PageQuotePicker'
 
 const b = t.screens.book
 
-/** Notes and quotes for a book, optionally tied to a page, sorted by page. */
-export function Notes({ entryId, pageCount }: { entryId: string; pageCount?: number }) {
+/**
+ * Notes and quotes for a book, optionally tied to a page, sorted by page.
+ * Quotes can be typed or read from a photo of the page.
+ */
+export function Notes({ entryId, pageCount, language, currentPage }: { entryId: string; pageCount?: number; language?: string; currentPage?: number }) {
   const { db, collections } = useServices()
   const notes = useLiveQuery(
     async () =>
@@ -22,6 +27,7 @@ export function Notes({ entryId, pageCount }: { entryId: string; pageCount?: num
   )
   const [editing, setEditing] = useState<string>()
   const [formKey, setFormKey] = useState(0)
+  const [quoteSaved, setQuoteSaved] = useState(false)
 
   return (
     <div className="flex flex-col gap-3">
@@ -61,6 +67,20 @@ export function Notes({ entryId, pageCount }: { entryId: string; pageCount?: num
             ),
           )}
         </ul>
+      )}
+      <PageQuotePicker
+        language={ocrLanguageFor(language)}
+        page={currentPage || undefined}
+        pageCount={pageCount}
+        onSave={async ({ text, page }) => {
+          await collections.addNote(entryId, { kind: 'quote', text, page })
+          setQuoteSaved(true)
+        }}
+      />
+      {quoteSaved && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t.pageQuotes.saved}
+        </p>
       )}
       <NoteForm
         key={formKey}

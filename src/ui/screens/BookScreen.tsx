@@ -98,7 +98,12 @@ export function BookScreen() {
       </Section>
 
       <Section title={b.notes}>
-        <Notes entryId={book.entry.id} pageCount={book.edition.pageCount} />
+        <Notes
+          entryId={book.entry.id}
+          pageCount={book.edition.pageCount}
+          language={book.edition.language}
+          currentPage={book.entry.status === 'reading' ? book.currentPage : undefined}
+        />
       </Section>
 
       <Section title={b.details}>
