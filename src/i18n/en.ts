@@ -155,6 +155,8 @@ export const en = {
     },
     library: {
       title: 'Library',
+      addTitle: 'Add a book',
+      yourBooks: 'Your books',
       empty: 'Your library is empty. Search above or scan a barcode to add your first book.',
       noMatches: 'No books match these filters.',
       all: 'All',

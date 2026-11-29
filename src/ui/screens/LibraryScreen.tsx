@@ -1,4 +1,4 @@
-import { Layers, LayoutGrid, Library as ShelfIcon, List, ScanBarcode, Sparkles, X } from 'lucide-react'
+import { BookPlus, Layers, LayoutGrid, Library as ShelfIcon, List, ScanBarcode, Sparkles, X } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
@@ -125,7 +125,11 @@ export function LibraryScreen() {
           </Button>
         </div>
       </div>
-      <div className="surface mb-4 p-3">
+      <section aria-labelledby="library-add-heading" className="surface mb-6 p-3">
+        <h2 id="library-add-heading" className="mb-2 flex items-center gap-1.5 px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <BookPlus aria-hidden className="size-3.5" />
+          {t.screens.library.addTitle}
+        </h2>
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
             <Input
@@ -156,7 +160,7 @@ export function LibraryScreen() {
             {t.scan.short}
           </Button>
         </div>
-      </div>
+      </section>
       {scanning && <ScanDialog onClose={() => navigate(-1)} onIsbn={(isbn) => navigate(`/add/isbn/${isbn}`, { replace: true })} />}
       {finding ? <BookSearchResults text={findText} /> : libraryContents()}
     </>
@@ -165,8 +169,16 @@ export function LibraryScreen() {
   // A plain function, not a component, so the filter box keeps focus while typing.
   function libraryContents() {
     return (
-      <>
-        <div role="group" aria-label={t.screens.book.statusLabel} className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+      <section aria-labelledby="library-books-heading">
+        {/* The split between adding books and the library itself: a heading with a fading rule. */}
+        <div className="mb-3 flex items-center gap-3">
+          <h2 id="library-books-heading" className="title text-xl">
+            {t.screens.library.yourBooks}
+          </h2>
+          <span aria-hidden className="h-0.5 flex-1 rounded-full bg-gradient-to-r from-primary/50 via-border to-transparent" />
+        </div>
+        {/* Room above and below so the active chip's glow isn't clipped; no scroll bar line under the chips. */}
+        <div role="group" aria-label={t.screens.book.statusLabel} className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4 py-1.5">
           {STATUS_FILTERS.map((f) => (
             <Button
               key={f.value}
@@ -288,7 +300,7 @@ export function LibraryScreen() {
             )}
           </>
         )}
-      </>
+      </section>
     )
   }
 }

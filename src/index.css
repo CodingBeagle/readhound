@@ -464,6 +464,14 @@
   backdrop-filter: var(--surface-blur);
 }
 
+/* Sideways-scrolling chip rows: no scroll bar line under them. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Screen titles and big numbers can carry a gradient. */
 @utility title {
   font-family: var(--font-display);
