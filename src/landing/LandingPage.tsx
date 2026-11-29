@@ -2,6 +2,7 @@ import { BookOpen, Check, Download, Flame, Lock, ScanBarcode, Search, Smartphone
 import { motion, MotionConfig } from 'motion/react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
+import { NO_CLOTHES, resolveLook } from '@/domain/wardrobe'
 import { HoundLogo } from '@/ui/brand/HoundLogo'
 import { BuddyArt } from '@/ui/brand/BeagleBuddy'
 import { playBark, primeBarkAudio } from '@/ui/motion/bookAddedBark'
@@ -330,19 +331,21 @@ function CheerVisual() {
   )
 }
 
+const DAY = { festive: false, phase: 'day' } as const
+
 function OutfitsVisual() {
   return (
     <div className="landing-card landing-outfits" aria-hidden>
       <figure>
-        <HoundLogo className="size-24" />
+        <HoundLogo className="size-24" look={resolveLook({ hat: 'beret', glasses: 'reading', outfit: 'bowtie' }, DAY)} />
         <figcaption>{l.outfits.day}</figcaption>
       </figure>
       <figure>
-        <HoundLogo className="size-24" outfit="pyjamas" />
+        <HoundLogo className="size-24" look={resolveLook(NO_CLOTHES, { festive: false, phase: 'evening' })} />
         <figcaption>{l.outfits.night}</figcaption>
       </figure>
       <figure>
-        <HoundLogo className="size-24" outfit="santa" />
+        <HoundLogo className="size-24" look={resolveLook(NO_CLOTHES, { festive: true, phase: 'day' })} />
         <figcaption>{l.outfits.december}</figcaption>
       </figure>
       <div className="landing-snow" />

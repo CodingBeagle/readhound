@@ -522,6 +522,32 @@ export const en = {
     homeBannerAction: 'Take a look',
   },
   bark: { woof: 'Woof!' },
+  wardrobe: {
+    title: 'Zico’s wardrobe',
+    intro: 'Pick a hat, glasses and an outfit for Zico. He wears them everywhere he shows up in Readhound.',
+    open: 'Zico’s wardrobe',
+    openShort: 'Wardrobe',
+    profileHint: 'Dress Zico in a hat, glasses and an outfit of your choice.',
+    preview: 'Zico in his outfit',
+    none: 'None',
+    slots: { hat: 'Hat', glasses: 'Glasses', outfit: 'Outfit' },
+    items: {
+      wizard: 'Wizard hat',
+      beret: 'Beret',
+      reading: 'Reading glasses',
+      shades: 'Sunglasses',
+      jumper: 'Cosy jumper',
+      bowtie: 'Bow tie',
+    },
+    reset: 'Take it all off',
+    /** Shown when a seasonal outfit covers some of the reader's picks right now. */
+    seasonal: {
+      santa: 'It’s December, so Zico wears his Santa hat instead of other hats this month.',
+      bedtime: 'It’s bedtime, so Zico is in his pyjamas and nightcap until 06:00. Your picks are back in the morning.',
+      bedtimeSanta: 'It’s bedtime, so Zico is in his Christmas pyjamas until 06:00. Your picks are back in the morning.',
+      asleep: 'Zico is fast asleep, so his glasses are off until 06:00.',
+    },
+  },
   quoteThemes: {
     wisdom: 'Wisdom',
     love: 'Love',
