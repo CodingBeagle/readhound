@@ -3,7 +3,7 @@ import { expect, test } from './fixtures.ts'
 test('Zico shares book quotes on my favourite themes', async ({ page }) => {
   // 2 March 2026 is a day the buddy opens with a quote.
   await page.clock.setFixedTime(new Date('2026-03-02T12:00:00'))
-  await page.goto('/profile')
+  await page.goto('/profile?tab=look')
   const section = page.locator('section', { has: page.getByRole('heading', { name: 'Zico’s book quotes' }) })
   await expect(section.getByRole('switch', { name: 'Share quotes from classic books' })).toBeChecked()
   await expect(section.getByRole('button', { name: 'All themes' })).toHaveAttribute('aria-pressed', 'true')
@@ -29,7 +29,7 @@ test('Zico shares book quotes on my favourite themes', async ({ page }) => {
   await expect(page).toHaveURL(/\/library\?find=/)
 
   // Turning quotes off leaves the buddy to its own lines.
-  await page.goto('/profile')
+  await page.goto('/profile?tab=look')
   const toggle = section.getByRole('switch', { name: 'Share quotes from classic books' })
   await toggle.click()
   await expect(toggle).not.toBeChecked()

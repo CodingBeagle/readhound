@@ -46,7 +46,7 @@ test('the demo profile can force December mode on', async ({ page }) => {
   await expect(page.getByTestId('buddy-art')).toBeVisible()
   await expect(page.getByTestId('santa-hat')).toHaveCount(0)
 
-  await page.goto('/profile')
+  await page.goto('/profile?tab=about')
   const toggle = page.getByRole('switch', { name: 'December mode' })
   await expect(toggle).not.toBeChecked()
   await toggle.click()
@@ -61,6 +61,6 @@ test('the demo profile can force December mode on', async ({ page }) => {
   await page.getByRole('button', { name: 'Leave demo mode' }).first().click()
   await expect(page.getByText('Demo mode: sample data')).toHaveCount(0)
   await expect(page.getByTestId('santa-hat')).toHaveCount(0)
-  await page.goto('/profile')
+  await page.goto('/profile?tab=about')
   await expect(page.getByRole('switch', { name: 'December mode' })).toHaveCount(0)
 })

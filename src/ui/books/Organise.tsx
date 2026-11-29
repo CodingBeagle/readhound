@@ -10,6 +10,7 @@ import { genreBookOf } from '@/ui/genres/genreText'
 import { GenreSuggestionChips } from '@/ui/genres/GenreSuggestionChips'
 import { useGenreSuggestions } from '@/ui/genres/useGenreSuggestions'
 import { useCollections } from '@/ui/hooks/useCollections'
+import { profileLink } from '@/ui/profile/ProfileTabs'
 
 const b = t.screens.book
 
@@ -67,7 +68,7 @@ export function CollectionPicker(props: {
     return quiet ? null : (
       <p className="text-sm text-muted-foreground">
         {b.noCollections}{' '}
-        <Link to="/profile" className="font-medium text-foreground underline underline-offset-4">
+        <Link to={profileLink('books')} className="font-medium text-foreground underline underline-offset-4">
           {b.manageCollections}
         </Link>
       </p>

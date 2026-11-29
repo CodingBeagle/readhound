@@ -67,7 +67,7 @@ test('add a book by hand and finish it', async ({ page }) => {
 })
 
 test('pick a theme in Profile and keep it after a reload', async ({ page }) => {
-  await page.goto('/profile')
+  await page.goto('/profile?tab=look')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'classic')
   await expect(page.getByRole('radio', { name: /Classic/ })).toBeChecked()
 
