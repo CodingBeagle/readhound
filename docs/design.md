@@ -280,7 +280,7 @@ type EditableField = "title" | "subtitle" | "isbn13" | "isbn10" | "publisher" | 
 
 The fastest way to add a book is to scan the EAN-13 barcode on its back. That barcode *is* the ISBN-13 of the exact edition, which is what Readhound tracks.
 
-- **Entry point.** A "Scan" button next to the Search input opens the scanner dialog (`/search?scan=1`, `src/ui/scan/ScanDialog.tsx`). Back or Escape closes it.
+- **Entry point.** A "Scan" button next to the Find a book box at the top of Library opens the scanner dialog (`/library?scan=1`, `src/ui/scan/ScanDialog.tsx`). Back or Escape closes it.
 - **Reader** (`src/ui/scan/detector.ts`). The browser's own `BarcodeDetector` when it supports `ean_13` (Chrome on Android, macOS); otherwise the `barcode-detector` ponyfill (ZXing-C++ WebAssembly, `zxing-wasm` 3.1.7). The ~950 kB `.wasm` file is bundled with the app (Vite `?url` import, not precached) and loads only when a scan starts; nothing comes from a CDN. Formats: `ean_13`, `upc_a`.
 - **Camera** (`src/ui/scan/camera.ts`). A sharp picture is what makes or breaks a scan. `getUserMedia` asks for the back camera at up to 1920×1080. Then, where the track's capabilities allow: continuous autofocus and exposure, a starting zoom of 2× (so the book can be held 15–25 cm away, outside the camera's close-focus limit, and still fill the box) with a zoom slider, a Light (torch) toggle, and tap-to-focus (single-shot focus, on the tapped point where `pointsOfInterest` is supported). Browsers that lack a capability skip it silently (iOS Safari offers few of them).
 - **Reading.** Every 150 ms a frame is read, alternating between the region under the guide box (a 2:1 box, cropped from the video at full resolution onto a canvas, 10% margin; `guideRegion` maps it through `object-fit: cover`) and the whole frame (for a barcode held off-centre). A hit stops the stream and vibrates briefly.
@@ -507,13 +507,12 @@ Stats are computed on demand from the stored records. If that gets slow, cache p
 
 ## Screens
 
-Mobile-first: a bottom tab bar with five tabs. On wide screens it becomes a side bar.
+Mobile-first: a bottom tab bar with four tabs. On wide screens it becomes a side bar.
 
 | Tab | Contents |
 | --- | --- |
 | Home | Currently reading cards with progress bar, quick "I'm on page N" input and finish forecast; current streak; goal pace; next in series |
-| Search | Search box (text or ISBN), results list, work detail with edition picker, "Add manually" at the bottom of results and on empty results |
-| Library | Filter by status (to read, reading, finished, DNF pile), list, category, series, language; sort by added, title, author, finished date, rating; grid or list view; link to Series |
+| Library | **Find a book to add** box at the top (Open Library search by text or ISBN, plus a Scan button). Typing puts `?find=` in the URL and the results replace the library list until the ✕ ("Back to my library") is pressed; a work opens at `/library/work/:workId` with the edition picker; "Add manually" at the bottom of results and on empty results. Below it: filter by status (to read, reading, finished, DNF pile), list, category, series, language; sort by added, title, author, finished date, rating; list, grid or shelf view; links to For you and Series. There is no separate Search tab: finding and adding books lives here. Old links `/search?q=…`, `/search?scan=1` and `/search/work/:id` redirect to `/library?find=…`, `/library?scan=1` and `/library/work/:id` |
 | Stats | Period filter; sections matching the stat groups; year in review entry point |
 | Profile | Theme, goals, lists and categories management, preferred languages, export and import, settings, danger zone |
 
@@ -580,7 +579,7 @@ No author gets more than two picks (series picks aside), and there are up to 12 
 
 - The For you screen (`/for-you`), with a "Your taste" summary of the top authors and subjects.
 - The top three picks on Home, shown only when there are picks.
-- A link at the top of Search.
+- A "For you" button at the top of Library.
 
 **Actions:**
 

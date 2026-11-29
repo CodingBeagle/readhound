@@ -9,7 +9,7 @@ test.use({
 })
 
 test('scan a book barcode with the camera and add that exact edition', async ({ page }) => {
-  await page.goto('/search')
+  await page.goto('/library')
   await page.getByRole('button', { name: 'Scan barcode' }).click()
   await expect(page.getByRole('dialog', { name: 'Scan the barcode' })).toBeVisible()
 

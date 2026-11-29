@@ -16,7 +16,7 @@ import { LibraryScreen } from '@/ui/screens/LibraryScreen'
 import { ManualEntryScreen } from '@/ui/screens/ManualEntryScreen'
 import { NotFoundScreen } from '@/ui/screens/NotFoundScreen'
 import { ProfileScreen } from '@/ui/screens/ProfileScreen'
-import { SearchScreen } from '@/ui/screens/SearchScreen'
+import { SearchScreen, SearchWorkRedirect } from '@/ui/screens/SearchScreen'
 import { SeriesListScreen } from '@/ui/screens/SeriesListScreen'
 import { SeriesScreen } from '@/ui/screens/SeriesScreen'
 import { WorkScreen } from '@/ui/screens/WorkScreen'
@@ -32,12 +32,13 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomeScreen /> },
       { path: 'search', element: <SearchScreen /> },
-      { path: 'search/work/:workId', element: <WorkScreen /> },
+      { path: 'search/work/:workId', element: <SearchWorkRedirect /> },
       { path: 'add', element: <AddBookScreen /> },
       { path: 'add/manual', element: <ManualEntryScreen /> },
       { path: 'add/isbn/:isbn', element: <IsbnLookupScreen /> },
       { path: 'book/:entryId', element: <BookScreen /> },
       { path: 'library', element: <LibraryScreen /> },
+      { path: 'library/work/:workId', element: <WorkScreen /> },
       { path: 'series', element: <SeriesListScreen /> },
       { path: 'series/:seriesId', element: <SeriesScreen /> },
       {

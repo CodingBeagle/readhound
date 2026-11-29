@@ -31,11 +31,11 @@ export function IsbnLookupScreen() {
     retry: false,
   })
 
-  if (!isbn) return <Navigate to="/search" replace />
+  if (!isbn) return <Navigate to="/library" replace />
   if (lookup.data) return <Navigate to="/add" replace state={{ edition: lookup.data.edition }} />
   if (lookup.data === null) return <Navigate to={manualIsbnLink(isbn, true)} replace />
 
-  const scanAgain = () => navigate('/search?scan=1', { replace: true })
+  const scanAgain = () => navigate('/library?scan=1', { replace: true })
   return (
     <>
       <BackLink />

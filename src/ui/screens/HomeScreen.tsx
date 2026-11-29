@@ -76,7 +76,7 @@ export function HomeScreen() {
             <EmptyState>
               <p className="mb-3">{t.screens.home.empty}</p>
               <Button asChild variant="outline">
-                <Link to="/search">{t.screens.home.findBook}</Link>
+                <Link to="/library?find=">{t.screens.home.findBook}</Link>
               </Button>
             </EmptyState>
           )}

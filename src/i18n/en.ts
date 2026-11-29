@@ -18,7 +18,6 @@ export const en = {
   loading: 'Zico is sniffing out your books…',
   tabs: {
     home: 'Home',
-    search: 'Search',
     library: 'Library',
     stats: 'Stats',
     profile: 'Profile',
@@ -76,7 +75,7 @@ export const en = {
   screens: {
     home: {
       title: 'Currently reading',
-      empty: 'Nothing on the go. Find a book in Search to start tracking it.',
+      empty: 'Nothing on the go. Find a book in your Library to start tracking it.',
       findBook: 'Find a book',
       streak: (n: number) => (n === 1 ? '1-day reading streak' : `${n}-day reading streak`),
     },
@@ -103,10 +102,11 @@ export const en = {
       invalidGoal: 'Enter a number of pages above 0.',
     },
     search: {
-      title: 'Search',
-      placeholder: 'Title, author or ISBN',
+      placeholder: 'Find a book to add',
       label: 'Search Open Library',
-      hint: 'Search by title, author or ISBN.',
+      hint: 'Search Open Library by title, author or ISBN, or scan the barcode.',
+      results: 'Books to add',
+      close: 'Back to my library',
       searching: 'Searching Open Library…',
       offline: 'Search needs an internet connection. Your library, logging and stats still work offline.',
       error: 'Open Library did not answer. Try again in a moment.',
@@ -155,7 +155,7 @@ export const en = {
     },
     library: {
       title: 'Library',
-      empty: 'Your library is empty.',
+      empty: 'Your library is empty. Search above or scan a barcode to add your first book.',
       noMatches: 'No books match these filters.',
       all: 'All',
       dnfPile: 'DNF pile',
@@ -718,7 +718,7 @@ export const en = {
     intro: 'Picks from Open Library, matched to the authors, genres, eras and lengths you rate highly. Worked out on this device.',
     homeTitle: 'Picked for you',
     seeAll: 'See all picks',
-    searchLink: 'Not sure what to read next? See picks for you',
+    libraryLink: 'For you',
     because: {
       author: (author: string, book?: string) => (book ? `Because you loved ${book}` : `More by ${author}, an author you rate highly`),
       subject: (subject: string, book?: string) => (book ? `Because you like ${subject}, such as ${book}` : `Because you like ${subject}`),

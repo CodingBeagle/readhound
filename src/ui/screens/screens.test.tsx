@@ -66,9 +66,35 @@ async function addManual(title: string, author: string, status: 'to_read' | 'rea
 }
 
 describe('search → edition → add', () => {
+  it('searches from the top of Library and goes back to the library list', async () => {
+    const user = userEvent.setup()
+    await addManual('Dune', 'Frank Herbert')
+    const router = renderAt('/library')
+    expect(await screen.findByText('Dune')).toBeInTheDocument()
+    await user.type(screen.getByLabelText(t.screens.search.label), 'froken smilla')
+    expect(router.state.location.search).toBe('?find=froken+smilla')
+    expect((await screen.findAllByText('Frøken Smillas fornemmelse for sne', {}, { timeout: 3000 }))[0]!.closest('a')).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/library\/work\//),
+    )
+    expect(screen.queryByText('Dune')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: t.screens.search.close }))
+    expect(await screen.findByText('Dune')).toBeInTheDocument()
+    expect(router.state.location.search).toBe('')
+  })
+
+  it('sends old Search links to Library', async () => {
+    const router = renderAt('/search?q=froken%20smilla')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/library'))
+    expect(router.state.location.search).toBe('?find=froken%20smilla')
+    expect(screen.getByLabelText(t.screens.search.label)).toHaveValue('froken smilla')
+    await router.navigate('/search/work/OL123W')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/library/work/OL123W'))
+  })
+
   it('finds a book, picks a Danish edition and adds it as currently reading', async () => {
     const user = userEvent.setup()
-    const router = renderAt('/search')
+    const router = renderAt('/library')
     await user.type(screen.getByLabelText(t.screens.search.label), 'froken smilla')
     await user.click((await screen.findAllByText('Frøken Smillas fornemmelse for sne', {}, { timeout: 3000 }))[0]!)
 
@@ -100,7 +126,7 @@ describe('search → edition → add', () => {
 
   it('offers manual entry when nothing is found', async () => {
     const user = userEvent.setup()
-    renderAt('/search')
+    renderAt('/library')
     await user.type(screen.getByLabelText(t.screens.search.label), 'no such book')
     expect(await screen.findByText(t.screens.search.noResults('no such book'), {}, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: t.screens.search.addManually })).toHaveAttribute('href', '/add/manual?title=no%20such%20book')
@@ -110,7 +136,7 @@ describe('search → edition → add', () => {
 describe('barcode scanning', () => {
   it('looks up a typed ISBN and goes straight to adding that edition', async () => {
     const user = userEvent.setup()
-    const router = renderAt('/search')
+    const router = renderAt('/library')
     await user.click(screen.getByRole('button', { name: t.scan.open }))
     const dialog = await screen.findByRole('dialog', { name: t.scan.title })
     // jsdom has no camera, so the dialog says so and offers typing and a photo.
@@ -153,7 +179,7 @@ describe('barcode scanning', () => {
 
   it('closes the scanner with Escape', async () => {
     const user = userEvent.setup()
-    renderAt('/search')
+    renderAt('/library')
     await user.click(screen.getByRole('button', { name: t.scan.open }))
     await screen.findByRole('dialog', { name: t.scan.title })
     await user.keyboard('{Escape}')
@@ -524,7 +550,7 @@ describe('series screens', () => {
     const titles = screen.getAllByText(/^(Kvinden i buret|Fasandræberne|Flaskepost fra P)$/).map((e) => e.textContent)
     expect(titles).toEqual(['Kvinden i buret', 'Fasandræberne', 'Flaskepost fra P'])
     const missing = screen.getByRole('link', { name: `${t.series.findMissing}: Flaskepost fra P` })
-    expect(missing).toHaveAttribute('href', '/search?q=Flaskepost%20fra%20P%20Jussi%20Adler-Olsen')
+    expect(missing).toHaveAttribute('href', '/library?find=Flaskepost%20fra%20P%20Jussi%20Adler-Olsen')
   })
 
   it('filters the library by series', async () => {
@@ -608,7 +634,7 @@ describe('genre suggestions', () => {
   it('prefills suggested genres when adding a book and learns from what was switched off', async () => {
     wikidataAnswer = sampleGenres
     const user = userEvent.setup()
-    renderAt('/search')
+    renderAt('/library')
     await user.type(screen.getByLabelText(t.screens.search.label), 'froken smilla')
     await user.click((await screen.findAllByText('Frøken Smillas fornemmelse for sne', {}, { timeout: 3000 }))[0]!)
     await user.click((await screen.findAllByRole('link', { name: /Smilla/ }))[0]!)

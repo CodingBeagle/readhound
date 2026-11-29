@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures.ts'
 
 test('a book from Open Library gets its series from Wikidata, with the gaps', async ({ page }) => {
-  await page.goto('/search')
+  await page.goto('/library')
   await page.getByRole('searchbox', { name: 'Search Open Library' }).fill('9780593135204')
   await page.getByRole('searchbox', { name: 'Search Open Library' }).press('Enter')
   await expect(page.getByText('Found by ISBN')).toBeVisible()

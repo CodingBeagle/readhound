@@ -8,7 +8,7 @@ test.use({
 })
 
 test('a photo of the barcode works when the live camera can not read it', async ({ page }) => {
-  await page.goto('/search?scan=1')
+  await page.goto('/library?scan=1')
   const dialog = page.getByRole('dialog', { name: 'Scan the barcode' })
   // After a few seconds without a read, tips on holding the book appear.
   await expect(dialog.getByText('Can’t read it yet?')).toBeVisible({ timeout: 10_000 })

@@ -65,7 +65,7 @@ export function AddBookScreen() {
   }, [state])
   const suggestions = useGenreSuggestions(genreBook)
 
-  if (!state?.edition || !genreBook) return <Navigate to="/search" replace />
+  if (!state?.edition || !genreBook) return <Navigate to="/library" replace />
   const { edition, work, fallbackCoverUrl } = state
 
   // Suggested genres are on unless switched off; those the reader already has a category for show as that category below too.

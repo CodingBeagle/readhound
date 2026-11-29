@@ -35,6 +35,7 @@ import { buddyMessage } from './buddyMessages'
 import { HOUND_VIEWBOX, houndColors as c, houndShapes as s, SANTA_HAT_ON_HEAD } from './houndArt'
 import { Nightcap, PyjamaSleeves } from './Pyjamas'
 import { SantaHat } from './SantaHat'
+import { findBookLink } from '@/ui/search/links'
 
 const b = t.buddy
 
@@ -246,7 +247,7 @@ function QuoteBubble({ quote, data, favourites, onAnother }: { quote: Quote; dat
               {q.inLibrary}
             </Link>
           ) : (
-            <Link to={`/search?q=${encodeURIComponent(quoteSearchText(book))}`} aria-label={q.find}>
+            <Link to={findBookLink(quoteSearchText(book))} aria-label={q.find}>
               <Search aria-hidden />
               {q.findShort}
             </Link>

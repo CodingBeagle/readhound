@@ -25,7 +25,7 @@ export function PickCard({ pick, onDismiss, onAdded, compact = false }: { pick: 
   const actions = usePickActions()
   const navigate = useNavigate()
   const [adding, setAdding] = useState(false)
-  const workLink = `/search/work/${result.work.id}`
+  const workLink = `/library/work/${result.work.id}`
   const meta = [result.firstPublishYear, result.medianPageCount && t.common.pages(result.medianPageCount)].filter(Boolean).join(' · ')
 
   async function add() {
