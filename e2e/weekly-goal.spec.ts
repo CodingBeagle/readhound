@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures.ts'
 
-test('set a weekly pages goal on Home and log pages read today', async ({ page }) => {
+test('set a weekly pages goal on Home and fill it by logging the page you are on', async ({ page }) => {
   // A book being read, added by hand.
   await page.goto('/add/manual?title=Kongens%20Fald')
   await page.getByLabel('Author').fill('Johannes V. Jensen')
@@ -16,18 +16,20 @@ test('set a weekly pages goal on Home and log pages read today', async ({ page }
   await expect(card.getByTestId('weekly-pages')).toHaveText('0 / 100 pages')
   await expect(card.getByTestId('weekly-bar')).toHaveAttribute('data-intensity', '0')
 
-  await card.getByLabel('Pages today').fill('60')
-  await card.getByRole('button', { name: 'Add', exact: true }).click()
-  await expect(card.getByText('Added 60 pages of Kongens Fald.')).toBeVisible()
+  // The book being read is in the card; there is no pages count to keep yourself.
+  await expect(card.getByTestId('weekly-book')).toContainText('Kongens Fald')
+  await expect(card.getByLabel('Pages today')).toHaveCount(0)
+  await card.getByLabel('I’m on page').fill('60')
+  await card.getByRole('button', { name: 'Log', exact: true }).click()
+  await expect(card.getByText('Logged 60 pages.')).toBeVisible()
   await expect(card.getByTestId('weekly-pages')).toHaveText('60 / 100 pages')
   await expect(card.getByTestId('weekly-bar')).toHaveAttribute('data-intensity', '3')
-  // The book moved on as well.
-  await expect(page.getByText('Page 60 of 300').first()).toBeVisible()
+  await expect(card.getByText('Page 60 of 300').first()).toBeVisible()
   // The buddy comments on the week.
   await expect(page.getByTestId('beagle-buddy').getByRole('status')).toContainText(/halfway|60 pages|a day/i)
 
-  await card.getByLabel('Pages today').fill('45')
-  await card.getByRole('button', { name: 'Add', exact: true }).click()
+  await card.getByLabel('I’m on page').fill('105')
+  await card.getByRole('button', { name: 'Log', exact: true }).click()
   await expect(card.getByTestId('weekly-bar')).toHaveAttribute('data-intensity', '5')
   await expect(card.getByText(/Goal reached!/)).toBeVisible()
   await expect(page.getByTestId('beagle-buddy')).toHaveAttribute('data-mood', 'excited')

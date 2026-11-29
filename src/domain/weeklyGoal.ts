@@ -112,12 +112,3 @@ export function weeklyProgress(model: Pick<StatsModel, 'pagesByDate'>, target: n
     days,
   }
 }
-
-/**
- * Page to log for "I read N pages today" on a book currently at `currentPage`.
- * Stops at the last page when the book has a page count.
- */
-export function pageAfterReading(currentPage: number, pagesToday: number, pageCount?: number): number {
-  const to = currentPage + pagesToday
-  return pageCount ? Math.min(to, pageCount) : to
-}
