@@ -480,6 +480,7 @@ export const en = {
         title: 'About',
         version: (v: string) => `Readhound ${v}. Book data from Open Library.`,
         landing: 'Meet Zico and the tour of Readhound',
+        privacy: 'Readhound counts visits anonymously with GoatCounter: one count per visit, with no cookies and no personal data. Your books, notes and reading never leave this device.',
       },
     },
   },

@@ -28,6 +28,8 @@ jobs:
         env:
           # Pages serves the site from https://<owner>.github.io/<repo>/
           BASE_PATH: /${{ github.event.repository.name }}/
+          # Anonymous visit counts for the landing page and the app (src/lib/visitCount.ts).
+          VITE_GOATCOUNTER_ENDPOINT: https://readhound.goatcounter.com/count
       # GitHub Pages has no SPA fallback, so serve the app for unknown paths too.
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
