@@ -1,8 +1,9 @@
 import { BookOpen, Check, Download, Flame, Lock, ScanBarcode, Search, Smartphone, Trophy, Upload, UserX, WifiOff } from 'lucide-react'
-import { motion, MotionConfig } from 'motion/react'
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
-import { NO_CLOTHES, resolveLook } from '@/domain/wardrobe'
+import { NO_CLOTHES, resolveLook, WARDROBE, WARDROBE_SLOTS, type WardrobeChoice, type WardrobeSlot } from '@/domain/wardrobe'
+import { cn } from '@/lib/utils'
 import { HoundLogo } from '@/ui/brand/HoundLogo'
 import { BuddyArt } from '@/ui/brand/BeagleBuddy'
 import { playBark, primeBarkAudio } from '@/ui/motion/bookAddedBark'
@@ -170,6 +171,8 @@ function Visual({ id }: { id: ChapterId }) {
       return <CheerVisual />
     case 'outfits':
       return <OutfitsVisual />
+    case 'wardrobe':
+      return <WardrobeVisual />
     case 'simple':
       return <PrivateVisual />
   }
@@ -332,6 +335,62 @@ function CheerVisual() {
 }
 
 const DAY = { festive: false, phase: 'day' } as const
+
+/** Looks Zico models one after another until the visitor picks something. */
+const RUNWAY: WardrobeChoice[] = [
+  { hat: 'wizard', glasses: 'reading', outfit: 'jumper' },
+  { hat: 'beret', glasses: 'shades', outfit: 'bowtie' },
+  { hat: null, glasses: 'shades', outfit: 'jumper' },
+  { hat: 'wizard', glasses: null, outfit: 'bowtie' },
+  { hat: 'beret', glasses: 'reading', outfit: null },
+]
+
+/**
+ * A little wardrobe to play with: Zico models a few looks on his own, and
+ * stops to wear whatever the visitor taps (the same items as the app's wardrobe).
+ */
+function WardrobeVisual() {
+  const reduce = useReducedMotion()
+  const [turn, setTurn] = useState(0)
+  const [picked, setPicked] = useState<WardrobeChoice | null>(null)
+  useEffect(() => {
+    if (picked || reduce) return
+    const timer = setInterval(() => setTurn((n) => (n + 1) % RUNWAY.length), 2600)
+    return () => clearInterval(timer)
+  }, [picked, reduce])
+  const choice = picked ?? RUNWAY[turn]!
+  const w = l.wardrobe
+  const pick = <S extends WardrobeSlot>(slot: S, id: WardrobeChoice[S]) => setPicked({ ...choice, [slot]: id })
+  const key = WARDROBE_SLOTS.map((slot) => choice[slot] ?? '-').join('.')
+  return (
+    <div className="landing-card landing-wardrobe" data-testid="landing-wardrobe">
+      <div className="landing-wardrobe-stage" aria-hidden>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div key={key} initial={{ opacity: 0, scale: 0.9, rotate: -4 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+            <BuddyArt mood="happy" look={resolveLook(choice, DAY)} className="size-40" />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <p className="landing-wardrobe-hint">{w.tryIt}</p>
+      {WARDROBE_SLOTS.map((slot) => (
+        <div key={slot} role="group" aria-label={w.slots[slot]} className="landing-wardrobe-row">
+          <span className="landing-wardrobe-slot">{w.slots[slot]}</span>
+          {[null, ...WARDROBE[slot].map((item) => item.id)].map((id) => (
+            <button
+              key={id ?? 'none'}
+              type="button"
+              aria-pressed={choice[slot] === id}
+              className={cn('landing-wardrobe-item', choice[slot] === id && 'is-on')}
+              onClick={() => pick(slot, id as WardrobeChoice[typeof slot])}
+            >
+              {id ? w.items[id] : w.none}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
 
 function OutfitsVisual() {
   return (

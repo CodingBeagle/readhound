@@ -59,12 +59,24 @@ export const landing = {
       points: ['Weekly pages goal', 'Achievements to unlock', 'Hundreds of book quotes, checked word for word', 'Picks for what to read next'],
     },
     {
+      id: 'wardrobe',
+      title: 'Dress me up!',
+      body: 'Open my wardrobe and pick my look: a wizard hat for fantasy nights, a beret for poetry, sunglasses for beach reads, a cosy jumper or a smart bow tie. Mix and match, or let me go as plain old Zico. I wear my outfit everywhere in the app, even when I trot on to bark.',
+      points: ['Hats, glasses and outfits', 'Mix and match, or none at all', 'Saved with your backup'],
+    },
+    {
       id: 'outfits',
       title: 'I dress for the occasion',
-      body: 'Pick my hat, glasses and outfit from my wardrobe. From six in the evening I put on my pyjamas, and all of December I wear my Santa hat. When it snows on your screen, that’s me too.',
+      body: 'Whatever you pick, from six in the evening I swap it for my pyjamas, and all of December I wear my Santa hat. When it snows on your screen, that’s me too.',
       points: [],
     },
   ],
+  wardrobe: {
+    tryIt: 'Try it: tap a hat, glasses or an outfit',
+    slots: { hat: 'Hat', glasses: 'Glasses', outfit: 'Outfit' },
+    none: 'None',
+    items: { wizard: 'Wizard hat', beret: 'Beret', reading: 'Reading glasses', shades: 'Sunglasses', jumper: 'Cosy jumper', bowtie: 'Bow tie' },
+  },
   outfits: { day: 'Your pick', night: 'Pyjama time', december: 'December' },
   goal: { label: 'This week', pages: '164 of 200 pages' },
   quotes: [
