@@ -1,6 +1,8 @@
 import type { BuddyState, Milestone } from '@/domain/buddy'
 import type { WeeklyProgress } from '@/domain/weeklyGoal'
+import { WEEKLY_STREAK } from '@/domain/achievements'
 import { t } from '@/i18n'
+import { achievementName } from '@/ui/achievements/names'
 
 const b = t.buddy
 
@@ -47,9 +49,8 @@ function milestoneMessage(m: Milestone, n: number): string {
     case 'streak':
       return pick(b.milestone.streak(m.days), n)
     case 'achievement': {
-      const a = t.achievements
-      const name = m.tier === 'special' ? a.specials[m.achievement as keyof typeof a.specials].name : a.families[m.achievement as keyof typeof a.families].name
-      return pick(b.milestone.achievement(name), n)
+      if (m.achievement === WEEKLY_STREAK) return pick(b.milestone.weeklyStreak(m.step ?? 1), n)
+      return pick(b.milestone.achievement(achievementName(m)), n)
     }
   }
 }

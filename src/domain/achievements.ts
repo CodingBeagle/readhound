@@ -7,6 +7,7 @@
 import { addDays, daysBetween, weekdayOf } from './stats/calendar'
 import type { StatRead, StatsModel } from './stats/model'
 import type { Goal, Series, SeriesMember } from './types'
+import { currentWeeklyStreak, reachedWeeks, weeklyGoalFor, type WeeklyGoalChange } from './weeklyGoal'
 
 export const TIERS = ['bronze', 'silver', 'gold', 'platinum'] as const
 export type Tier = (typeof TIERS)[number]
@@ -53,6 +54,26 @@ export const SPECIALS = [
   'backToBack',
 ] as const
 export type Special = (typeof SPECIALS)[number]
+
+/**
+ * Weekly goal streak (design doc, Achievements): one step for the first week
+ * the weekly pages goal is reached, then one for each of 2 to 10 weeks in a
+ * row. Each step unlocks on the day its week reached the goal; a missed week
+ * starts the run again, earned steps stay.
+ */
+export const WEEKLY_STREAK = 'weeklyStreak' as const
+export type Ladder = typeof WEEKLY_STREAK
+export const WEEKLY_STREAK_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
+/** Any achievement: a tiered family, a one-off special or the weekly streak ladder. */
+export type AchievementId = Family | Special | Ladder
+
+/** The metal of a weekly streak step: 1–3 weeks bronze, 4–6 silver, 7–9 gold, 10 platinum. */
+export function weeklyStreakTier(weeks: number): Tier {
+  if (weeks >= 10) return 'platinum'
+  if (weeks >= 7) return 'gold'
+  if (weeks >= 4) return 'silver'
+  return 'bronze'
+}
 
 /** Thresholds for bronze, silver, gold and platinum, plus the group the family is shown in. */
 export const FAMILY_RULES: Record<Family, { group: AchievementGroup; thresholds: [number, number, number, number] }> = {
@@ -116,15 +137,43 @@ export interface SpecialAchievement {
   progress?: { value: number; target: number }
 }
 
-export type Achievement = FamilyAchievement | SpecialAchievement
+export interface LadderStep {
+  /** Weeks in a row; 1 is the first week the goal was reached. */
+  weeks: number
+  tier: Tier
+  unlocked: boolean
+  unlockedOn?: string
+}
+
+export interface WeeklyStreakAchievement {
+  kind: 'ladder'
+  id: Ladder
+  group: 'habits'
+  steps: LadderStep[]
+  /** Metal of the highest step reached, if any. */
+  tier?: Tier
+  /** Longest run of weeks in a row so far. */
+  best: number
+  /** The run going on now (this week counts once reached; last week keeps it alive). */
+  current: number
+  /** Weeks the goal was reached in all. */
+  weeksReached: number
+  next?: LadderStep
+  /** False when no weekly goal has ever been set. */
+  goalSet: boolean
+}
+
+export type Achievement = FamilyAchievement | SpecialAchievement | WeeklyStreakAchievement
 
 /** One unlock: a family tier or a special. Its id is what gets stored once celebrated. */
 export interface Unlock {
   id: string
-  achievement: Family | Special
+  achievement: AchievementId
   tier: Tier | 'special'
   unlockedOn?: string
   points: number
+  /** Weeks in a row, for a weekly streak step. */
+  step?: number
 }
 
 export interface AchievementsInput {
@@ -132,15 +181,18 @@ export interface AchievementsInput {
   goals: readonly Goal[]
   /** Series and their members, for the series achievements. */
   series?: { series: readonly Series[]; members: readonly SeriesMember[] }
+  /** The weekly pages goal now and its history, for the weekly streak; `today` dates the current run. */
+  weekly?: { current?: number; history: readonly WeeklyGoalChange[]; today: string }
 }
 
 export interface AchievementSummary {
   families: FamilyAchievement[]
   specials: SpecialAchievement[]
+  weekly: WeeklyStreakAchievement
   unlocks: Unlock[]
   points: number
   level: Level
-  /** Unlockable steps in total (every tier of every family, plus specials). */
+  /** Unlockable steps in total (every tier of every family, the specials and the weekly streak steps). */
   total: number
 }
 
@@ -212,7 +264,7 @@ function special(id: Special, unlockedOn: string | undefined, progress?: { value
   return { kind: 'special', id, group: 'special', unlocked, unlockedOn: unlocked ? unlockedOn : undefined, progress }
 }
 
-export function achievements({ model, goals, series }: AchievementsInput): AchievementSummary {
+export function achievements({ model, goals, series, weekly }: AchievementsInput): AchievementSummary {
   const finished = model.reads.filter((r): r is StatRead & { endedOn: string } => r.outcome === 'finished' && !!r.endedOn).sort((a, b) => byDate(a.endedOn, b.endedOn))
   const finishedDates = finished.map((r) => r.endedOn)
   const days = [...new Set(model.sessions.map((s) => s.date))].sort()
@@ -319,8 +371,53 @@ export function achievements({ model, goals, series }: AchievementsInput): Achie
     ),
     ...specials.filter((s) => s.unlocked).map((s) => ({ id: s.id, achievement: s.id, tier: 'special' as const, unlockedOn: s.unlockedOn, points: TIER_POINTS.special })),
   ]
+  const streak = weeklyStreak(model.pagesByDate, weekly)
+  unlocks.push(
+    ...streak.steps
+      .filter((s) => s.unlocked)
+      .map((s) => ({ id: `${WEEKLY_STREAK}:${s.weeks}`, achievement: WEEKLY_STREAK, tier: s.tier, unlockedOn: s.unlockedOn, points: TIER_POINTS[s.tier], step: s.weeks })),
+  )
   const points = unlocks.reduce((sum, u) => sum + u.points, 0)
-  return { families, specials, unlocks, points, level: levelFor(points), total: families.length * TIERS.length + specials.length }
+  return {
+    families,
+    specials,
+    weekly: streak,
+    unlocks,
+    points,
+    level: levelFor(points),
+    total: families.length * TIERS.length + specials.length + WEEKLY_STREAK_STEPS.length,
+  }
+}
+
+/** The weekly streak ladder: each step unlocks the day a run of weeks first reached its length. */
+function weeklyStreak(pagesByDate: ReadonlyMap<string, number>, input: AchievementsInput['weekly']): WeeklyStreakAchievement {
+  const history = input?.history ?? []
+  const goalSet = input?.current !== undefined || history.some((c) => c.target !== null)
+  const weeks = goalSet ? reachedWeeks(pagesByDate, (monday) => weeklyGoalFor(monday, history, input?.current)) : []
+  const dates = new Map<number, string>()
+  let run = 0
+  let best = 0
+  for (let i = 0; i < weeks.length; i++) {
+    run = i > 0 && addDays(weeks[i - 1]!.from, 7) === weeks[i]!.from ? run + 1 : 1
+    best = Math.max(best, run)
+    if (!dates.has(run)) dates.set(run, weeks[i]!.reachedOn)
+  }
+  const steps = WEEKLY_STREAK_STEPS.map((weeks): LadderStep => {
+    const unlockedOn = dates.get(weeks)
+    return { weeks, tier: weeklyStreakTier(weeks), unlocked: unlockedOn !== undefined, unlockedOn }
+  })
+  return {
+    kind: 'ladder',
+    id: WEEKLY_STREAK,
+    group: 'habits',
+    steps,
+    tier: steps.filter((s) => s.unlocked).at(-1)?.tier,
+    best,
+    current: input ? currentWeeklyStreak(weeks, input.today) : 0,
+    weeksReached: weeks.length,
+    next: steps.find((s) => !s.unlocked),
+    goalSet,
+  }
 }
 
 /** Turns threshold → date into a list indexed by `threshold - 1`, as `family` expects. */

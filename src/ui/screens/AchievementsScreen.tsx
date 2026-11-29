@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { FAMILY_RULES, TIERS, type AchievementGroup, type FamilyAchievement, type SpecialAchievement } from '@/domain/achievements'
+import { FAMILY_RULES, TIERS, type AchievementGroup, type FamilyAchievement, type SpecialAchievement, type WeeklyStreakAchievement } from '@/domain/achievements'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { LevelCard } from '@/ui/achievements/LevelCard'
@@ -26,6 +26,7 @@ export function AchievementsScreen() {
   const showFamily = (f: FamilyAchievement) => filter === 'all' || (filter === 'unlocked' ? f.tier !== undefined : f.next !== undefined)
   const showSpecial = (s: SpecialAchievement) => filter === 'all' || (filter === 'unlocked' ? s.unlocked : !s.unlocked)
   const specials = summary.specials.filter(showSpecial)
+  const showWeekly = filter === 'all' || (filter === 'unlocked' ? summary.weekly.tier !== undefined : summary.weekly.next !== undefined)
 
   return (
     <>
@@ -45,7 +46,8 @@ export function AchievementsScreen() {
 
       {GROUPS.map((group) => {
         const families = summary.families.filter((f) => f.group === group && showFamily(f))
-        if (families.length === 0) return null
+        const weekly = group === summary.weekly.group && showWeekly
+        if (families.length === 0 && !weekly) return null
         return (
           <section key={group} aria-labelledby={`group-${group}`} className="mb-6">
             <h2 id={`group-${group}`} className="mb-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
@@ -55,6 +57,7 @@ export function AchievementsScreen() {
               {families.map((f) => (
                 <FamilyCard key={f.id} family={f} />
               ))}
+              {weekly && <WeeklyStreakCard weekly={summary.weekly} />}
             </ul>
           </section>
         )
@@ -120,6 +123,51 @@ function SpecialCard({ special: s }: { special: SpecialAchievement }) {
       <p className="mt-auto text-xs font-medium">
         {s.unlocked ? (s.unlockedOn ? a.unlockedOn(dateLabel(s.unlockedOn)) : a.unlocked) : s.progress ? a.progress(String(s.progress.value), String(s.progress.target)) : a.locked}
       </p>
+    </li>
+  )
+}
+
+/** The weekly goal streak: ten steps from the first weekly win to ten weeks in a row. */
+function WeeklyStreakCard({ weekly: w }: { weekly: WeeklyStreakAchievement }) {
+  const copy = a.weeklyStreak
+  const latest = [...w.steps].reverse().find((s) => s.unlocked)
+  const target = w.next?.weeks
+  const share = target === undefined ? 1 : Math.min(1, w.current / target)
+  return (
+    <li className="surface flex gap-3 p-3" data-testid="weekly-streak">
+      <Medal achievement={w.id} tier={w.tier} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="card-title font-semibold">{copy.name}</h3>
+          <span className={cn('text-xs font-medium', latest ? 'text-foreground' : 'text-muted-foreground')}>{latest ? copy.step(latest.weeks) : a.locked}</span>
+        </div>
+        <p className="text-sm text-muted-foreground">{!w.goalSet ? copy.noGoal : w.next ? copy.next(w.next.weeks) : copy.allDone}</p>
+        <ol className="grid grid-cols-10 gap-1" aria-label={w.steps.map((s) => copy.stepLabel(s.weeks, s.unlocked)).join(', ')}>
+          {w.steps.map((s) => (
+            <li
+              key={s.weeks}
+              title={`${copy.step(s.weeks)}: ${copy.goal(s.weeks)}`}
+              className={cn(
+                'grid h-5 place-items-center rounded-full text-[10px] leading-none font-semibold tabular-nums',
+                s.unlocked ? `medal-${s.tier} text-[#2a1d0e]` : 'bg-muted text-muted-foreground',
+              )}
+            >
+              {s.weeks}
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+          <span className="whitespace-nowrap">
+            {copy.current(w.current)} · {copy.best(w.best)}
+          </span>
+          {latest?.unlockedOn && <span className="whitespace-nowrap">{a.unlockedOn(dateLabel(latest.unlockedOn))}</span>}
+        </div>
+        {target !== undefined && w.goalSet && (
+          <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+            <div className="fill-bar animate-grow h-full rounded-full" style={{ width: `${share * 100}%` }} />
+          </div>
+        )}
+      </div>
     </li>
   )
 }

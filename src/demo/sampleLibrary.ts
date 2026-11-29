@@ -9,7 +9,14 @@
 import type { BackupData } from '@/db/backup'
 import { SETTING_BUDDY_INTRODUCED } from '@/domain/buddy'
 import { localParts } from '@/domain/stats/calendar'
-import { SETTING_WEEKLY_PAGES_GOAL, weekStartOf } from '@/domain/weeklyGoal'
+import {
+  reachedWeeks,
+  SETTING_WEEKLY_GOAL_HISTORY,
+  SETTING_WEEKLY_PAGES_GOAL,
+  weeklyGoalFor,
+  weekStartOf,
+  type WeeklyGoalChange,
+} from '@/domain/weeklyGoal'
 import type { Author, Category, Edition, EditionFormat, LibraryEntry, List, ListItem, Note, Read, ReadingSession, Series, SeriesMember, Work } from '@/domain/types'
 
 interface SampleBook {
@@ -453,6 +460,8 @@ function simulate(options: SampleOptions, pace: number): { data: BackupData; ran
       { key: SETTING_BUDDY_INTRODUCED, value: true },
       // A weekly goal the sample reader is most of the way to, so the bar shows off.
       { key: SETTING_WEEKLY_PAGES_GOAL, value: demoWeeklyGoal(sessions, today, timeZone) },
+      // An earlier goal for past weeks, so the weekly streak ladder is partly climbed.
+      { key: SETTING_WEEKLY_GOAL_HISTORY, value: demoWeeklyGoalHistory(sessions, today, timeZone) },
     ],
     series,
     seriesMembers,
@@ -469,4 +478,38 @@ export function demoWeeklyGoal(sessions: readonly ReadingSession[], today: strin
     return date >= from && date <= today ? sum + s.pagesRead : sum
   }, 0)
   return Math.max(50, Math.ceil(pages / 0.8 / 25) * 25)
+}
+
+/**
+ * The weekly goal's history for the demo: this week's goal from this Monday,
+ * and before that the highest round goal whose longest run of weeks in a row
+ * is 4 to 7, so the streak ladder shows some steps reached and some to go.
+ */
+export function demoWeeklyGoalHistory(sessions: readonly ReadingSession[], today: string, timeZone: string): WeeklyGoalChange[] {
+  const thisWeek = weekStartOf(today)
+  const pagesByDate = new Map<string, number>()
+  for (const s of sessions) {
+    const { date } = localParts(s.startedAt, s.timeZone || timeZone)
+    if (date < thisWeek) pagesByDate.set(date, (pagesByDate.get(date) ?? 0) + s.pagesRead)
+  }
+  const bestRun = (target: number) => {
+    const weeks = reachedWeeks(pagesByDate, (monday) => weeklyGoalFor(monday, [], target))
+    let run = 0
+    let best = 0
+    for (let i = 0; i < weeks.length; i++) {
+      run = i > 0 && addDays(weeks[i - 1]!.from, 7) === weeks[i]!.from ? run + 1 : 1
+      best = Math.max(best, run)
+    }
+    return best
+  }
+  let earlier = 50
+  for (let target = 50; target <= 1000; target += 25) {
+    const best = bestRun(target)
+    if (best >= 4 && best <= 7) earlier = target
+  }
+  // The earlier goal was set a year ago; weeks before that are judged by it too.
+  return [
+    { from: addDays(thisWeek, -364), target: earlier },
+    { from: thisWeek, target: demoWeeklyGoal(sessions, today, timeZone) },
+  ]
 }

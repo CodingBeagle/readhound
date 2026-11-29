@@ -1,6 +1,6 @@
 import { Lock } from 'lucide-react'
 
-import type { Family, Special, Tier } from '@/domain/achievements'
+import type { AchievementId, Tier } from '@/domain/achievements'
 import { cn } from '@/lib/utils'
 
 import { ACHIEVEMENT_ICONS } from './icons'
@@ -13,7 +13,7 @@ export function Medal({
   shine = false,
   className,
 }: {
-  achievement: Family | Special
+  achievement: AchievementId
   /** Undefined = locked. */
   tier?: Tier | 'special'
   size?: 'sm' | 'md' | 'lg'
