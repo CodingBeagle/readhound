@@ -725,6 +725,17 @@ By the device's local clock (`bedtimePhase` in `src/domain/season.ts`): from 18:
 - The nightcap's pom-pom sways gently, faster when he trots or is tapped; still with reduced motion.
 - Demo mode only: Profile > Demo mode has "Pyjama time" and "Fast asleep" switches (setting `demoPyjamas` in the demo database: `'evening'` or `'night'`; an older `true` means evening).
 
+### Wardrobe
+
+The reader dresses Zico in one hat, one pair of glasses and one outfit, each with None as an option (`src/domain/wardrobe.ts`, art in `src/ui/brand/WardrobeArt.tsx`, screen `/wardrobe`):
+- Items: hats Wizard hat (`wizard`) and Beret (`beret`); glasses Reading glasses (`reading`) and Sunglasses (`shades`); outfits Cosy jumper (`jumper`, knit sleeves and a roll neck) and Bow tie (`bowtie`). Fixed colours like the rest of his art; never part of the app icons. Hats are drawn around the Santa hat's origin, so every hat goes on with the same per-artwork transform.
+- He wears them everywhere he appears: the logo, the Home buddy and the barking beagle (side-on versions of the glasses, jumper and bow tie). The Home buddy takes his glasses off while snoozing.
+- The choice is the setting `zicoWardrobe` (`{ hat, glasses, outfit }`, each an item id or null), so it goes into backups with the other settings. Unknown ids are dropped when read.
+- Seasons win over the reader's pick (`resolveLook`): in December the Santa hat replaces any hat, all day; from 18:00 the pyjamas replace the outfit and the nightcap the hat (unless the Santa hat is on, then the pyjamas are the Christmas ones); asleep (midnight to 06:00) the glasses come off too. Reading glasses stay on in the evening. During December days his own outfit stays on, as there is no Christmas day outfit. The wardrobe screen says when a seasonal outfit is covering the picks.
+- Where it lives: a shirt button on the Home buddy card, and a "Zico's wardrobe" section in Profile. The screen shows a big preview (front and side on) and one row per slot of tiles (None plus each item, a radio group); a pick saves straight away, and "Take it all off" resets.
+- Unlocks (later): every item has a `lock`, today always `{ kind: 'free' }`. An item can later name the achievement that unlocks it (`{ kind: 'achievement', achievement }`), and `isAvailable(item, unlocked)` decides whether the picker offers it. Nothing is tied to achievements yet.
+- The landing page's outfits chapter shows a "Your pick" Zico (beret, reading glasses, bow tie) next to the pyjamas and Santa hat.
+
 ## Tech stack
 
 | Concern | Choice |

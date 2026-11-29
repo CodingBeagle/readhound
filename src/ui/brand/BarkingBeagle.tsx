@@ -5,11 +5,12 @@ import { cn } from '@/lib/utils'
 import { prefersReducedMotion } from '@/ui/motion/bookAddedConfetti'
 import { onBookAdded, playBark, primeBarkAudio } from '@/ui/motion/bookAddedBark'
 
-import { useBedtime, useFestive } from '@/ui/season/season'
+import type { Look } from '@/domain/wardrobe'
+import { useLook } from '@/ui/season/season'
 
 import { houndColors as c } from './houndArt'
-import { Nightcap, pyjamaColors } from './Pyjamas'
-import { SantaHat } from './SantaHat'
+import { pyjamaColors } from './Pyjamas'
+import { GlassesSide, Hat, OutfitSideBody, OutfitSideNeck } from './WardrobeArt'
 
 /** Darker fur for the far legs, so the trot reads as four legs, not two. */
 const FAR_FUR = '#a8672f'
@@ -87,11 +88,12 @@ export function BarkingBeagle() {
 }
 
 /** The beagle side on, facing right, on a 240 × 150 canvas. Parts are classed so CSS can trot them. */
-export function WalkingHound({ className }: { className?: string }) {
-  const festive = useFestive()
-  const bedtime = useBedtime()
+export function WalkingHound({ look: given, className }: { look?: Look; className?: string }) {
+  const current = useLook()
+  const look = given ?? current
   // In his pyjamas the body and legs are striped cloth; the paws, tail and head stay fur.
-  const pj = bedtime ? pyjamaColors(festive) : null
+  const pj = look.outfit === 'pyjamas' ? pyjamaColors(look.festive) : null
+  const jumper = look.outfit === 'jumper'
   const clip = useId()
   return (
     <svg viewBox="0 0 240 150" className={cn('walker overflow-visible', className)}>
@@ -132,6 +134,8 @@ export function WalkingHound({ className }: { className?: string }) {
             </g>
             <path d="M136 62c8 8 18 10 28 4l2 8c-12 6-24 4-34-4z" fill={pj.trim} />
           </g>
+        ) : jumper ? (
+          <OutfitSideBody outfit={look.outfit} />
         ) : (
           <>
             <ellipse cx="104" cy="82" rx="54" ry="27" fill={c.fur} />
@@ -159,13 +163,11 @@ export function WalkingHound({ className }: { className?: string }) {
           <ellipse cx="205" cy="54" rx="7" ry="5.5" fill={c.ink} />
           <circle cx="172" cy="42" r="4.6" fill={c.ink} />
           <circle cx="173.6" cy="40.4" r="1.6" fill="#fff" />
+          <GlassesSide glasses={look.glasses} />
+          <OutfitSideNeck outfit={look.outfit} />
           <path className="walker-ear" d="M156 30c-10 0-16 10-16 26c0 16 4 28 11 28c8 0 11-14 11-30c0-12-2-20-6-24z" fill={c.ear} />
           {/* Mirrored, so the tip flops back over his ear as he trots. */}
-          {festive ? (
-            <SantaHat transform="translate(165 27) rotate(12) scale(-0.27 0.27)" />
-          ) : (
-            bedtime && <Nightcap transform="translate(165 27) rotate(12) scale(-0.27 0.27)" />
-          )}
+          <Hat hat={look.hat} transform="translate(165 27) rotate(12) scale(-0.27 0.27)" />
         </g>
       </g>
     </svg>

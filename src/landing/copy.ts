@@ -61,11 +61,11 @@ export const landing = {
     {
       id: 'outfits',
       title: 'I dress for the occasion',
-      body: 'From six in the evening I put on my pyjamas, and all of December I wear my Santa hat. When it snows on your screen, that’s me too.',
+      body: 'Pick my hat, glasses and outfit from my wardrobe. From six in the evening I put on my pyjamas, and all of December I wear my Santa hat. When it snows on your screen, that’s me too.',
       points: [],
     },
   ],
-  outfits: { day: 'Daytime', night: 'Pyjama time', december: 'December' },
+  outfits: { day: 'Your pick', night: 'Pyjama time', december: 'December' },
   goal: { label: 'This week', pages: '164 of 200 pages' },
   quotes: [
     { text: 'One half of the world cannot understand the pleasures of the other.', source: 'Jane Austen, Emma' },

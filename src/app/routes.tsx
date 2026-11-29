@@ -19,6 +19,7 @@ import { ProfileScreen } from '@/ui/screens/ProfileScreen'
 import { SearchScreen, SearchWorkRedirect } from '@/ui/screens/SearchScreen'
 import { SeriesListScreen } from '@/ui/screens/SeriesListScreen'
 import { SeriesScreen } from '@/ui/screens/SeriesScreen'
+import { WardrobeScreen } from '@/ui/screens/WardrobeScreen'
 import { WorkScreen } from '@/ui/screens/WorkScreen'
 
 // The stats screen carries the chart libraries, so it loads on first visit only.
@@ -59,6 +60,7 @@ export const routes: RouteObject[] = [
       },
       { path: 'profile', element: <ProfileScreen /> },
       { path: 'achievements', element: <AchievementsScreen /> },
+      { path: 'wardrobe', element: <WardrobeScreen /> },
       { path: 'for-you', element: <ForYouScreen /> },
       { path: 'genres/suggest', element: <GenreBackfillScreen /> },
       { path: 'import/goodreads', element: <GoodreadsImportScreen /> },

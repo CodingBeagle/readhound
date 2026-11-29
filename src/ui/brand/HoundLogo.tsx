@@ -2,11 +2,11 @@ import { useId } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { useAsleep, useBedtime, useFestive } from '@/ui/season/season'
+import type { Look } from '@/domain/wardrobe'
+import { useLook } from '@/ui/season/season'
 
 import { HOUND_VIEWBOX, houndColors as c, houndShapes as s, SANTA_HAT_ON_HEAD } from './houndArt'
-import { Nightcap, PyjamaSleeves } from './Pyjamas'
-import { SantaHat } from './SantaHat'
+import { GlassesFront, Hat, OutfitFront } from './WardrobeArt'
 
 type Props = {
   /** `badge` is the app icon (gradient tile); `mark` is just the hound and its book. */
@@ -19,21 +19,18 @@ type Props = {
   motion?: 'none' | 'idle' | 'peek' | 'sniff'
   /** Decorative by default; pass a label when the logo is the only content of a link. */
   label?: string
-  /** Dresses Zico regardless of the date and hour (the landing page shows off his outfits). */
-  outfit?: 'santa' | 'pyjamas'
+  /** Dresses Zico in this look instead of his wardrobe and the season (the landing page shows off his outfits). */
+  look?: Look
   className?: string
 }
 
 /** Zico, the Readhound beagle, drawn from the shared artwork in `houndArt.ts` (design doc, Brand). */
-export function HoundLogo({ variant = 'badge', motion = 'idle', label, outfit, className }: Props) {
+export function HoundLogo({ variant = 'badge', motion = 'idle', label, look: given, className }: Props) {
   const gradientId = useId()
-  const seasonFestive = useFestive()
-  const seasonBedtime = useBedtime()
-  const festive = outfit ? outfit === 'santa' : seasonFestive
-  const bedtime = outfit ? outfit === 'pyjamas' : seasonBedtime
+  const current = useLook()
+  const look = given ?? current
   // Midnight to 06:00 he sleeps in his pyjamas: eyes shut, slow breaths, z's drifting up.
-  const seasonAsleep = useAsleep()
-  const asleep = !outfit && seasonAsleep
+  const asleep = look.asleep
   const [from, via, to] = c.gradient
   return (
     <svg
@@ -76,7 +73,8 @@ export function HoundLogo({ variant = 'badge', motion = 'idle', label, outfit, c
           )}
         </g>
         <path d={s.nose} fill={c.ink} />
-        {festive ? <SantaHat transform={SANTA_HAT_ON_HEAD} /> : bedtime && <Nightcap transform={SANTA_HAT_ON_HEAD} />}
+        <GlassesFront glasses={look.glasses} />
+        <Hat hat={look.hat} transform={SANTA_HAT_ON_HEAD} />
       </g>
       {/* Without the badge behind it, a soft outline keeps the white pages visible on light screens. */}
       <g stroke={variant === 'mark' ? c.spine : undefined} strokeOpacity={0.25} strokeWidth={6} strokeLinejoin="round">
@@ -84,7 +82,7 @@ export function HoundLogo({ variant = 'badge', motion = 'idle', label, outfit, c
         <path d={s.pageRight} fill={c.pageShade} />
       </g>
       <path d={s.spine} stroke={c.spine} strokeOpacity={0.35} strokeWidth={6} strokeLinecap="round" />
-      {bedtime && <PyjamaSleeves festive={festive} />}
+      <OutfitFront outfit={look.outfit} festive={look.festive} />
       <g className="hound-paws">
         {s.paws.map((p) => (
           <ellipse key={p.cx} {...p} {...s.pawSize} fill={c.cream} />

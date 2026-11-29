@@ -1,11 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { useDemo, useServices } from '@/app/services'
 import { bedtimePhase, demoBedtimePhase, isDecember, msUntilBedtimeChange, msUntilRecheck, SETTING_DEMO_DECEMBER, SETTING_DEMO_PYJAMAS, type BedtimePhase } from '@/domain/season'
+import { NO_CLOTHES, parseWardrobe, resolveLook, SETTING_WARDROBE, type Look, type WardrobeChoice } from '@/domain/wardrobe'
 
 const FestiveContext = createContext(false)
 const BedtimeContext = createContext<BedtimePhase>('day')
+const WardrobeContext = createContext<WardrobeChoice>(NO_CLOTHES)
 
 /** True while Zico is dressed for December. Outside the provider (tests, icons) he never is. */
 // oxlint-disable-next-line react/only-export-components
@@ -29,6 +31,21 @@ export function useAsleep(): boolean {
 // oxlint-disable-next-line react/only-export-components
 export function useBedtimePhase(): BedtimePhase {
   return useContext(BedtimeContext)
+}
+
+/** What the reader picked in Zico's wardrobe. Outside the provider he wears nothing extra. */
+// oxlint-disable-next-line react/only-export-components
+export function useWardrobe(): WardrobeChoice {
+  return useContext(WardrobeContext)
+}
+
+/** What Zico wears right now: the reader's wardrobe with the season and the hour on top. */
+// oxlint-disable-next-line react/only-export-components
+export function useLook(): Look {
+  const choice = useContext(WardrobeContext)
+  const festive = useContext(FestiveContext)
+  const phase = useContext(BedtimeContext)
+  return useMemo(() => resolveLook(choice, { festive, phase }), [choice, festive, phase])
 }
 
 /**
@@ -87,11 +104,28 @@ export function FestiveProvider({ children }: { children: ReactNode }) {
   useRootFlag('data-festive', festive)
   useRootFlag('data-bedtime', phase !== 'day')
   useRootFlag('data-asleep', phase === 'night')
+  const wardrobe = useStoredWardrobe()
   return (
     <FestiveContext value={festive}>
-      <BedtimeContext value={phase}>{children}</BedtimeContext>
+      <BedtimeContext value={phase}>
+        <WardrobeContext value={wardrobe}>{children}</WardrobeContext>
+      </BedtimeContext>
     </FestiveContext>
   )
+}
+
+/** The wardrobe setting, kept as one object until it changes so Zico's artwork does not redraw for nothing. */
+function useStoredWardrobe(): WardrobeChoice {
+  const { db } = useServices()
+  const stored = useLiveQuery(async () => JSON.stringify(parseWardrobe((await db.settings.get(SETTING_WARDROBE))?.value)), [db])
+  return useMemo(() => (stored ? (JSON.parse(stored) as WardrobeChoice) : NO_CLOTHES), [stored])
+}
+
+/** Saves what Zico wears. A plain setting, so it goes into backups with the rest. */
+// oxlint-disable-next-line react/only-export-components
+export function useSaveWardrobe() {
+  const { db } = useServices()
+  return (choice: WardrobeChoice) => db.settings.put({ key: SETTING_WARDROBE, value: choice })
 }
 
 /** A demo-only switch's value (always false outside demo mode), undefined while loading. */

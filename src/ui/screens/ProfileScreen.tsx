@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Pencil, Snowflake, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Pencil, Shirt, Snowflake, Sparkles, Trash2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
@@ -18,6 +18,7 @@ import { useBackup } from '@/ui/hooks/useBackup'
 import { useCollections } from '@/ui/hooks/useCollections'
 import { ScreenHeader } from '@/ui/layout/ScreenHeader'
 import { DangerZone } from '@/ui/profile/DangerZone'
+import { BuddyArt } from '@/ui/brand/BeagleBuddy'
 import { LevelCard } from '@/ui/achievements/LevelCard'
 import { useAchievements } from '@/ui/achievements/useAchievements'
 import { Section } from '@/ui/layout/Section'
@@ -39,6 +40,7 @@ export function ProfileScreen() {
         <p className="mb-3 text-sm text-muted-foreground">{p.appearance.intro}</p>
         <ThemePicker />
       </Section>
+      <WardrobeSection />
       <SoundsSection />
       <QuotesSection />
       <AchievementsSection />
@@ -120,6 +122,26 @@ function DemoPyjamas() {
       </label>
       <p className="mt-1 text-sm text-muted-foreground">{realNight ? d.asleepOn : d.asleepHint}</p>
     </div>
+  )
+}
+
+function WardrobeSection() {
+  const w = t.wardrobe
+  return (
+    <Section title={w.title}>
+      <div className="flex items-center gap-3">
+        <BuddyArt mood="happy" className="size-16 shrink-0" />
+        <div className="min-w-0">
+          <p className="mb-2 text-sm text-muted-foreground">{w.profileHint}</p>
+          <Button asChild variant="outline">
+            <Link to="/wardrobe">
+              <Shirt aria-hidden />
+              {w.open}
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </Section>
   )
 }
 

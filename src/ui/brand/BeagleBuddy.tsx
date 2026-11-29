@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Search, Shuffle } from 'lucide-react'
+import { BookOpen, Search, Shirt, Shuffle } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -29,12 +29,12 @@ import { useWeeklyGoal } from '@/ui/hooks/useWeeklyGoal'
 import { useQuoteData, useQuoteSettings } from '@/ui/hooks/useQuotes'
 import { useStatsModel } from '@/ui/hooks/useStats'
 import { celebrateBookAdded } from '@/ui/motion/bookAddedConfetti'
-import { useAsleep, useBedtime, useFestive } from '@/ui/season/season'
+import type { Look } from '@/domain/wardrobe'
+import { useAsleep, useLook } from '@/ui/season/season'
 
 import { buddyMessage } from './buddyMessages'
 import { HOUND_VIEWBOX, houndColors as c, houndShapes as s, SANTA_HAT_ON_HEAD } from './houndArt'
-import { Nightcap, PyjamaSleeves } from './Pyjamas'
-import { SantaHat } from './SantaHat'
+import { GlassesFront, Hat, OutfitFront } from './WardrobeArt'
 import { findBookLink } from '@/ui/search/links'
 
 const b = t.buddy
@@ -180,7 +180,7 @@ export function BeagleBuddy({ className }: { className?: string }) {
   }
 
   return (
-    <section aria-label={b.label} data-testid="beagle-buddy" data-mood={state.mood} data-asleep={asleep || undefined} className={cn('animate-rise flex items-center gap-3 surface p-3 pr-4', className)}>
+    <section aria-label={b.label} data-testid="beagle-buddy" data-mood={state.mood} data-asleep={asleep || undefined} className={cn('animate-rise relative flex items-center gap-3 surface p-3 pr-4', className)}>
       <button
         type="button"
         onClick={onTap}
@@ -196,6 +196,15 @@ export function BeagleBuddy({ className }: { className?: string }) {
           {b.nameTag}
         </span>
       </button>
+      <Link
+        to="/wardrobe"
+        aria-label={t.wardrobe.open}
+        title={t.wardrobe.open}
+        data-testid="buddy-wardrobe"
+        className="absolute top-1.5 left-1.5 grid size-8 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <Shirt aria-hidden className="size-4" />
+      </Link>
       <div className="relative min-w-0 flex-1">
         <span aria-hidden className="absolute top-1/2 -left-2 size-3 -translate-y-1/2 rotate-45 border-b border-l border-border bg-card" />
         <AnimatePresence mode="wait" initial={false}>
@@ -259,13 +268,30 @@ function QuoteBubble({ quote, data, favourites, onAnother }: { quote: Quote; dat
 }
 
 /** The hound artwork with a face for each mood. Shares its shapes with the logo. */
-export function BuddyArt({ mood, cheer, poked, className }: { mood: BuddyMood; cheer?: boolean; poked?: boolean; className?: string }) {
+export function BuddyArt({
+  mood,
+  cheer,
+  poked,
+  look: given,
+  head,
+  className,
+}: {
+  mood: BuddyMood
+  cheer?: boolean
+  poked?: boolean
+  /** Dress him in this look instead of his wardrobe and the season (wardrobe previews, landing page). */
+  look?: Look
+  /** Show only his head and paws, for small previews. */
+  head?: boolean
+  className?: string
+}) {
   const openEyes = mood === 'happy' || mood === 'curious'
-  const festive = useFestive()
-  const bedtime = useBedtime()
+  const current = useLook()
+  const look = given ?? current
   return (
     <svg
-      viewBox={`0 0 ${HOUND_VIEWBOX} ${HOUND_VIEWBOX}`}
+      viewBox={head ? '56 0 400 400' : `0 0 ${HOUND_VIEWBOX} ${HOUND_VIEWBOX}`}
+      style={head ? { overflow: 'hidden' } : undefined}
       className={cn('hound buddy', `buddy-${mood}`, openEyes && 'hound-idle', cheer && 'buddy-cheer', poked && 'buddy-poke', className)}
       aria-hidden
       data-testid="buddy-art"
@@ -280,14 +306,16 @@ export function BuddyArt({ mood, cheer, poked, className }: { mood: BuddyMood; c
           <Eyes mood={mood} />
           <path d={s.nose} fill={c.ink} />
           <Mouth mood={mood} />
-          {festive ? <SantaHat transform={SANTA_HAT_ON_HEAD} /> : bedtime && <Nightcap transform={SANTA_HAT_ON_HEAD} />}
+          {/* Snoozing on his book, he takes his glasses off. */}
+          {mood !== 'snoozing' && <GlassesFront glasses={look.glasses} />}
+          <Hat hat={look.hat} transform={SANTA_HAT_ON_HEAD} />
         </g>
         <g stroke={c.spine} strokeOpacity={0.25} strokeWidth={6} strokeLinejoin="round">
           <path d={s.pageLeft} fill={c.page} />
           <path d={s.pageRight} fill={c.pageShade} />
         </g>
         <path d={s.spine} stroke={c.spine} strokeOpacity={0.35} strokeWidth={6} strokeLinecap="round" />
-        {bedtime && <PyjamaSleeves festive={festive} />}
+        <OutfitFront outfit={look.outfit} festive={look.festive} />
         <g className="hound-paws">
           {s.paws.map((p) => (
             <ellipse key={p.cx} {...p} {...s.pawSize} fill={c.cream} />
