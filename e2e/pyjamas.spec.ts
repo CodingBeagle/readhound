@@ -82,7 +82,7 @@ test('the demo profile can put Zico in his pyjamas any time', async ({ page }) =
   await expect(page.getByTestId('buddy-art')).toBeVisible()
   await expect(page.getByTestId('pyjamas')).toHaveCount(0)
 
-  await page.goto('/profile')
+  await page.goto('/profile?tab=about')
   const toggle = page.getByRole('switch', { name: 'Pyjama time' })
   await expect(toggle).not.toBeChecked()
   await toggle.click()
@@ -94,7 +94,7 @@ test('the demo profile can put Zico in his pyjamas any time', async ({ page }) =
   await expect(page.getByTestId('beagle-buddy')).not.toHaveAttribute('data-asleep')
 
   // The second switch puts him to sleep: snoozing on his book with sleepy lines.
-  await page.goto('/profile')
+  await page.goto('/profile?tab=about')
   const asleep = page.getByRole('switch', { name: 'Fast asleep' })
   await expect(asleep).not.toBeChecked()
   await asleep.click()
@@ -109,6 +109,6 @@ test('the demo profile can put Zico in his pyjamas any time', async ({ page }) =
   await page.getByRole('button', { name: 'Leave demo mode' }).first().click()
   await expect(page.getByText('Demo mode: sample data')).toHaveCount(0)
   await expect(page.getByTestId('pyjamas')).toHaveCount(0)
-  await page.goto('/profile')
+  await page.goto('/profile?tab=about')
   await expect(page.getByRole('switch', { name: 'Pyjama time' })).toHaveCount(0)
 })

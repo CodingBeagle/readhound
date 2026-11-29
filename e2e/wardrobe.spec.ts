@@ -22,7 +22,7 @@ test('dress Zico from his wardrobe, and the seasons still win', async ({ page })
   await expect(buddy.getByTestId('outfit-bowtie')).toBeAttached()
 
   // Pyjama time: pyjamas and nightcap over his outfit and hat, glasses stay on.
-  await page.goto('/profile')
+  await page.goto('/profile?tab=about')
   await page.getByRole('switch', { name: 'Pyjama time' }).click()
   await expect(page.getByRole('switch', { name: 'Pyjama time' })).toBeChecked()
   await page.goto('/')
@@ -33,7 +33,7 @@ test('dress Zico from his wardrobe, and the seasons still win', async ({ page })
   await expect(buddy.getByTestId('glasses-shades')).toBeAttached()
 
   // December by day: the Santa hat over his own hat, his outfit back on.
-  await page.goto('/profile')
+  await page.goto('/profile?tab=about')
   await page.getByRole('switch', { name: 'Pyjama time' }).click()
   await expect(page.getByRole('switch', { name: 'Pyjama time' })).not.toBeChecked()
   await page.getByRole('switch', { name: 'December mode' }).click()

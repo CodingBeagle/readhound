@@ -31,7 +31,7 @@ test('demo mode fills the stats and leaves my library alone', async ({ page }) =
   await expect(page.getByRole('table').first()).toBeVisible()
 
   // The danger zone can't touch anything in demo mode.
-  await page.goto('/profile')
+  await page.goto('/profile?tab=data')
   await expect(page.getByRole('region', { name: 'Danger zone' }).getByText('You are in demo mode.', { exact: false })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Delete all my data…' })).toHaveCount(0)
 

@@ -15,7 +15,7 @@ test('import a Goodreads export: preview, duplicates, progress and the imported 
   await page.getByRole('button', { name: /Save|Add/ }).last().click()
   await expect(page.getByRole('heading', { name: 'Kongens fald' })).toBeVisible()
 
-  await page.goto('/profile')
+  await page.goto('/profile?tab=data')
   await page.getByRole('link', { name: 'Import from Goodreads' }).click()
   await expect(page.getByRole('heading', { name: 'Import from Goodreads' })).toBeVisible()
 

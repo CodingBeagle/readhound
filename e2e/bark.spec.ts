@@ -16,7 +16,7 @@ test('Zico trots on and barks when I add a book', async ({ page }) => {
 })
 
 test('the bark sound can be turned off in Profile', async ({ page }) => {
-  await page.goto('/profile')
+  await page.goto('/profile?tab=look')
   const toggle = page.getByRole('switch', { name: 'Zico barks when I add a book' })
   await expect(toggle).toBeChecked()
   await toggle.uncheck()

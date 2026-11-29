@@ -58,6 +58,7 @@ import { ChartCard, StatTile } from '@/ui/stats/ChartCard'
 import { DonutChart, formatNumber, OTHER, RatingScatter, SERIES, SimpleBarChart, SplitBar, StackedBarChart } from '@/ui/stats/charts'
 import { GoalPaceBar } from '@/ui/stats/GoalPaceBar'
 import { Heatmap } from '@/ui/stats/Heatmap'
+import { profileLink } from '@/ui/profile/ProfileTabs'
 
 const s = t.screens.stats
 
@@ -209,7 +210,7 @@ function Overview({ model, period, preset, today }: { model: StatsModel; period:
       )}
       {goalYear === yearOf(today) && goal === null && (
         <p className="text-sm text-muted-foreground md:col-span-2">
-          <Link to="/profile" className="underline underline-offset-4">
+          <Link to={profileLink('goals')} className="underline underline-offset-4">
             {s.setGoal}
           </Link>
         </p>

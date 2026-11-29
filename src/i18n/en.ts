@@ -351,6 +351,8 @@ export const en = {
     },
     profile: {
       title: 'Profile',
+      tabs: { label: 'Profile sections', goals: 'Goals', books: 'Books', look: 'Look', data: 'Data', about: 'About' },
+      importTitle: 'Import',
       appearance: {
         title: 'Theme',
         intro: 'Pick a look. It follows your phone’s light or dark mode, except Midnight, which is always dark.',

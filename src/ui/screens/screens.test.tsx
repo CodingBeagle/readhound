@@ -335,7 +335,7 @@ describe('profile: lists, categories and notes', () => {
     const id = await addManual('Kvinden i buret', 'Jussi Adler-Olsen', 'reading', 400)
     await addManual('Project Hail Mary', 'Andy Weir')
     const user = userEvent.setup()
-    const router = renderAt('/profile')
+    const router = renderAt('/profile?tab=books')
 
     await user.type(await screen.findByLabelText(t.screens.profile.lists.name), 'Summer holiday')
     await user.click(screen.getByRole('button', { name: t.screens.profile.lists.add }))
@@ -393,7 +393,7 @@ describe('backup', () => {
     const backup = await createBackup(services.db, services.clock, 'test')
     await services.library.addManual({ title: 'Added after backup', authors: ['X'] })
     const user = userEvent.setup()
-    renderAt('/profile')
+    renderAt('/profile?tab=data')
     const file = new File([JSON.stringify(backup)], 'backup.json', { type: 'application/json' })
     await user.upload(await screen.findByLabelText(t.screens.profile.backup.importJson, { selector: 'input' }), file)
     expect(await screen.findByText(/This backup has 1 books/)).toBeInTheDocument()
@@ -404,7 +404,7 @@ describe('backup', () => {
 
   it('explains why a file is rejected', async () => {
     const user = userEvent.setup()
-    renderAt('/profile')
+    renderAt('/profile?tab=data')
     const file = new File(['{"hello":1}'], 'other.json', { type: 'application/json' })
     await user.upload(await screen.findByLabelText(t.screens.profile.backup.importJson, { selector: 'input' }), file)
     expect(await screen.findByRole('alert')).toHaveTextContent('not a Readhound backup')
@@ -679,7 +679,7 @@ describe('genre suggestions', () => {
     const a = await addManual('Journal 64', 'Jussi Adler-Olsen')
     const b = await addManual('Marco effekten', 'Jussi Adler-Olsen')
     const c = await addManual('Something else', 'Nobody Known')
-    renderAt('/profile')
+    renderAt('/profile?tab=books')
     expect(await screen.findByText(t.genres.backfill.openHint(3))).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: t.genres.backfill.open }))
 
@@ -753,5 +753,38 @@ describe('weekly pages goal', () => {
     await user.click(within(screen.getByLabelText(w.pages).closest('section') as HTMLElement).getByRole('button', { name: t.common.save }))
     expect(await screen.findByText(w.removed)).toBeInTheDocument()
     expect(await services.db.settings.get('weeklyPagesGoal')).toBeUndefined()
+  })
+})
+
+describe('profile sub-tabs', () => {
+  it('opens Goals by default, switches tabs into the URL and opens a tab from a deep link', async () => {
+    const user = userEvent.setup()
+    const tabs = t.screens.profile.tabs
+    const router = renderAt('/profile')
+    expect(await screen.findByRole('tab', { name: tabs.goals, selected: true })).toBeInTheDocument()
+    expect(await screen.findByLabelText(t.screens.profile.weeklyGoal.pages)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: t.screens.profile.appearance.title })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: tabs.look }))
+    expect(router.state.location.search).toBe('?tab=look')
+    expect(await screen.findByRole('heading', { name: t.screens.profile.appearance.title })).toBeInTheDocument()
+    expect(screen.queryByLabelText(t.screens.profile.weeklyGoal.pages)).not.toBeInTheDocument()
+
+    // Arrow keys move between tabs.
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: tabs.data, selected: true })).toHaveFocus()
+    expect(router.state.location.search).toBe('?tab=data')
+
+    // Back to the default tab drops the parameter.
+    await user.click(screen.getByRole('tab', { name: tabs.goals }))
+    expect(router.state.location.search).toBe('')
+
+    await act(() => router.navigate('/profile?tab=about'))
+    expect(await screen.findByRole('tab', { name: tabs.about, selected: true })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: t.screens.profile.about.title })).toBeInTheDocument()
+
+    // An unknown tab falls back to Goals.
+    await act(() => router.navigate('/profile?tab=nope'))
+    expect(await screen.findByRole('tab', { name: tabs.goals, selected: true })).toBeInTheDocument()
   })
 })

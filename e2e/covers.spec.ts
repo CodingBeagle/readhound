@@ -63,7 +63,7 @@ test('take a cover photo for a book without a cover, crop it, back it up and rem
   await expect(page.locator('img[src^="data:image/jpeg"]')).toHaveCount(1)
 
   // It is part of the backup.
-  await page.goto('/profile')
+  await page.goto('/profile?tab=data')
   const downloading = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export backup' }).click()
   const file = testInfo.outputPath('backup.json')

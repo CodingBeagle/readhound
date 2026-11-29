@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Pencil, Shirt, Snowflake, Sparkles, Trash2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState, useSyncExternalStore } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
 import { useDemo, useServices } from '@/app/services'
 import { backupCounts, BackupError, parseBackup, restoreBackup, SETTING_PREFERRED_LANGUAGES, type Backup } from '@/db/backup'
@@ -18,6 +18,7 @@ import { useBackup } from '@/ui/hooks/useBackup'
 import { useCollections } from '@/ui/hooks/useCollections'
 import { ScreenHeader } from '@/ui/layout/ScreenHeader'
 import { DangerZone } from '@/ui/profile/DangerZone'
+import { DEFAULT_PROFILE_TAB, profilePanelId, profileTabFrom, profileTabId, ProfileTabs, type ProfileTab } from '@/ui/profile/ProfileTabs'
 import { BuddyArt } from '@/ui/brand/BeagleBuddy'
 import { LevelCard } from '@/ui/achievements/LevelCard'
 import { useAchievements } from '@/ui/achievements/useAchievements'
@@ -31,42 +32,95 @@ import { useQuoteData, useQuoteSettings, useSaveQuoteSettings } from '@/ui/hooks
 
 const p = t.screens.profile
 
-/** Appearance, goals, lists, categories, preferred languages, export/import and the danger zone (design doc, Screens). */
+/**
+ * Settings, grouped into sub-tabs (design doc, Screens): Goals, Books, Look, Data and About.
+ * The open tab lives in the URL (`/profile?tab=data`), so other screens can link straight to it
+ * and it survives going to a sub-screen and back.
+ */
 export function ProfileScreen() {
+  const [params, setParams] = useSearchParams()
+  const tab = profileTabFrom(params.get('tab'))
+  const select = (next: ProfileTab) =>
+    setParams(
+      (prev) => {
+        const out = new URLSearchParams(prev)
+        if (next === DEFAULT_PROFILE_TAB) out.delete('tab')
+        else out.set('tab', next)
+        return out
+      },
+      { replace: true },
+    )
   return (
     <>
       <ScreenHeader title={p.title} />
-      <Section title={p.appearance.title}>
-        <p className="mb-3 text-sm text-muted-foreground">{p.appearance.intro}</p>
-        <ThemePicker />
-      </Section>
-      <WardrobeSection />
-      <SoundsSection />
-      <QuotesSection />
-      <AchievementsSection />
-      <BackupSection />
-      <GoalSection />
-      <WeeklyGoalSection />
-      <ListsSection />
-      <CategoriesSection />
-      <LanguagesSection />
-      <Section title={p.demo.title}>
-        <p className="mb-3 text-sm text-muted-foreground">{p.demo.intro}</p>
-        <Button asChild variant="outline">
-          <Link to="/demo">{p.demo.open}</Link>
-        </Button>
-        <DemoDecember />
-        <DemoPyjamas />
-      </Section>
-      <Section title={p.about.title}>
-        <p className="text-sm text-muted-foreground">{p.about.version(__APP_VERSION__)}</p>
-        {/* The landing page is a separate page, so a full page load, not a router link. */}
-        <a href={`${import.meta.env.BASE_URL}welcome/`} className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline">
-          {p.about.landing}
-        </a>
-      </Section>
-      <DangerZone />
+      <ProfileTabs value={tab} onChange={select} />
+      <div role="tabpanel" id={profilePanelId(tab)} aria-labelledby={profileTabId(tab)} tabIndex={-1} className="outline-none">
+        {tab === 'goals' && (
+          <>
+            <AchievementsSection />
+            <GoalSection />
+            <WeeklyGoalSection />
+          </>
+        )}
+        {tab === 'books' && (
+          <>
+            <ListsSection />
+            <CategoriesSection />
+            <LanguagesSection />
+          </>
+        )}
+        {tab === 'look' && (
+          <>
+            <Section title={p.appearance.title}>
+              <p className="mb-3 text-sm text-muted-foreground">{p.appearance.intro}</p>
+              <ThemePicker />
+            </Section>
+            <WardrobeSection />
+            <QuotesSection />
+            <SoundsSection />
+          </>
+        )}
+        {tab === 'data' && (
+          <>
+            <BackupSection />
+            <GoodreadsSection />
+            <DangerZone />
+          </>
+        )}
+        {tab === 'about' && (
+          <>
+            <Section title={p.about.title}>
+              <p className="text-sm text-muted-foreground">{p.about.version(__APP_VERSION__)}</p>
+              {/* The landing page is a separate page, so a full page load, not a router link. */}
+              <a href={`${import.meta.env.BASE_URL}welcome/`} className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline">
+                {p.about.landing}
+              </a>
+            </Section>
+            <Section title={p.demo.title}>
+              <p className="mb-3 text-sm text-muted-foreground">{p.demo.intro}</p>
+              <Button asChild variant="outline">
+                <Link to="/demo">{p.demo.open}</Link>
+              </Button>
+              <DemoDecember />
+              <DemoPyjamas />
+            </Section>
+          </>
+        )}
+      </div>
     </>
+  )
+}
+
+function GoodreadsSection() {
+  return (
+    <Section title={p.importTitle}>
+      <div className="flex flex-col gap-1.5 surface p-4">
+        <Button asChild variant="outline">
+          <Link to="/import/goodreads">{t.goodreads.profileButton}</Link>
+        </Button>
+        <p className="text-xs text-muted-foreground">{t.goodreads.profileHint}</p>
+      </div>
+    </Section>
   )
 }
 
@@ -314,12 +368,6 @@ function BackupSection() {
               </div>
             </div>
           )}
-        </div>
-        <div className="flex flex-col gap-1.5 border-t pt-4">
-          <Button asChild variant="outline">
-            <Link to="/import/goodreads">{t.goodreads.profileButton}</Link>
-          </Button>
-          <p className="text-xs text-muted-foreground">{t.goodreads.profileHint}</p>
         </div>
         <Status>{message}</Status>
       </div>

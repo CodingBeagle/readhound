@@ -13,7 +13,7 @@ test('the landing page introduces Zico and opens the app', async ({ page }) => {
 })
 
 test('Profile links to the landing page', async ({ page }) => {
-  await page.goto('/profile')
+  await page.goto('/profile?tab=about')
   await page.getByRole('link', { name: 'Meet Zico and the tour of Readhound' }).click()
   await expect(page).toHaveURL(/\/welcome\/$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hi, I’m Zico!')
