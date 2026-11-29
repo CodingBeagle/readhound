@@ -3,7 +3,7 @@
  * (design doc, Beagle buddy). Everything here is pure so the rules can be
  * tested against a fixed model and date.
  */
-import type { Family, Special, Tier, Unlock } from './achievements'
+import type { AchievementId, Tier, Unlock } from './achievements'
 import { addDays, daysBetween } from './stats/calendar'
 import { currentStreak, readingDays } from './stats/habits'
 import type { StatsModel } from './stats/model'
@@ -28,7 +28,7 @@ export type Milestone =
   | { kind: 'goal'; key: string; on: string; unit: 'books' | 'pages'; target: number }
   | { kind: 'weekly'; key: string; on: string; target: number }
   | { kind: 'finished'; key: string; on: string; title: string }
-  | { kind: 'achievement'; key: string; on: string; achievement: Family | Special; tier: Tier | 'special' }
+  | { kind: 'achievement'; key: string; on: string; achievement: AchievementId; tier: Tier | 'special'; step?: number }
   | { kind: 'streak'; key: string; on: string; days: number }
 
 export interface BuddyState {
@@ -102,7 +102,7 @@ export function freshMilestones({ model, goals, unlocks, today, weeklyTarget }: 
     .sort((a, b) => b.endedOn!.localeCompare(a.endedOn!))
   for (const r of finished) out.push({ kind: 'finished', key: `finished:${r.id}`, on: r.endedOn!, title: r.book.title })
   const unlocked = unlocks.filter((u) => fresh(u.unlockedOn, today)).sort((a, b) => b.points - a.points || b.unlockedOn!.localeCompare(a.unlockedOn!))
-  for (const u of unlocked) out.push({ kind: 'achievement', key: `achievement:${u.id}`, on: u.unlockedOn!, achievement: u.achievement, tier: u.tier })
+  for (const u of unlocked) out.push({ kind: 'achievement', key: `achievement:${u.id}`, on: u.unlockedOn!, achievement: u.achievement, tier: u.tier, step: u.step })
   const streak = currentStreak(model, today)
   if (streak.from) {
     const reached = [...STREAK_MILESTONES].reverse().find((m) => m <= streak.length && fresh(addDays(streak.from!, m - 1), today))

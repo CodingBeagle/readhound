@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { useServices } from '@/app/services'
-import type { Family, Special, Tier, Unlock } from '@/domain/achievements'
+import { WEEKLY_STREAK, type AchievementId, type Tier, type Unlock } from '@/domain/achievements'
 import { t } from '@/i18n'
 import { ConfettiBurst } from '@/ui/motion/Celebration'
 
 import { Medal } from './Medal'
+import { achievementDescription, achievementName } from './names'
 import { useAchievementsQuiet } from './quiet'
 import { useAchievements } from './useAchievements'
 
@@ -22,7 +23,7 @@ interface Seen {
 }
 
 type Toast =
-  | { kind: 'unlock'; key: string; achievement: Family | Special; tier: Tier | 'special' }
+  | { kind: 'unlock'; key: string; achievement: AchievementId; tier: Tier | 'special'; step?: number }
   | { kind: 'level'; key: string; name: string }
   | { kind: 'welcome'; key: string; count: number }
   | { kind: 'batch'; key: string; count: number }
@@ -73,7 +74,7 @@ export function AchievementToasts() {
       ...q,
       ...(fresh.length > BATCH_OVER
         ? [{ kind: 'batch', key: `batch-${fresh[0]!.id}`, count: fresh.length } satisfies Toast]
-        : fresh.map((u): Toast => ({ kind: 'unlock', key: u.id, achievement: u.achievement, tier: u.tier }))),
+        : fresh.map((u): Toast => ({ kind: 'unlock', key: u.id, achievement: u.achievement, tier: u.tier, step: u.step }))),
       ...(levelUp ? [{ kind: 'level', key: `level-${summary.level.index}`, name: a.levels[summary.level.name] } satisfies Toast] : []),
     ])
   }, [summary, seen, db, quiet])
@@ -116,8 +117,9 @@ export function AchievementToasts() {
 
 function ToastBody({ toast }: { toast: Toast }) {
   if (toast.kind === 'unlock') {
-    const isFamily = toast.tier !== 'special'
-    const name = isFamily ? a.families[toast.achievement as Family].name : a.specials[toast.achievement as Special].name
+    const showTier = toast.tier !== 'special' && toast.achievement !== WEEKLY_STREAK
+    const name = achievementName(toast)
+    const description = achievementDescription(toast)
     return (
       <>
         <motion.span initial={{ rotate: -30, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 14, delay: 0.1 }}>
@@ -127,9 +129,9 @@ function ToastBody({ toast }: { toast: Toast }) {
           <span className="text-xs font-medium text-muted-foreground">{a.toast}</span>
           <span className="font-semibold">
             {name}
-            {isFamily && <span className="font-normal text-muted-foreground"> · {a.tiers[toast.tier]}</span>}
+            {showTier && <span className="font-normal text-muted-foreground"> · {a.tiers[toast.tier]}</span>}
           </span>
-          {!isFamily && <span className="text-xs text-muted-foreground">{a.specials[toast.achievement as Special].description}</span>}
+          {description && <span className="text-xs text-muted-foreground">{description}</span>}
         </span>
       </>
     )

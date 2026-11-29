@@ -8,6 +8,7 @@ import { achievements } from '@/domain/achievements'
 import { buildSeriesViews } from '@/domain/series'
 import { buildStatsModel } from '@/domain/stats'
 import { validateSession } from '@/domain/sessions'
+import { parseWeeklyGoal, parseWeeklyGoalHistory, SETTING_WEEKLY_GOAL_HISTORY, SETTING_WEEKLY_PAGES_GOAL } from '@/domain/weeklyGoal'
 
 import { buildSampleLibrary } from './sampleLibrary'
 import { seedDemo } from './seed'
@@ -88,4 +89,17 @@ it('seeds only the demo database', async () => {
   const books = await loadLibrary(db)
   expect(books.length).toBeGreaterThan(30)
   await db.delete()
+})
+
+it.each(['2026-11-29', '2026-12-24', '2027-08-15'])('has a weekly goal streak partly climbed on %s', (today) => {
+  const data = buildSampleLibrary({ today })
+  const setting = (key: string) => data.settings.find((s) => s.key === key)?.value
+  const summary = achievements({
+    model: buildStatsModel(data),
+    goals: [],
+    weekly: { current: parseWeeklyGoal(setting(SETTING_WEEKLY_PAGES_GOAL)), history: parseWeeklyGoalHistory(setting(SETTING_WEEKLY_GOAL_HISTORY)), today },
+  })
+  expect(summary.weekly.best).toBeGreaterThanOrEqual(4)
+  expect(summary.weekly.best).toBeLessThanOrEqual(7)
+  expect(summary.weekly.next).toBeDefined()
 })

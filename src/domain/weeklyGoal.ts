@@ -112,3 +112,108 @@ export function weeklyProgress(model: Pick<StatsModel, 'pagesByDate'>, target: n
     days,
   }
 }
+
+// ---------- Goal history and streaks ----------
+
+/**
+ * Settings key holding when the weekly target changed, so every past week is
+ * judged by the goal that applied to it (raising the goal never takes back a
+ * streak). Each entry starts on a Monday; `null` means the goal was removed.
+ */
+export const SETTING_WEEKLY_GOAL_HISTORY = 'weeklyPagesGoalHistory'
+
+export interface WeeklyGoalChange {
+  /** Monday of the first week the target applied to. */
+  from: string
+  target: number | null
+}
+
+/** Reads the stored history, dropping anything malformed, oldest first. */
+export function parseWeeklyGoalHistory(value: unknown): WeeklyGoalChange[] {
+  if (!Array.isArray(value)) return []
+  const out: WeeklyGoalChange[] = []
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue
+    const { from, target } = item as { from?: unknown; target?: unknown }
+    if (typeof from !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(from)) continue
+    out.push({ from, target: target === null ? null : (parseWeeklyGoal(target) ?? null) })
+  }
+  return out.sort((a, b) => a.from.localeCompare(b.from))
+}
+
+/**
+ * The history after the target is set (or removed) during the week of
+ * `today`. A change in the same week replaces that week's entry. When there
+ * is no history yet but an older goal is known, it is kept for the weeks
+ * before, so they stay judged by it.
+ */
+export function withWeeklyGoalChange(history: readonly WeeklyGoalChange[], previous: number | undefined, target: number | undefined, today: string): WeeklyGoalChange[] {
+  const from = weekStartOf(today)
+  const base = history.length === 0 && previous !== undefined ? [{ from: addDays(from, -7), target: previous }] : [...history]
+  const kept = base.filter((c) => c.from < from)
+  return [...kept, { from, target: target ?? null }]
+}
+
+/**
+ * The target that applied to the week starting `monday`: the latest change on
+ * or before it. Weeks before the first change use the first goal set, so
+ * reading logged before a goal existed still counts. Without any history,
+ * the current goal applies to every week.
+ */
+export function weeklyGoalFor(monday: string, history: readonly WeeklyGoalChange[], current: number | undefined): number | undefined {
+  if (history.length === 0) return current
+  let applied: WeeklyGoalChange = history[0]!
+  for (const change of history) if (change.from <= monday) applied = change
+  return applied.target ?? undefined
+}
+
+export interface ReachedWeek {
+  /** Monday of the week. */
+  from: string
+  target: number
+  /** The day the week's pages reached the target. */
+  reachedOn: string
+}
+
+/** Every week whose pages reached the target that applied to it, oldest first. */
+export function reachedWeeks(pagesByDate: ReadonlyMap<string, number>, goalFor: (monday: string) => number | undefined): ReachedWeek[] {
+  const weeks = new Map<string, [string, number][]>()
+  for (const [date, pages] of pagesByDate) {
+    if (pages <= 0) continue
+    const monday = weekStartOf(date)
+    const list = weeks.get(monday) ?? []
+    list.push([date, pages])
+    weeks.set(monday, list)
+  }
+  const out: ReachedWeek[] = []
+  for (const monday of [...weeks.keys()].sort()) {
+    const target = goalFor(monday)
+    if (target === undefined) continue
+    let total = 0
+    for (const [date, pages] of weeks.get(monday)!.sort(([a], [b]) => a.localeCompare(b))) {
+      total += pages
+      if (total >= target) {
+        out.push({ from: monday, target, reachedOn: date })
+        break
+      }
+    }
+  }
+  return out
+}
+
+/**
+ * Weeks in a row the goal was reached, up to the week of `today`. This week
+ * keeps the streak alive while it is still under way, so a streak only breaks
+ * once a whole week has passed without reaching the goal.
+ */
+export function currentWeeklyStreak(weeks: readonly ReachedWeek[], today: string): number {
+  const thisWeek = weekStartOf(today)
+  const reached = new Set(weeks.map((w) => w.from))
+  let monday = reached.has(thisWeek) ? thisWeek : addDays(thisWeek, -7)
+  let run = 0
+  while (reached.has(monday)) {
+    run++
+    monday = addDays(monday, -7)
+  }
+  return run
+}

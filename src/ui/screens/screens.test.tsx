@@ -709,7 +709,8 @@ describe('weekly pages goal', () => {
 
     // The book being read sits in the card, and no separate list repeats it.
     expect(within(card).getByRole('list', { name: w.reading })).toHaveTextContent('Kongens fald')
-    expect(screen.queryByRole('heading', { name: t.screens.home.title, level: 1 })).not.toBeInTheDocument()
+    // Home's own goal query can land a moment after the card's.
+    await waitFor(() => expect(screen.queryByRole('heading', { name: t.screens.home.title, level: 1 })).not.toBeInTheDocument())
     expect(within(card).queryByLabelText('Pages today')).not.toBeInTheDocument()
 
     // Logging the page you are on adds the pages since the last log to the week.

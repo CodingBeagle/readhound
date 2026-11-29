@@ -594,6 +594,10 @@ export const en = {
       finished: (title: string) => [`You finished ${title}! Good human!`, `The end of ${title}! What shall we sniff out next?`],
       achievement: (name: string) => [`New medal: ${name}! Can I chew it?`, `You earned ${name}! I knew you could!`],
       streak: (n: number) => [`${n} days in a row! My tail can’t stop wagging!`, `A ${n}-day streak! You’re on a roll!`],
+      weeklyStreak: (weeks: number) =>
+        weeks === 1
+          ? ['First weekly goal reached! That’s a medal for you!', 'Your first weekly goal! I’m wagging so hard!']
+          : [`${weeks} weeks in a row! My tail is a blur!`, `A ${weeks}-week streak! Same time next week?`],
       weekly: (n: string) => [`Weekly goal of ${n} pages: reached! Woof woof!`, `${n} pages this week! I’m so proud I could howl!`],
     },
     weekly: {
@@ -669,6 +673,18 @@ export const en = {
       rereader: { name: 'Old friends', goal: (n: string) => `Reread ${n} ${n === '1' ? 'book' : 'books'}` },
       collector: { name: 'Collector', goal: (n: string) => `Have ${n} books in your library` },
       completionist: { name: 'Completionist', goal: (n: string) => `Finish every book in ${n === '1' ? 'a series' : `${n} series`}` },
+    },
+    weeklyStreak: {
+      name: 'Week after week',
+      intro: 'Reach your weekly pages goal, then keep it up week after week. Missing a week starts the run again, but medals stay yours.',
+      step: (weeks: number) => (weeks === 1 ? 'Weekly win' : `${weeks}-week streak`),
+      goal: (weeks: number) => (weeks === 1 ? 'Reach your weekly pages goal.' : `Reach your weekly goal ${weeks} weeks in a row.`),
+      next: (weeks: number) => (weeks === 1 ? 'Reach your weekly pages goal once' : `Reach your weekly goal ${weeks} weeks in a row`),
+      current: (n: number) => (n === 1 ? 'Current run: 1 week' : `Current run: ${n} weeks`),
+      best: (n: number) => (n === 1 ? 'Best: 1 week' : `Best: ${n} weeks`),
+      noGoal: 'Set a weekly pages goal on Home to start.',
+      allDone: 'Ten weeks in a row. Every step reached!',
+      stepLabel: (weeks: number, unlocked: boolean) => `${weeks === 1 ? 'Weekly win' : `${weeks} weeks`}: ${unlocked ? 'unlocked' : 'locked'}`,
     },
     specials: {
       firstChapter: { name: 'First chapter', description: 'Finish your first book.' },

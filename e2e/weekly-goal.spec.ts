@@ -33,6 +33,14 @@ test('set a weekly pages goal on Home and fill it by logging the page you are on
   await expect(card.getByTestId('weekly-bar')).toHaveAttribute('data-intensity', '5')
   await expect(card.getByText(/Goal reached!/)).toBeVisible()
   await expect(page.getByTestId('beagle-buddy')).toHaveAttribute('data-mood', 'excited')
+  // Reaching it the first time earns the first step of the weekly streak.
+  await expect(page.getByRole('button', { name: /Achievement unlocked.*Weekly win/ })).toBeVisible()
+  await page.goto('/achievements')
+  const streak = page.getByTestId('weekly-streak')
+  await expect(streak).toContainText('Week after week')
+  await expect(streak).toContainText('Reach your weekly goal 2 weeks in a row')
+  await expect(streak).toContainText('Current run: 1 week')
+  await expect(streak.getByRole('list')).toHaveAttribute('aria-label', /Weekly win: unlocked, 2 weeks: locked/)
 
   // The goal can be changed from Profile too.
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Profile' }).click()

@@ -26,15 +26,16 @@ import {
   Sunrise,
   Tally3,
   Target,
+  Trophy,
   Weight,
   Zap,
   type LucideIcon,
   Hourglass,
 } from 'lucide-react'
 
-import type { Family, Special } from '@/domain/achievements'
+import type { AchievementId } from '@/domain/achievements'
 
-export const ACHIEVEMENT_ICONS: Record<Family | Special, LucideIcon> = {
+export const ACHIEVEMENT_ICONS: Record<AchievementId, LucideIcon> = {
   bookworm: BookOpen,
   pageTurner: Layers,
   marathoner: Mountain,
@@ -65,4 +66,5 @@ export const ACHIEVEMENT_ICONS: Record<Family | Special, LucideIcon> = {
   completionist: BookCopy,
   trilogy: Tally3,
   backToBack: ChevronsRight,
+  weeklyStreak: Trophy,
 }
