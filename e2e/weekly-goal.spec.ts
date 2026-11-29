@@ -1,6 +1,8 @@
 import { expect, test } from './fixtures.ts'
 
 test('set a weekly pages goal on Home and fill it by logging the page you are on', async ({ page }) => {
+  // Midday on a Wednesday, so a late-night run doesn't earn Night owl and the buddy cheers that instead.
+  await page.clock.setFixedTime(new Date('2026-11-25T12:00:00+01:00'))
   // A book being read, added by hand.
   await page.goto('/add/manual?title=Kongens%20Fald')
   await page.getByLabel('Author').fill('Johannes V. Jensen')
