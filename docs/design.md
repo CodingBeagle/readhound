@@ -734,7 +734,7 @@ The reader dresses Zico in one hat, one pair of glasses and one outfit, each wit
 - Seasons win over the reader's pick (`resolveLook`): in December the Santa hat replaces any hat, all day; from 18:00 the pyjamas replace the outfit and the nightcap the hat (unless the Santa hat is on, then the pyjamas are the Christmas ones); asleep (midnight to 06:00) the glasses come off too. Reading glasses stay on in the evening. During December days his own outfit stays on, as there is no Christmas day outfit. The wardrobe screen says when a seasonal outfit is covering the picks.
 - Where it lives: a shirt button on the Home buddy card, and a "Zico's wardrobe" section in Profile. The screen shows a big preview (front and side on) and one row per slot of tiles (None plus each item, a radio group); a pick saves straight away, and "Take it all off" resets.
 - Unlocks (later): every item has a `lock`, today always `{ kind: 'free' }`. An item can later name the achievement that unlocks it (`{ kind: 'achievement', achievement }`), and `isAvailable(item, unlocked)` decides whether the picker offers it. Nothing is tied to achievements yet.
-- The landing page's outfits chapter shows a "Your pick" Zico (beret, reading glasses, bow tie) next to the pyjamas and Santa hat.
+- The landing page has its own chapter, "Dress me up!" (before "I dress for the occasion"): Zico models a few looks in turn (every 2.6 s, still with reduced motion) and keeps whatever the visitor taps in the Hat / Glasses / Outfit rows. The outfits chapter shows a "Your pick" Zico (beret, reading glasses, bow tie) next to the pyjamas and Santa hat.
 
 ## Tech stack
 

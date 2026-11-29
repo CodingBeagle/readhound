@@ -178,6 +178,22 @@
 .landing-quote-bubble cite { display: block; margin-top: 0.35rem; color: var(--muted-foreground); font-size: 0.75rem; font-style: normal; }
 
 /* 7. Outfits: day, night and December, with a little snow. */
+.landing-wardrobe { display: grid; gap: 0.6rem; }
+.landing-wardrobe-stage { display: grid; place-items: center; min-height: 10.5rem; }
+.landing-wardrobe-stage > * { grid-area: 1 / 1; }
+.landing-wardrobe-hint { margin: 0 0 0.2rem; text-align: center; font-size: 0.8rem; font-weight: 600; color: var(--muted-foreground); }
+.landing-wardrobe-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.landing-wardrobe-slot { grid-column: 1 / -1; margin-top: 0.3rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); }
+.landing-wardrobe-item {
+  min-height: 2.5rem; padding: 0.3rem 0.5rem; border-radius: 999px; line-height: 1.15;
+  border: 1px solid var(--border); background: color-mix(in oklab, var(--card) 70%, transparent);
+  font-size: 0.82rem; font-weight: 600; color: var(--foreground);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+}
+.landing-wardrobe-item:hover { border-color: var(--primary); }
+.landing-wardrobe-item:active { transform: scale(0.95); }
+.landing-wardrobe-item:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.landing-wardrobe-item.is-on { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
 .landing-outfits { display: flex; justify-content: space-around; gap: 0.5rem; padding-block: 2rem; }
 .landing-outfits figure { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.6rem; }
 .landing-outfits figcaption { font-size: 0.8rem; font-weight: 600; color: var(--muted-foreground); }
