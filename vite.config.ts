@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 import pkg from './package.json' with { type: 'json' }
+import { landingSeoPlugin } from './scripts/landingSeo.ts'
 import { ocrAssetsPlugin } from './scripts/ocrAssets.ts'
 
 // https://vite.dev/config/
@@ -29,6 +30,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     ocrAssetsPlugin(),
+    landingSeoPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
@@ -57,7 +59,8 @@ export default defineConfig({
         // The landing page is its own precached page, never the app shell.
         navigateFallbackDenylist: [/\/welcome(\/|$)/],
         // Text recognition for quotes (about 7 MB) is fetched the first time it's used, then kept for offline use.
-        globIgnores: ['**/ocr/**'],
+        // The link preview image is only for social sites and search engines.
+        globIgnores: ['**/ocr/**', 'og-image.png'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.includes('/ocr/'),
