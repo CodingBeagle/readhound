@@ -122,3 +122,9 @@ export function timeToFinish(model: StatsModel, period: Period): { read: StatRea
     .map((read) => ({ read, days: daysBetween(read.startedOn, read.endedOn!) + 1 }))
     .sort((a, b) => a.days - b.days || a.read.book.title.localeCompare(b.read.book.title))
 }
+
+/** Finish forecast for the open read of a library entry, if it has one and enough reading to tell. */
+export function openReadForecast(model: StatsModel | undefined, entryId: string, today: string) {
+  const read = model?.reads.find((r) => r.entryId === entryId && r.outcome === undefined)
+  return read && finishForecast(read, today)
+}

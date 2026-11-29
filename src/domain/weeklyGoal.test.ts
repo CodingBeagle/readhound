@@ -1,4 +1,4 @@
-import { bandFor, pageAfterReading, parseWeeklyGoal, weeklyProgress, weekStartOf } from './weeklyGoal'
+import { bandFor, parseWeeklyGoal, weeklyProgress, weekStartOf } from './weeklyGoal'
 
 const model = (entries: Record<string, number>) => ({ pagesByDate: new Map(Object.entries(entries)) })
 
@@ -32,11 +32,5 @@ describe('weekly pages goal', () => {
     expect(parseWeeklyGoal(0)).toBeUndefined()
     expect(parseWeeklyGoal('lots')).toBeUndefined()
     expect(parseWeeklyGoal(1e9)).toBe(10_000)
-  })
-
-  it('logs today’s pages from the current page, stopping at the last page', () => {
-    expect(pageAfterReading(120, 30, 300)).toBe(150)
-    expect(pageAfterReading(290, 30, 300)).toBe(300)
-    expect(pageAfterReading(10, 5)).toBe(15)
   })
 })

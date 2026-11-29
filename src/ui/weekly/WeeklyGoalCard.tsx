@@ -5,11 +5,13 @@ import { Link } from 'react-router'
 import { useServices } from '@/app/services'
 import { today as todayOf } from '@/db/clock'
 import type { BookView } from '@/domain/bookView'
-import { pageAfterReading, WEEKLY_GOAL_MAX, WEEKLY_GOAL_PRESETS, weeklyProgress, type WeeklyProgress } from '@/domain/weeklyGoal'
+import { openReadForecast, type StatsModel } from '@/domain/stats'
+import { WEEKLY_GOAL_MAX, WEEKLY_GOAL_PRESETS, weeklyProgress, type WeeklyProgress } from '@/domain/weeklyGoal'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
+import { ReadingBookItem } from '@/ui/books/ReadingBookItem'
 import { Button } from '@/ui/components/ui/button'
-import { Input, Select } from '@/ui/components/ui/input'
+import { Input } from '@/ui/components/ui/input'
 import { useSetWeeklyGoal, useWeeklyGoal } from '@/ui/hooks/useWeeklyGoal'
 import { useStatsModel } from '@/ui/hooks/useStats'
 import { CountUp } from '@/ui/motion/CountUp'
@@ -23,8 +25,8 @@ const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satu
 
 /**
  * Home card for the weekly pages goal (design doc, Weekly pages goal): set a
- * goal in one tap, see the week fill up, and log today's pages on the book
- * you are reading.
+ * goal in one tap, see the week fill up, and log the page you are on in each
+ * book being read: the pages since the last log count towards the week.
  */
 export function WeeklyGoalCard({ reading, className }: { reading: readonly BookView[]; className?: string }) {
   const target = useWeeklyGoal()
@@ -65,7 +67,7 @@ export function WeeklyGoalCard({ reading, className }: { reading: readonly BookV
         <StatusLine week={week} />
         <DayStrip week={week} today={today} />
       </div>
-      <QuickLog reading={reading} />
+      <ReadingNow reading={reading} model={model} today={today} />
     </section>
   )
 }
@@ -176,23 +178,13 @@ function GoalPicker({ current, onDone }: { current?: number; onDone: () => void 
   )
 }
 
-const lastLogged = (b: BookView) => b.openSessions.reduce((max, s) => (s.startedAt > max ? s.startedAt : max), b.openRead?.startedOn ?? '')
-
 /**
- * "Pages read today": adds a reading session on a book being read, starting
- * from its current page. Every page belongs to a book so per-book stats and
- * the weekly total always agree; with nothing on the go it points to the library.
+ * The books being read, each with its "I'm on page" log. Logging the current
+ * page adds a session from the last page, so the week adds up by itself and
+ * there is no separate count to keep. With nothing on the go it points to the library.
  */
-function QuickLog({ reading }: { reading: readonly BookView[] }) {
-  const { library } = useServices()
-  const books = useMemo(() => [...reading].sort((a, b) => lastLogged(b).localeCompare(lastLogged(a))), [reading])
-  const [chosen, setChosen] = useState<string>()
-  const [value, setValue] = useState('')
-  const [message, setMessage] = useState<string>()
-  const [error, setError] = useState<string>()
-  const book = books.find((b) => b.entry.id === chosen) ?? books[0]
-
-  if (!book)
+function ReadingNow({ reading, model, today }: { reading: readonly BookView[]; model: StatsModel; today: string }) {
+  if (reading.length === 0)
     return (
       <div className="flex items-center justify-between gap-2 rounded-md bg-muted p-2.5 text-sm">
         <span className="text-muted-foreground">{w.noBook}</span>
@@ -201,61 +193,16 @@ function QuickLog({ reading }: { reading: readonly BookView[] }) {
         </Button>
       </div>
     )
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!book) return
-    const pages = Number(value)
-    if (!Number.isInteger(pages) || pages <= 0) return setError(w.invalid)
-    const to = pageAfterReading(book.currentPage, pages, book.edition.pageCount)
-    if (to <= book.currentPage) return setError(w.atEnd(book.edition.title))
-    const result = await library.logPage(book.entry.id, to)
-    if (!result.ok) return setError(result.error.message)
-    setError(undefined)
-    setValue('')
-    const n = result.session.pagesRead
-    setMessage(result.reachedEnd ? w.loggedEnd(n, book.edition.title) : w.logged(n, book.edition.title))
-  }
-
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2 border-t border-border pt-3">
-      <div className="flex items-end gap-2">
-        <label className="flex w-28 shrink-0 flex-col gap-1 text-sm font-medium">
-          {w.logLabel}
-          <Input
-            inputMode="numeric"
-            placeholder="25"
-            value={value}
-            aria-invalid={Boolean(error)}
-            onChange={(e) => {
-              setError(undefined)
-              setValue(e.target.value.replace(/\D/g, ''))
-            }}
-          />
-        </label>
-        {books.length > 1 ? (
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-medium">
-            {w.logBook}
-            <Select value={book.entry.id} onChange={(e) => setChosen(e.target.value)}>
-              {books.map((b) => (
-                <option key={b.entry.id} value={b.entry.id}>
-                  {b.edition.title}
-                </option>
-              ))}
-            </Select>
-          </label>
-        ) : (
-          <p className="min-w-0 flex-1 truncate pb-3 text-sm text-muted-foreground">{book.edition.title}</p>
-        )}
-        <Button type="submit" disabled={!value.trim()}>
-          {w.logSubmit}
-        </Button>
-      </div>
-      {(error || message) && (
-        <p role={error ? 'alert' : 'status'} className={error ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}>
-          {error ?? message}
-        </p>
-      )}
-    </form>
+    <div className="flex flex-col gap-3 border-t border-border pt-3">
+      <h3 className="text-sm font-semibold">{w.reading}</h3>
+      <ul className="flex flex-col gap-4" aria-label={w.reading}>
+        {reading.map((book) => (
+          <li key={book.entry.id} data-testid="weekly-book" className="[&+&]:border-t [&+&]:border-border [&+&]:pt-4">
+            <ReadingBookItem compact book={book} forecast={openReadForecast(model, book.entry.id, today)} />
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
