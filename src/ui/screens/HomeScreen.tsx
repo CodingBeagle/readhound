@@ -4,17 +4,15 @@ import { Link } from 'react-router'
 
 import { useServices } from '@/app/services'
 import { today as todayOf } from '@/db/clock'
-import { progress } from '@/domain/bookView'
-import { booksRead, currentStreak, finishForecast, goalPace, pagesRead, periodFor, reviewYears } from '@/domain/stats'
+import { booksRead, currentStreak, goalPace, openReadForecast, pagesRead, periodFor, reviewYears } from '@/domain/stats'
 import { t } from '@/i18n'
-import { BookCover } from '@/ui/books/BookCover'
 import { BeagleBuddy } from '@/ui/brand/BeagleBuddy'
 import { HoundLogo } from '@/ui/brand/HoundLogo'
-import { LogPageForm } from '@/ui/books/LogPageForm'
-import { ProgressBar } from '@/ui/books/ProgressBar'
+import { ReadingBookItem } from '@/ui/books/ReadingBookItem'
 import { Button } from '@/ui/components/ui/button'
 import { useLibrary } from '@/ui/hooks/useLibrary'
 import { useStatsModel } from '@/ui/hooks/useStats'
+import { useWeeklyGoal } from '@/ui/hooks/useWeeklyGoal'
 import { BackupReminder } from '@/ui/layout/BackupReminder'
 import { EmptyState } from '@/ui/layout/EmptyState'
 import { ScreenHeader } from '@/ui/layout/ScreenHeader'
@@ -35,10 +33,10 @@ export function HomeScreen() {
   const goal = useLiveQuery(() => db.goals.get(year), [db, year])
   const achievements = useAchievements()
   const streak = model ? currentStreak(model, today) : undefined
-  const forecastFor = (entryId: string) => {
-    const read = model?.reads.find((r) => r.entryId === entryId && r.outcome === undefined)
-    return read && finishForecast(read, today)
-  }
+  // With a weekly goal the books being read live in its card, where logging
+  // a page fills the week, so the separate list would only repeat them.
+  const weeklyGoal = useWeeklyGoal()
+  const readingInCard = typeof weeklyGoal === 'number'
 
   return (
     <>
@@ -71,48 +69,29 @@ export function HomeScreen() {
           <span className="text-[#f59e0b]">{t.review.homeBannerAction} →</span>
         </Link>
       )}
-      <ScreenHeader title={t.screens.home.title} />
-      {reading && reading.length === 0 && (
-        <EmptyState>
-          <p className="mb-3">{t.screens.home.empty}</p>
-          <Button asChild variant="outline">
-            <Link to="/library?find=">{t.screens.home.findBook}</Link>
-          </Button>
-        </EmptyState>
+      {!readingInCard && (
+        <>
+          <ScreenHeader title={t.screens.home.title} />
+          {reading && reading.length === 0 && (
+            <EmptyState>
+              <p className="mb-3">{t.screens.home.empty}</p>
+              <Button asChild variant="outline">
+                <Link to="/library?find=">{t.screens.home.findBook}</Link>
+              </Button>
+            </EmptyState>
+          )}
+          <ul className="stagger tint-cycle flex flex-col gap-4">
+            {reading?.map((book) => (
+              <li key={book.entry.id} className="surface p-4">
+                <ReadingBookItem book={book} forecast={openReadForecast(model, book.entry.id, today)} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-      <ul className="stagger tint-cycle flex flex-col gap-4">
-        {reading?.map((book) => {
-          const p = progress(book)
-          return (
-            <li key={book.entry.id} className="surface p-4">
-              <Link to={`/book/${book.entry.id}`} className="mb-3 flex gap-3">
-                <BookCover url={book.edition.coverUrl} title={book.edition.title} className="w-16" />
-                <div className="flex min-w-0 flex-col gap-1">
-                  <span className="font-semibold">{book.edition.title}</span>
-                  <span className="text-sm text-muted-foreground">{book.authorNames.join(', ')}</span>
-                  <span className="text-sm">{t.common.pageOf(book.currentPage, book.edition.pageCount)}</span>
-                </div>
-              </Link>
-              {p !== undefined && (
-                <div className="mb-3 flex flex-col gap-1">
-                  <ProgressBar value={p} label={t.common.pageOf(book.currentPage, book.edition.pageCount)} />
-                  <ForecastLine forecast={forecastFor(book.entry.id)} />
-                </div>
-              )}
-              <LogPageForm book={book} />
-            </li>
-          )
-        })}
-      </ul>
       <NextInSeries className="mt-6" />
       <HomePicks className="mt-6" />
       {achievements && <LevelCard summary={achievements} className="animate-rise mt-6" />}
     </>
   )
-}
-
-function ForecastLine({ forecast }: { forecast?: { date: string } }) {
-  if (!forecast) return null
-  const label = new Date(`${forecast.date}T12:00:00Z`).toLocaleDateString('en', { day: 'numeric', month: 'short' })
-  return <span className="text-xs text-muted-foreground">{t.screens.stats.finishAround(label)}</span>
 }

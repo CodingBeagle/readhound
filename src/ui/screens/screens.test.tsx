@@ -695,7 +695,7 @@ describe('genre suggestions', () => {
 })
 
 describe('weekly pages goal', () => {
-  it('sets a weekly goal on Home, logs today’s pages and keeps it in Profile', async () => {
+  it('sets a weekly goal on Home and fills the week from the page logged on a book in the card', async () => {
     const user = userEvent.setup()
     const entryId = await addManual('Kongens fald', 'Johannes V. Jensen', 'reading', 300)
     await services.library.logPage(entryId, 20)
@@ -707,19 +707,24 @@ describe('weekly pages goal', () => {
     expect((await services.db.settings.get('weeklyPagesGoal'))?.value).toBe(100)
     await waitFor(() => expect(within(card).getByTestId('weekly-pages')).toHaveTextContent('20 / 100 pages'))
 
-    await user.type(within(card).getByLabelText(w.logLabel), '65')
-    await user.click(within(card).getByRole('button', { name: w.logSubmit }))
-    expect(await within(card).findByText(w.logged(65, 'Kongens fald'))).toBeInTheDocument()
+    // The book being read sits in the card, and no separate list repeats it.
+    expect(within(card).getByRole('list', { name: w.reading })).toHaveTextContent('Kongens fald')
+    expect(screen.queryByRole('heading', { name: t.screens.home.title, level: 1 })).not.toBeInTheDocument()
+    expect(within(card).queryByLabelText('Pages today')).not.toBeInTheDocument()
+
+    // Logging the page you are on adds the pages since the last log to the week.
+    await user.type(within(card).getByLabelText(t.screens.log.label), '85')
+    await user.click(within(card).getByRole('button', { name: t.screens.log.submit }))
+    expect(await within(card).findByText(t.screens.log.logged(65))).toBeInTheDocument()
     await waitFor(() => expect(within(card).getByTestId('weekly-pages')).toHaveTextContent('85 / 100 pages'))
-    // The session continues from the current page, so the book moves on too.
     const sessions = await services.db.sessions.toArray()
     expect(sessions.map((s) => [s.fromPage, s.toPage])).toContainEqual([20, 85])
     expect(within(card).getByTestId('weekly-bar')).toHaveAttribute('data-intensity', '4')
     // The buddy talks about the week.
     await waitFor(() => expect(screen.getByTestId('beagle-buddy')).toHaveAttribute('data-mood', 'excited'))
 
-    await user.type(within(card).getByLabelText(w.logLabel), '20')
-    await user.click(within(card).getByRole('button', { name: w.logSubmit }))
+    await user.type(within(card).getByLabelText(t.screens.log.label), '105')
+    await user.click(within(card).getByRole('button', { name: t.screens.log.submit }))
     await waitFor(() => expect(within(card).getByTestId('weekly-bar')).toHaveAttribute('data-intensity', '5'))
     expect(within(card).getByText(new RegExp(w.reached))).toBeInTheDocument()
     // Reaching it is a milestone the buddy cheers with confetti, once.
