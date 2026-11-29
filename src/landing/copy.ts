@@ -78,7 +78,7 @@ export const landing = {
     {
       id: 'simple',
       title: 'Simple, and yours alone',
-      body: 'There is nothing to sign up for and nothing to install unless you want to. Your library lives on your own device, never on a server, and it works offline, even on a plane. I’ll remind you to make a backup now and then, and you can export everything whenever you like. The only thing that ever leaves your device is an anonymous visit count: no cookies, no personal data, and never your books.',
+      body: 'There is nothing to sign up for and nothing to install unless you want to. Your library lives on your own device, never on a server, and it works offline, even on a plane. I’ll remind you to make a backup now and then, and you can export everything whenever you like.',
       points: ['No account, no sign-up, no cookies', 'Works offline', 'Backup and export in one tap', 'Add it to your home screen like an app'],
     },
     {
