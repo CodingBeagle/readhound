@@ -1,4 +1,4 @@
-import { BookOpen, Check, Download, Flame, Lock, ScanBarcode, Search, Smartphone, Trophy, Upload, UserX, WifiOff } from 'lucide-react'
+import { BarChart3, BookOpen, Camera, Check, Download, Flame, Library, Lock, ScanBarcode, Search, Smartphone, Sparkles, Target, Trophy, Upload, WifiOff, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
@@ -40,6 +40,7 @@ export function LandingPage() {
         </header>
         <main>
           <Hero />
+          <HowItWorks />
           {l.chapters.map((chapter, i) => (
             <Chapter key={chapter.id} chapter={chapter} number={i + 1} flip={i % 2 === 1}>
               <Visual id={chapter.id} />
@@ -91,33 +92,78 @@ function Hero() {
         ))}
       </div>
       <p className="landing-pitch">{l.hero.pitch}</p>
-      <ul className="landing-simple landing-pitch" aria-label={l.chapters[0].title}>
-        {SIMPLE_ICONS.map((Icon, i) => (
-          <li key={l.hero.simple[i]}>
-            <Icon className="size-5" aria-hidden />
-            {l.hero.simple[i]}
-          </li>
-        ))}
+      <ul className="landing-features landing-pitch" data-testid="landing-features">
+        {l.hero.features.map((feature, i) => {
+          const Icon = FEATURE_ICONS[i] ?? Sparkles
+          return (
+            <li key={feature.title}>
+              <a href={`#${feature.id}`} className="landing-feature">
+                <span className="landing-feature-icon" aria-hidden>
+                  <Icon className="size-5" />
+                </span>
+                <span className="landing-feature-title">{feature.title}</span>
+                <span className="landing-feature-body">{feature.body}</span>
+              </a>
+            </li>
+          )
+        })}
       </ul>
       <div className="landing-actions landing-pitch">
         <a href={APP_URL} className="landing-button">
           {l.openApp}
         </a>
-        <a href="#simple" className="landing-link">
+        <a href="#how" className="landing-link">
           {l.hero.tour} <span className="landing-arrow">↓</span>
         </a>
       </div>
+      <ul className="landing-simple landing-pitch" aria-label={l.chapters.find((c) => c.id === 'simple')?.title}>
+        {l.hero.simple.map((point) => (
+          <li key={point}>
+            <Check className="size-4" aria-hidden />
+            {point}
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
 
-const SIMPLE_ICONS = [UserX, WifiOff, Smartphone, Download]
+/** Icons for the hero's feature tiles, in the order of `landing.hero.features`. */
+const FEATURE_ICONS: LucideIcon[] = [ScanBarcode, Camera, Target, BarChart3, Upload, Library]
+
+/** Three steps from first book to filled-in stats. */
+function HowItWorks() {
+  return (
+    <section id="how" className="landing-how" aria-labelledby="how-title">
+      <Reveal>
+        <h2 id="how-title" className="landing-h2 text-center">
+          {l.how.title}
+        </h2>
+        <ol className="landing-steps">
+          {l.how.steps.map((step, i) => (
+            <li key={step.title} className="landing-step">
+              <span className="landing-step-number">{i + 1}</span>
+              <span className="landing-step-title">{step.title}</span>
+              <span className="landing-step-body">{step.body}</span>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
+    </section>
+  )
+}
+
+/** Chapters about features added most recently get a small "New" badge. */
+const NEW_CHAPTERS: readonly ChapterId[] = ['quotes', 'goal']
 
 function Chapter({ chapter, number, flip, children }: { chapter: (typeof l.chapters)[number]; number: number; flip: boolean; children: ReactNode }) {
   return (
     <section id={chapter.id} className="landing-chapter" data-flip={flip || undefined} aria-labelledby={`${chapter.id}-title`}>
       <Reveal className="landing-copy">
-        <p className="landing-kicker">{l.chapter(number)}</p>
+        <p className="landing-kicker">
+          {l.chapter(number)}
+          {NEW_CHAPTERS.includes(chapter.id) && <span className="landing-new">{l.newBadge}</span>}
+        </p>
         <h2 id={`${chapter.id}-title`} className="landing-h2">
           {chapter.title}
         </h2>
@@ -163,16 +209,16 @@ function Visual({ id }: { id: ChapterId }) {
       return <SortVisual />
     case 'shelf':
       return <ShelfVisual />
-    case 'series':
-      return <SeriesVisual />
+    case 'quotes':
+      return <PhotoQuoteVisual />
+    case 'goal':
+      return <GoalVisual />
     case 'stats':
       return <StatsVisual />
     case 'cheer':
       return <CheerVisual />
-    case 'outfits':
-      return <OutfitsVisual />
     case 'wardrobe':
-      return <WardrobeVisual />
+      return <LooksVisual />
     case 'simple':
       return <PrivateVisual />
   }
@@ -249,13 +295,14 @@ function ShelfVisual() {
         ))}
       </div>
       <div className="landing-plank" />
+      <SeriesRow />
     </div>
   )
 }
 
-function SeriesVisual() {
+function SeriesRow() {
   return (
-    <div className="landing-card landing-series" aria-hidden>
+    <div className="landing-series" aria-hidden>
       {[1, 2, 3].map((n) => (
         <div key={n} className="landing-volume" data-next={n === 3 || undefined}>
           <span className="landing-volume-cover">{n}</span>
@@ -302,21 +349,6 @@ function CheerVisual() {
   const q = l.quotes[quote] ?? l.quotes[0]
   return (
     <div className="landing-card landing-cheer" aria-hidden>
-      <div className="landing-goal">
-        <div className="flex justify-between text-sm">
-          <span className="font-semibold">{l.goal.label}</span>
-          <span className="text-muted-foreground">{l.goal.pages}</span>
-        </div>
-        <div className="landing-goal-track">
-          <motion.span
-            className="landing-goal-fill"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 0.82 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1, delay: 0.3, ease: [0.22, 0.9, 0.4, 1] }}
-          />
-        </div>
-      </div>
       <div className="landing-badges">
         {l.achievements.map((a) => (
           <span key={a} className="landing-badge">
@@ -392,25 +424,126 @@ function WardrobeVisual() {
   )
 }
 
-function OutfitsVisual() {
+/** The colours of the four app themes (Classic, Aurora, Bookshop, Midnight). */
+const THEME_SWATCHES = [
+  ['#2563eb', '#f8fafc'],
+  ['#d946ef', '#22d3ee'],
+  ['#b45309', '#fef3c7'],
+  ['#a3e635', '#1c2246'],
+] as const
+
+/** Themes, the wardrobe to play with, and the outfits Zico picks himself (evenings and December). */
+function LooksVisual() {
   return (
-    <div className="landing-card landing-outfits" aria-hidden>
-      <figure>
-        <HoundLogo className="size-24" look={resolveLook({ hat: 'beret', glasses: 'reading', outfit: 'bowtie' }, DAY)} />
-        <figcaption>{l.outfits.day}</figcaption>
-      </figure>
-      <figure>
-        <HoundLogo className="size-24" look={resolveLook(NO_CLOTHES, { festive: false, phase: 'evening' })} />
-        <figcaption>{l.outfits.night}</figcaption>
-      </figure>
-      <figure>
-        <HoundLogo className="size-24" look={resolveLook(NO_CLOTHES, { festive: true, phase: 'day' })} />
-        <figcaption>{l.outfits.december}</figcaption>
-      </figure>
-      <div className="landing-snow" />
+    <div className="landing-looks">
+      <WardrobeVisual />
+      <div className="landing-card landing-outfits" aria-hidden>
+        <figure>
+          <div className="landing-themes">
+            {THEME_SWATCHES.map(([a, b]) => (
+              <span key={a} className="landing-swatch" style={{ '--a': a, '--b': b } as CSSProperties} />
+            ))}
+          </div>
+          <figcaption>{l.outfits.themes}</figcaption>
+        </figure>
+        <figure>
+          <HoundLogo className="size-16" look={resolveLook(NO_CLOTHES, { festive: false, phase: 'evening' })} />
+          <figcaption>{l.outfits.night}</figcaption>
+        </figure>
+        <figure>
+          <HoundLogo className="size-16" look={resolveLook(NO_CLOTHES, { festive: true, phase: 'day' })} />
+          <figcaption>{l.outfits.december}</figcaption>
+        </figure>
+        <div className="landing-snow" />
+      </div>
     </div>
   )
 }
+
+/**
+ * A page with a passage boxed in, a scan line reading it, and the words
+ * appearing as an editable quote underneath (the app's "Quote from a photo").
+ */
+function PhotoQuoteVisual() {
+  const q = l.photoQuote
+  return (
+    <div className="landing-card landing-ocr" aria-hidden>
+      <div className="landing-photo">
+        <Camera className="landing-photo-icon" />
+        <div className="landing-page">
+          {[92, 80, 96, 64].map((w, i) => (
+            <span key={`a${i}`} className="landing-page-line" style={{ width: `${w}%` }} />
+          ))}
+          <div className="landing-ocr-box">
+            <p className="landing-page-text">{q.text}</p>
+            <span className="landing-ocr-scan" />
+          </div>
+          {[88, 95, 70].map((w, i) => (
+            <span key={`b${i}`} className="landing-page-line" style={{ width: `${w}%` }} />
+          ))}
+        </div>
+      </div>
+      <div className="landing-ocr-result">
+        <span className="landing-ocr-status">
+          <Sparkles className="size-3.5" /> {q.saved}
+        </span>
+        <blockquote className="landing-ocr-quote">
+          “{q.text}”<cite>{q.source}</cite>
+        </blockquote>
+      </div>
+    </div>
+  )
+}
+
+/** The weekly goal filling up after a page log, with the streak ladder underneath. */
+function GoalVisual() {
+  const g = l.goal
+  return (
+    <div className="landing-card landing-goal-card" aria-hidden>
+      <div className="landing-goal">
+        <div className="flex justify-between text-sm">
+          <span className="font-semibold">{g.label}</span>
+          <span className="text-muted-foreground">{g.pages}</span>
+        </div>
+        <div className="landing-goal-track">
+          <motion.span
+            className="landing-goal-fill"
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 0.82 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, delay: 0.3, ease: [0.22, 0.9, 0.4, 1] }}
+          />
+        </div>
+      </div>
+      <div className="landing-log">
+        <BookOpen className="size-4 text-muted-foreground" />
+        <span>{g.log}</span>
+        <span className="landing-log-page">{g.page}</span>
+        <span className="landing-log-ok">
+          <Check className="size-4" />
+        </span>
+      </div>
+      <p className="landing-ladder-label">{g.streak}</p>
+      <div className="landing-ladder">
+        {Array.from({ length: 10 }, (_, i) => (
+          <span key={i} className="landing-rung" data-metal={METALS[i]} data-earned={i < 6 || undefined} style={{ '--i': i } as CSSProperties}>
+            {i + 1}
+          </span>
+        ))}
+      </div>
+      <div className="landing-metals">
+        {g.metals.map((m, i) => (
+          <span key={m} data-metal={['bronze', 'silver', 'gold', 'platinum'][i]}>
+            <Trophy className="size-3.5" /> {m}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Weeks 1–3 bronze, 4–6 silver, 7–9 gold, 10 platinum (as in the app's achievements). */
+const METALS = ['bronze', 'bronze', 'bronze', 'silver', 'silver', 'silver', 'gold', 'gold', 'gold', 'platinum'] as const
 
 function PrivateVisual() {
   return (
