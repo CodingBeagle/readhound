@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 import pkg from './package.json' with { type: 'json' }
+import { ocrAssetsPlugin } from './scripts/ocrAssets.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -27,6 +28,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    ocrAssetsPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
@@ -54,6 +56,15 @@ export default defineConfig({
         navigateFallback: 'index.html',
         // The landing page is its own precached page, never the app shell.
         navigateFallbackDenylist: [/\/welcome(\/|$)/],
+        // Text recognition for quotes (about 7 MB) is fetched the first time it's used, then kept for offline use.
+        globIgnores: ['**/ocr/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/ocr/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'readhound-ocr', expiration: { maxEntries: 20 } },
+          },
+        ],
       },
     }),
   ],
