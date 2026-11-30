@@ -53,7 +53,8 @@ test('take a cover photo for a book without a cover, crop it, back it up and rem
   const cover = page.locator('header img')
   await expect(cover).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
   // Cropped to the 2:3 cover shape.
-  const size = await cover.evaluate((el) => { const img = el as unknown as { naturalWidth: number; naturalHeight: number }; return [img.naturalWidth, img.naturalHeight] })
+  // Wait for the image to decode first: before that its natural size is 0 × 0.
+  const size = await cover.evaluate(async (el) => { const img = el as unknown as { naturalWidth: number; naturalHeight: number; decode: () => Promise<void> }; await img.decode(); return [img.naturalWidth, img.naturalHeight] })
   expect(size[0]! / size[1]!).toBeCloseTo(2 / 3, 2)
 
   // The photo survives a reload and shows in the library.
