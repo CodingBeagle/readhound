@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Camera, Check, Download, Flame, Library, Lock, ScanBarcode, Search, Smartphone, Sparkles, Target, Trophy, Upload, WifiOff, type LucideIcon } from 'lucide-react'
+import { BarChart3, BookOpen, Camera, Check, Download, Flame, Library, Lock, Play, ScanBarcode, Search, Smartphone, Sparkles, Target, Trophy, Upload, WifiOff, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
@@ -13,7 +13,24 @@ import { landing as l } from './copy'
 
 const base = import.meta.env.BASE_URL
 const APP_URL = base
-const DEMO_URL = `${base}demo`
+
+/** Starts demo mode straight away (see DemoScreen) and opens `to`, or Home. */
+function demoUrl(to?: string): string {
+  return `${base}demo?start=1${to ? `&to=${encodeURIComponent(to)}` : ''}`
+}
+const DEMO_URL = demoUrl()
+const REPO_URL = 'https://github.com/CodingBeagle/readhound'
+
+/** Where each chapter's "See it in the demo" link lands in the app. Chapters without one get no link. */
+const CHAPTER_DEMO: Partial<Record<ChapterId, string>> = {
+  find: '/library',
+  goal: '/',
+  stats: '/stats',
+  sort: '/library',
+  shelf: '/library?view=shelf',
+  cheer: '/achievements',
+  wardrobe: '/wardrobe',
+}
 
 type ChapterId = (typeof l.chapters)[number]['id']
 
@@ -35,9 +52,17 @@ export function LandingPage() {
             <HoundLogo className="size-8" motion="none" />
             Readhound
           </a>
-          <a href={APP_URL} className="landing-button landing-button-small">
-            {l.openApp}
-          </a>
+          <div className="flex items-center gap-2">
+            <a href={REPO_URL} className="landing-icon-link" aria-label={l.source} title={l.source} data-testid="landing-source">
+              <GitHubMark />
+            </a>
+            <a href={DEMO_URL} className="landing-button landing-button-small landing-button-ghost landing-bar-demo">
+              {l.tryDemo}
+            </a>
+            <a href={APP_URL} className="landing-button landing-button-small">
+              {l.openApp}
+            </a>
+          </div>
         </header>
         <main>
           <Hero />
@@ -58,6 +83,15 @@ export function LandingPage() {
         </footer>
       </div>
     </MotionConfig>
+  )
+}
+
+/** The GitHub mark (inline, so no icon package is needed for one brand logo). */
+function GitHubMark() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-5" fill="currentColor" aria-hidden focusable="false">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+    </svg>
   )
 }
 
@@ -116,13 +150,18 @@ function Hero() {
         })}
       </ul>
       <div className="landing-actions landing-pitch">
-        <a href={APP_URL} className="landing-button">
+        <a href={APP_URL} className="landing-button" data-testid="landing-hero-open-app">
           {l.openApp}
         </a>
-        <a href="#how" className="landing-link">
-          {l.hero.tour} <span className="landing-arrow">↓</span>
+        <a href={DEMO_URL} className="landing-button landing-button-ghost" data-testid="landing-hero-demo">
+          <Play className="size-4" aria-hidden />
+          {l.tryDemo}
         </a>
       </div>
+      <p className="landing-demo-note landing-pitch">{l.demoNote}</p>
+      <a href="#how" className="landing-link landing-pitch landing-tour">
+        {l.hero.tour} <span className="landing-arrow">↓</span>
+      </a>
       <ul className="landing-simple landing-pitch" aria-label={l.chapters.find((c) => c.id === 'simple')?.title}>
         {l.hero.simple.map((point) => (
           <li key={point}>
@@ -184,6 +223,13 @@ function Chapter({ chapter, number, flip, children }: { chapter: (typeof l.chapt
               </li>
             ))}
           </ul>
+        )}
+        {CHAPTER_DEMO[chapter.id] && (
+          <a href={demoUrl(CHAPTER_DEMO[chapter.id])} className="landing-chapter-demo" data-testid={`landing-demo-${chapter.id}`}>
+            <Play className="size-3.5" aria-hidden />
+            {l.seeInDemo}
+            <span aria-hidden>→</span>
+          </a>
         )}
       </Reveal>
       <Reveal className="landing-visual" delay={0.12}>
@@ -608,10 +654,12 @@ function Finale() {
           <a href={APP_URL} className="landing-button" data-testid="landing-open-app">
             {l.openApp}
           </a>
-          <a href={DEMO_URL} className="landing-link">
+          <a href={DEMO_URL} className="landing-button landing-button-ghost" data-testid="landing-finale-demo">
+            <Play className="size-4" aria-hidden />
             {l.tryDemo}
           </a>
         </div>
+        <p className="landing-demo-note">{l.demoNote}</p>
       </Reveal>
     </section>
   )

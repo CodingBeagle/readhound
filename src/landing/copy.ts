@@ -5,7 +5,13 @@
 export const landing = {
   skip: 'Skip to the app',
   openApp: 'Open the app',
-  tryDemo: 'Try it with sample books',
+  tryDemo: 'Try the demo',
+  /** The GitHub mark in the top bar: the code is public. */
+  source: 'View source on GitHub',
+  /** Under the demo buttons: what the demo is, and that it can't touch anything. */
+  demoNote: 'Play with two years of sample books. No sign-up, and nothing you do there touches your own library.',
+  /** On a chapter: opens that part of the app in the demo. */
+  seeInDemo: 'See it in the demo',
   hero: {
     woof: 'Woof!',
     lines: ['Hi, I’m Zico!', 'I’m the beagle behind Readhound, and I know a few clever tricks for keeping track of your reading.'],
