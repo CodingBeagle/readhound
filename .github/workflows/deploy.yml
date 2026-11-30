@@ -26,8 +26,10 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          # Pages serves the site from https://<owner>.github.io/<repo>/
-          BASE_PATH: /${{ github.event.repository.name }}/
+          # Pages serves the site at the root of the custom domain https://readhound.app/
+          # (set under Settings > Pages > Custom domain). github.io links redirect there.
+          BASE_PATH: /
+          SITE_URL: https://readhound.app/
           # Anonymous visit counts for the landing page and the app (src/lib/visitCount.ts).
           VITE_GOATCOUNTER_ENDPOINT: https://readhound.goatcounter.com/count
       # GitHub Pages has no SPA fallback, so serve the app for unknown paths too.
