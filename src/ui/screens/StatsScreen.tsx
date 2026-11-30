@@ -196,7 +196,7 @@ function Overview({ model, period, preset, today }: { model: StatsModel; period:
 
   return (
     <Group title={t.screens.stats.sections.overview}>
-      <div className="stagger tint-cycle grid grid-cols-2 gap-3 md:col-span-2">
+      <div data-perch="sprite" className="stagger tint-cycle grid grid-cols-2 gap-3 md:col-span-2">
         <StatTile label={s.booksRead} value={formatNumber(books.total)} detail={books.unique !== books.total ? s.uniqueBooks(books.unique) : undefined} />
         <StatTile label={s.pagesRead} value={formatNumber(pages)} />
         <StatTile label={s.perDay} value={formatNumber(perDay.perDay, 1)} detail={s.perReadingDay(formatNumber(perDay.perReadingDay, 0))} />

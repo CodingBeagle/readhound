@@ -175,7 +175,7 @@ export function LibraryScreen() {
           <h2 id="library-books-heading" className="title text-xl">
             {t.screens.library.yourBooks}
           </h2>
-          <span aria-hidden className="h-0.5 flex-1 rounded-full bg-gradient-to-r from-primary/50 via-border to-transparent" />
+          <span aria-hidden data-perch="moth" className="h-0.5 flex-1 rounded-full bg-gradient-to-r from-primary/50 via-border to-transparent" />
         </div>
         {/* Room above and below so the active chip's glow isn't clipped; no scroll bar line under the chips. */}
         <div role="group" aria-label={t.screens.book.statusLabel} className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4 py-1.5">

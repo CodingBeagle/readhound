@@ -106,7 +106,7 @@ export const landing = {
       id: 'wardrobe',
       title: 'Make it yours, and dress me up!',
       body: 'Pick a colour theme for the app, then open my wardrobe: a wizard hat for fantasy nights, a beret for poetry, sunglasses for beach reads, a cosy jumper or a smart bow tie. I dress for the occasion too. From six in the evening I’m in my pyjamas, and all of December I wear my Santa hat while it snows on your screen.',
-      points: ['Five colour themes', 'Hats, glasses and outfits to mix and match', 'Pyjamas at night, a Santa hat in December'],
+      points: ['Six colour themes', 'Hats, glasses and outfits to mix and match', 'Pyjamas at night, a Santa hat in December'],
     },
   ],
   wardrobe: {
