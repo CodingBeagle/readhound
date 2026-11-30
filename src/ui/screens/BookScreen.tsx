@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Camera, ExternalLink, Trash2, X } from 'lucide-react'
+import { Camera, ExternalLink, History, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
@@ -9,7 +9,8 @@ import type { BookView } from '@/domain/bookView'
 import { isLocalCoverRef } from '@/domain/covers'
 import { localDate } from '@/domain/dates'
 import { isBorrowed } from '@/domain/effective'
-import { STATUSES, type EditableField, type Edition, type EditionFormat, type ReadingSession, type Status } from '@/domain/types'
+import { isFirstSession } from '@/domain/sessions'
+import { STATUSES, type EditableField, type Edition, type EditionFormat, type Read, type ReadingSession, type Status } from '@/domain/types'
 import { t } from '@/i18n'
 import { BackLink } from '@/ui/books/BackLink'
 import { BookCover } from '@/ui/books/BookCover'
@@ -402,13 +403,14 @@ function ReadHistory({ book, sessions }: { book: BookView; sessions: ReadingSess
         return (
           <li key={read.id} className="surface p-3">
             <p className="mb-2 text-sm font-medium">{label}</p>
+            {read.startPage !== undefined && read.startPage > 0 && <p className="mb-2 text-xs text-muted-foreground">{b.readStartPage(read.startPage)}</p>}
             {readSessions.length > SESSIONS_SHOWN ? (
               <details>
                 <summary className="cursor-pointer py-2 text-sm text-muted-foreground">{b.showSessions(readSessions.length)}</summary>
-                <SessionList sessions={readSessions} onDelete={(id) => library.deleteSession(id)} />
+                <SessionList read={read} sessions={readSessions} onDelete={(id) => library.deleteSession(id)} />
               </details>
             ) : (
-              <SessionList sessions={readSessions} onDelete={(id) => library.deleteSession(id)} />
+              <SessionList read={read} sessions={readSessions} onDelete={(id) => library.deleteSession(id)} />
             )}
           </li>
         )
@@ -420,21 +422,54 @@ function ReadHistory({ book, sessions }: { book: BookView; sessions: ReadingSess
 /** Reads with more sessions than this fold them away, so long reads don't swamp the page. */
 const SESSIONS_SHOWN = 5
 
-function SessionList({ sessions, onDelete }: { sessions: ReadingSession[]; onDelete: (id: string) => unknown }) {
+function SessionList({ read, sessions, onDelete }: { read: Read; sessions: ReadingSession[]; onDelete: (id: string) => unknown }) {
   return (
     <ul className="flex flex-col gap-1">
-      {sessions.map((s) => (
-        <li key={s.id} className="flex items-center justify-between gap-2 text-sm">
-          <span>
-            <span className="text-muted-foreground">{localDate(new Date(s.startedAt), s.timeZone)}</span>{' '}
-            {b.sessionLine(s.fromPage, s.toPage, s.durationMinutes)}
-          </span>
-          <Button variant="ghost" size="icon" aria-label={b.deleteSession} onClick={() => onDelete(s.id)}>
-            <Trash2 />
-          </Button>
-        </li>
-      ))}
+      {sessions.map((s) => {
+        const date = localDate(new Date(s.startedAt), s.timeZone)
+        // A first log on the day the book was added may hold pages read before it: offer to make them the start page (once).
+        const movable = read.startPage === undefined && date === read.startedOn && isFirstSession(s, sessions)
+        return (
+          <li key={s.id} className="flex flex-col gap-1 text-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span>
+                <span className="text-muted-foreground">{date}</span> {b.sessionLine(s.fromPage, s.toPage, s.durationMinutes)}
+              </span>
+              <Button variant="ghost" size="icon" aria-label={b.deleteSession} onClick={() => onDelete(s.id)}>
+                <Trash2 />
+              </Button>
+            </div>
+            {movable && <MoveToStart session={s} date={date} />}
+          </li>
+        )
+      })}
     </ul>
+  )
+}
+
+/** "Read before adding": turns the read's first session into its start page, after a confirm. */
+function MoveToStart({ session, date }: { session: ReadingSession; date: string }) {
+  const { library } = useServices()
+  const [confirming, setConfirming] = useState(false)
+  if (!confirming)
+    return (
+      <Button variant="ghost" size="sm" className="-mt-2 -ml-3 self-start text-muted-foreground" onClick={() => setConfirming(true)}>
+        <History />
+        {b.moveToStart}
+      </Button>
+    )
+  return (
+    <div className="flex flex-col gap-2 rounded-md bg-muted p-2">
+      <p className="text-xs">{b.moveToStartConfirm(session.fromPage, session.toPage, date)}</p>
+      <div className="flex gap-2">
+        <Button size="sm" onClick={() => library.moveSessionToStart(session.id)}>
+          {b.moveToStartYes}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
+          {t.common.cancel}
+        </Button>
+      </div>
+    </div>
   )
 }
 

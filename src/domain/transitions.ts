@@ -23,6 +23,8 @@ export interface TransitionInput {
   endedOn?: string
   /** For → dnf: the stop page if the user edited it. */
   stoppedAtPage?: number
+  /** For (new) → reading: the page the reader was already on, if asked. */
+  startPage?: number
 }
 
 export type ReadChange =
@@ -47,7 +49,9 @@ export function planTransition(input: TransitionInput): TransitionPlan {
   // Finished without a logged reading (also to_read → finished): dates asked from the user.
   // A new reading attempt (from new, to_read, finished or dnf).
   if (to === 'reading') {
-    return plan(openRead ? [] : [{ kind: 'createRead', read: { startedOn: today } }])
+    if (openRead) return plan([])
+    const startPage = from === null ? input.startPage : undefined
+    return plan([{ kind: 'createRead', read: { startedOn: today, ...(startPage !== undefined && { startPage }) } }])
   }
 
   if ((from === null || from === 'to_read') && to === 'finished') {
@@ -64,14 +68,16 @@ export function planTransition(input: TransitionInput): TransitionPlan {
       const changes: ReadChange[] = [
         { kind: 'closeRead', readId: openRead.id, patch: { endedOn: input.endedOn ?? today, outcome: 'finished' } },
       ]
-      const reached = lastSession(sessions)?.toPage ?? 0
-      if (input.pageCount !== undefined && sessions.length > 0 && reached < input.pageCount) {
+      // Pages before the start page were read before the book was added; only the rest is topped up.
+      const startPage = openRead.startPage ?? 0
+      const reached = Math.max(lastSession(sessions)?.toPage ?? 0, startPage)
+      if (input.pageCount !== undefined && (sessions.length > 0 || startPage > 0) && reached < input.pageCount) {
         changes.push({ kind: 'addFinalSession', readId: openRead.id, fromPage: reached, toPage: input.pageCount })
       }
       return plan(changes)
     }
     if (to === 'dnf') {
-      const stoppedAtPage = input.stoppedAtPage ?? lastSession(sessions)?.toPage
+      const stoppedAtPage = input.stoppedAtPage ?? lastSession(sessions)?.toPage ?? (openRead.startPage || undefined)
       return plan([
         { kind: 'closeRead', readId: openRead.id, patch: { endedOn: input.endedOn ?? today, outcome: 'dnf', stoppedAtPage } },
       ])

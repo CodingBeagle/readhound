@@ -59,7 +59,11 @@ export interface StatsModel {
   reads: StatRead[]
   sessions: StatSession[]
   categories: Category[]
-  /** Pages per local date, by the counting rules (sessions, plus finished reads without sessions on their end date). */
+  /**
+   * Pages per local date, by the counting rules (sessions, plus finished reads
+   * without sessions on their end date). Pages before a read's start page were
+   * read before the book was added and count on no date.
+   */
   pagesByDate: Map<string, number>
 }
 
@@ -127,9 +131,10 @@ export function buildStatsModel(input: StatsInput): StatsModel {
   }
   for (const read of reads) {
     read.sessions.sort((a, b) => a.startedAt.localeCompare(b.startedAt))
-    // A finished read with no sessions counts its page count on its end date.
-    if (read.outcome === 'finished' && read.endedOn && read.sessions.length === 0 && read.book.pageCount)
-      pagesByDate.set(read.endedOn, (pagesByDate.get(read.endedOn) ?? 0) + read.book.pageCount)
+    // A finished read with no sessions counts its page count (less any pages read before it was added) on its end date.
+    const unlogged = (read.book.pageCount ?? 0) - (read.startPage ?? 0)
+    if (read.outcome === 'finished' && read.endedOn && read.sessions.length === 0 && unlogged > 0)
+      pagesByDate.set(read.endedOn, (pagesByDate.get(read.endedOn) ?? 0) + unlogged)
   }
   sessions.sort((a, b) => a.startedAt.localeCompare(b.startedAt))
 

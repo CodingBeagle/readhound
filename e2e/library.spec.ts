@@ -20,6 +20,7 @@ test('find a book, add the edition I own and log reading', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Frøken Smillas fornemmelse for sne' })).toBeVisible()
   await page.getByLabel('I’m on page').fill('100')
   await page.getByRole('button', { name: 'Log', exact: true }).click()
+  await page.getByRole('button', { name: 'Yes, count them' }).click()
   await expect(page.getByText('Logged 100 pages.')).toBeVisible()
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home' }).click()

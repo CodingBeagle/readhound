@@ -1,6 +1,6 @@
 import { localDate } from './dates'
 import { effective, isBorrowed } from './effective'
-import { currentPage, parsePageInput, validateSession } from './sessions'
+import { currentPage, hasKnownStart, isFirstSession, needsStartCheck, parsePageInput, validateSession } from './sessions'
 import type { Edition, ReadingSession } from './types'
 
 const prev: ReadingSession = {
@@ -35,6 +35,41 @@ describe('session validation', () => {
   it('finds the current page', () => {
     expect(currentPage([])).toBe(0)
     expect(currentPage([prev, { ...prev, fromPage: 120, toPage: 180 }])).toBe(180)
+  })
+
+  it('starts progress at the start page of a book added partway through', () => {
+    expect(currentPage([], 150)).toBe(150)
+    expect(currentPage([{ ...prev, fromPage: 150, toPage: 180 }], 150)).toBe(180)
+  })
+
+  it('rejects sessions covering pages read before the book was added', () => {
+    expect(validateSession({ fromPage: 150, toPage: 180 }, 300, undefined, 150)).toBeNull()
+    expect(validateSession({ fromPage: 0, toPage: 180 }, 300, undefined, 150)).toMatchObject({ code: 'before_start', startPage: 150 })
+  })
+})
+
+describe('pages read before adding', () => {
+  const read = { outcome: undefined, startPage: undefined }
+  it('asks on the first log of a read with no start page', () => {
+    expect(needsStartCheck(read, [])).toBe(true)
+    expect(needsStartCheck({ ...read, startPage: 0 }, [])).toBe(false)
+    expect(needsStartCheck(read, [prev])).toBe(false)
+    expect(needsStartCheck({ outcome: 'finished' }, [])).toBe(false)
+    expect(needsStartCheck(undefined, [])).toBe(false)
+  })
+
+  it('knows the start date only for reads begun in the app', () => {
+    expect(hasKnownStart({})).toBe(true)
+    expect(hasKnownStart({ startPage: 0 })).toBe(true)
+    expect(hasKnownStart({ startPage: 150 })).toBe(false)
+    expect(hasKnownStart({ startUnknown: true })).toBe(false)
+  })
+
+  it('finds the first session, picking up at the start page', () => {
+    const second = { ...prev, id: 's2', fromPage: 120, toPage: 180 }
+    expect(isFirstSession(prev, [prev, second])).toBe(true)
+    expect(isFirstSession(second, [prev, second])).toBe(false)
+    expect(isFirstSession(second, [second], 120)).toBe(true)
   })
 })
 

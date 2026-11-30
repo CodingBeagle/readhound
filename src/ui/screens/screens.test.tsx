@@ -299,12 +299,47 @@ describe('book screen', () => {
     const input = await screen.findByLabelText(t.screens.log.label)
     await user.type(input, '40')
     await user.click(screen.getByRole('button', { name: t.screens.log.submit }))
+    // The first log asks whether the pages were read just now.
+    await user.click(await screen.findByRole('button', { name: t.screens.log.startCheck.now }))
     expect(await screen.findByText(t.screens.log.logged(40))).toBeInTheDocument()
 
     await user.type(input, '100%')
     await user.click(screen.getByRole('button', { name: t.screens.log.submit }))
     await user.click(await screen.findByRole('button', { name: t.screens.log.markFinished }))
     await screen.findByRole('button', { name: t.statusLong.finished, pressed: true })
+  })
+
+  it('saves the place without counting pages read before the book was added', async () => {
+    const id = await addManual('Halvvejs', 'D. Forfatter', 'reading', 300)
+    const user = userEvent.setup()
+    renderAt(`/book/${id}`)
+    const input = await screen.findByLabelText(t.screens.log.label)
+    await user.type(input, '150')
+    await user.click(screen.getByRole('button', { name: t.screens.log.submit }))
+    expect(await screen.findByText(t.screens.log.startCheck.question(150))).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: t.screens.log.startCheck.before }))
+    expect(await screen.findByText(t.screens.log.startCheck.placeSaved(150))).toBeInTheDocument()
+    expect(await services.db.sessions.count()).toBe(0)
+
+    // Later logs count only the new pages, without asking again.
+    await user.type(input, '180')
+    await user.click(screen.getByRole('button', { name: t.screens.log.submit }))
+    expect(await screen.findByText(t.screens.log.logged(30))).toBeInTheDocument()
+  })
+
+  it('splits a first log into pages read before and pages read now', async () => {
+    const id = await addManual('Blandet', 'E. Forfatter', 'reading', 300)
+    const user = userEvent.setup()
+    renderAt(`/book/${id}`)
+    const input = await screen.findByLabelText(t.screens.log.label)
+    await user.type(input, '150')
+    await user.click(screen.getByRole('button', { name: t.screens.log.submit }))
+    await user.click(await screen.findByRole('button', { name: t.screens.log.startCheck.mixed }))
+    await user.type(screen.getByLabelText(t.screens.log.startCheck.mixedLabel), '120')
+    await user.click(screen.getByRole('button', { name: t.screens.log.startCheck.mixedSubmit }))
+    expect(await screen.findByText(t.screens.log.logged(30))).toBeInTheDocument()
+    const [read] = await services.db.reads.where('entryId').equals(id).toArray()
+    expect(read?.startPage).toBe(120)
   })
 
   it('asks for the stop page when marking DNF', async () => {

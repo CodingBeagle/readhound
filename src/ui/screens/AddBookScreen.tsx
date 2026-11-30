@@ -7,6 +7,7 @@ import { categoryForGenre, categoryGenres, recordGenreChoice, type GenreBook } f
 import { normalizeFormat } from '@/db/library'
 import { localDate } from '@/domain/dates'
 import type { GenreId } from '@/domain/genres'
+import { parsePageInput } from '@/domain/sessions'
 import type { EditionFormat, Status } from '@/domain/types'
 import { t } from '@/i18n'
 import type { EditionDetails, SearchResult } from '@/sources/types'
@@ -40,6 +41,7 @@ export function AddBookScreen() {
   const [status, setStatus] = useState<Status>('to_read')
   const [startedOn, setStartedOn] = useState(today)
   const [endedOn, setEndedOn] = useState(today)
+  const [startPage, setStartPage] = useState('')
   const [busy, setBusy] = useState(false)
   const [owned, setOwned] = useState(false)
   const [coverPhoto, setCoverPhoto] = useState<CoverPhotoInput>()
@@ -76,8 +78,15 @@ export function AddBookScreen() {
   const selectedGenres = new Set((suggestions ?? []).filter((s) => isOn(s.genre)).map((s) => s.genre))
   const setGenre = (genre: GenreId, on: boolean) => setOverrides(new Map(overrides).set(genre, on))
 
+  // Blank means "not asked": the first page log then asks whether those pages were read before adding.
+  const pageCount = edition.pageCount
+  const parsedStart = startPage.trim() ? parsePageInput(startPage, pageCount) : undefined
+  const startPageInvalid = parsedStart === null || (parsedStart !== undefined && pageCount !== undefined && parsedStart > pageCount)
+  const startPageValue = startPageInvalid ? undefined : (parsedStart ?? undefined)
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+    if (status === 'reading' && startPageInvalid) return
     setBusy(true)
     // New genre categories for chosen suggestions the reader has no category for yet.
     const finalCategoryIds = new Set(chosenCategoryIds)
@@ -105,6 +114,7 @@ export function AddBookScreen() {
       {
         status,
         ...(status === 'finished' && { startedOn, endedOn }),
+        ...(status === 'reading' && startPageValue !== undefined && { startPage: startPageValue }),
         listIds: [...listIds],
         categoryIds: [...finalCategoryIds],
         owned,
@@ -167,6 +177,11 @@ export function AddBookScreen() {
               <Input type="date" value={endedOn} min={startedOn} onChange={(e) => setEndedOn(e.target.value)} />
             </Field>
           </div>
+        )}
+        {status === 'reading' && (
+          <Field label={t.screens.add.startPage} hint={t.screens.add.startPageHint} error={startPageInvalid ? t.screens.log.invalid : undefined}>
+            <Input inputMode="numeric" placeholder={t.screens.add.startPagePlaceholder} value={startPage} onChange={(e) => setStartPage(e.target.value)} />
+          </Field>
         )}
         <OwnedControl owned={owned} format={format} onOwned={setOwned} onFormat={setFormat} />
         <GenreSuggestionChips suggestions={suggestions} selected={selectedGenres} onToggle={setGenre} />

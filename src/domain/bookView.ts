@@ -52,7 +52,7 @@ export function buildBookView(input: {
     reads,
     openRead,
     openSessions,
-    currentPage: currentPage(openSessions),
+    currentPage: currentPage(openSessions, openRead?.startPage),
     lastFinishedOn,
     series: input.series ?? [],
   }
