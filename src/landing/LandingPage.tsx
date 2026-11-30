@@ -10,6 +10,7 @@ import { BuddyArt } from '@/ui/brand/BeagleBuddy'
 import { playBark, primeBarkAudio } from '@/ui/motion/bookAddedBark'
 
 import { landing as l } from './copy'
+import { StoryBubble } from './StoryNote'
 
 const base = import.meta.env.BASE_URL
 const APP_URL = base
@@ -113,6 +114,7 @@ function Hero() {
   return (
     <section className="landing-hero" aria-labelledby="landing-hello">
       <div className="landing-stage">
+        <StoryBubble />
         <button type="button" className="landing-zico" onClick={bark} aria-label={l.hero.tapMe} data-testid="landing-zico">
           <span key={barks} className={barks ? 'landing-zico-rebark' : 'landing-zico-arrive'}>
             <span className="landing-woof" aria-hidden>
