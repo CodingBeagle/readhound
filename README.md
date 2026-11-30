@@ -4,7 +4,7 @@
 
 Hi, I'm Kasper. I built Readhound for myself, because I wanted a reading app that fit my needs and simply felt right to use. In full disclosure, I made it with a lot of help from AI.
 
-Zico, the beagle you'll meet in the app, is based on our old family beagle, who is sadly no longer with us. Giving him a little corner in the books I read felt like a nice way to keep him around.
+Zico, the beagle you'll meet in the app, is based on our old family beagle, who is no longer with us. Giving him a little corner in the books I read felt like a nice way to keep him around.
 
 I've shared Readhound simply in case someone else finds it useful too. If you have thoughts, ideas or find a bug, feedback is always welcome as a [GitHub issue](https://github.com/CodingBeagle/readhound/issues).
 
