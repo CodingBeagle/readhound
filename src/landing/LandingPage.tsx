@@ -479,12 +479,13 @@ function WardrobeVisual() {
   )
 }
 
-/** The colours of the app themes (Classic, Aurora, Bookshop, Bullet journal, Midnight). */
+/** The colours of the app themes (Classic, Aurora, Bookshop, Bullet journal, Fantasy, Midnight). */
 const THEME_SWATCHES = [
   ['#2563eb', '#f8fafc'],
   ['#d946ef', '#22d3ee'],
   ['#b45309', '#fef3c7'],
   ['#c8324a', '#f9d56e'],
+  ['#5b3596', '#e8c26a'],
   ['#a3e635', '#1c2246'],
 ] as const
 

@@ -5,6 +5,8 @@
 @import '@fontsource-variable/space-grotesk';
 @import '@fontsource-variable/nunito';
 @import '@fontsource-variable/caveat';
+@import '@fontsource-variable/cinzel';
+@import '@fontsource-variable/alegreya';
 
 /*
  * Design tokens follow the shadcn/ui convention so generated components work unchanged.
@@ -620,6 +622,277 @@
   box-shadow: 1px 1px 0 var(--ink);
 }
 
+/* ── Fantasy: enchanted parchment by day, a starry night by dark, runes, glowing magic and small creatures ── */
+:root[data-theme='fantasy'] {
+  --radius: 0.85rem;
+  --font-sans: 'Alegreya Variable', Georgia, serif;
+  --font-display: 'Cinzel Variable', 'Trajan Pro', Georgia, serif;
+  --background: #f4ecd8;
+  --foreground: #2b1d3a;
+  --card: #fbf6e9;
+  --card-foreground: #2b1d3a;
+  --popover: #fbf6e9;
+  --popover-foreground: #2b1d3a;
+  --primary: #5b3596;
+  --primary-foreground: #ffffff;
+  --secondary: #ece1c6;
+  --secondary-foreground: #2b1d3a;
+  --muted: #ece1c6;
+  --muted-foreground: #66587a;
+  --accent: #127a64;
+  --accent-foreground: #ffffff;
+  --border: #d2b77a;
+  --input: #c7a965;
+  --ring: #8a62d0;
+  --gold: #b8862b;
+  --glow: rgb(138 98 208 / 30%);
+  --title-weight: 700;
+  --title-tracking: 0.02em;
+  --title-paint: linear-gradient(90deg, #4a2a80, #8a5a12);
+  --title-ink: transparent;
+  --number-paint: linear-gradient(90deg, #4a2a80, #127a64);
+  --number-ink: transparent;
+  --page-paint: radial-gradient(110% 60% at 50% -10%, #fdf8ea, transparent 70%), radial-gradient(60% 45% at 100% 100%, rgb(91 53 150 / 12%), transparent 70%),
+    radial-gradient(55% 40% at 0% 65%, rgb(184 134 43 / 13%), transparent 70%);
+  --surface-bg: linear-gradient(#fbf6e9, #fbf6e9) padding-box, linear-gradient(135deg, #d9b56a, #c9b3ef 50%, #d9b56a) border-box;
+  --surface-border: 1.5px solid transparent;
+  --surface-shadow: 0 10px 26px -18px rgb(74 42 128 / 45%), inset 0 0 0 3px #fbf6e9, inset 0 0 0 4px rgb(184 134 43 / 22%);
+  --primary-paint: linear-gradient(135deg, #6b3fb0, #4a2a80);
+  --primary-shadow: 0 6px 18px -8px rgb(91 53 150 / 70%);
+  --fill: #127a64;
+  --fill-paint: linear-gradient(90deg, #127a64, #2fae8a);
+  --goal-fill: #5b3596;
+  --indicator: linear-gradient(135deg, rgb(138 98 208 / 22%), rgb(217 181 106 / 32%));
+  --indicator-ink: #4a2a80;
+  --banner-paint: linear-gradient(90deg, #5b3596, #127a64);
+  --wisp-1: rgb(217 170 70 / 42%);
+  --wisp-2: rgb(138 98 208 / 30%);
+  --wisp-3: rgb(47 174 138 / 30%);
+  /* Charts: the validated palette rotated to lead with the theme's emerald (order kept, re-validated). */
+  --chart-1: #00b894;
+  --chart-2: #f2a600;
+  --chart-3: #ee7fac;
+  --chart-4: #008a17;
+  --chart-5: #6a4ce2;
+  --chart-6: #ec4647;
+  --chart-7: #257de0;
+  --chart-8: #f47230;
+  --heat-1: color-mix(in oklab, var(--chart-1) 30%, var(--heat-0));
+  --heat-2: color-mix(in oklab, var(--chart-1) 55%, var(--heat-0));
+  --heat-3: color-mix(in oklab, var(--chart-1) 80%, var(--heat-0));
+  --heat-4: color-mix(in oklab, var(--chart-1) 100%, var(--heat-0));
+  --heat-0: #ece1c6;
+}
+@media (prefers-color-scheme: dark) {
+  /* An enchanted night: indigo sky, stars, gold-edged cards and glowing wisps. */
+  :root[data-theme='fantasy'] {
+    --background: #0d0a1e;
+    --foreground: #efe9ff;
+    --card: #191433;
+    --card-foreground: #efe9ff;
+    --popover: #1f1940;
+    --popover-foreground: #efe9ff;
+    --primary: #e8c26a;
+    --primary-foreground: #1a1233;
+    --secondary: #261f4a;
+    --secondary-foreground: #efe9ff;
+    --muted: #261f4a;
+    --muted-foreground: #aaa1cf;
+    --accent: #5fe0b8;
+    --accent-foreground: #0d0a1e;
+    --border: rgb(232 194 106 / 22%);
+    --input: rgb(232 194 106 / 32%);
+    --ring: #e8c26a;
+    --gold: #e8c26a;
+    --glow: rgb(232 194 106 / 35%);
+    --title-paint: linear-gradient(90deg, #f3d58a, #c9a6ff);
+    --number-paint: linear-gradient(90deg, #f3d58a, #7ff0cc);
+    --page-paint: radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 100%), radial-gradient(1px 1px at 72% 9%, #fff 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 38% 34%, #f3d58a 50%, transparent 100%), radial-gradient(1px 1px at 88% 41%, #fff 50%, transparent 100%),
+      radial-gradient(1px 1px at 22% 62%, #c9a6ff 50%, transparent 100%), radial-gradient(1.5px 1.5px at 64% 71%, #fff 50%, transparent 100%),
+      radial-gradient(1px 1px at 93% 86%, #f3d58a 50%, transparent 100%), radial-gradient(1px 1px at 6% 92%, #fff 50%, transparent 100%),
+      radial-gradient(1px 1px at 52% 52%, #fff 50%, transparent 100%), radial-gradient(1px 1px at 30% 6%, #c9a6ff 50%, transparent 100%),
+      radial-gradient(90% 45% at 50% -8%, rgb(109 61 200 / 45%), transparent 70%), radial-gradient(70% 40% at 100% 100%, rgb(18 122 100 / 30%), transparent 70%);
+    --surface-bg: linear-gradient(#191433, #191433) padding-box, linear-gradient(135deg, rgb(232 194 106 / 60%), rgb(201 166 255 / 18%) 45%, rgb(95 224 184 / 45%)) border-box;
+    --surface-shadow: 0 16px 40px -22px rgb(0 0 0 / 85%), 0 0 26px -14px rgb(201 166 255 / 45%);
+    --primary-paint: linear-gradient(135deg, #f3d58a, #d9a43f);
+    --primary-shadow: 0 0 22px -4px rgb(232 194 106 / 65%);
+    --fill: #5fe0b8;
+    --fill-paint: linear-gradient(90deg, #2fae8a, #7ff0cc);
+    --goal-fill: #e8c26a;
+    --indicator: rgb(232 194 106 / 16%);
+    --indicator-ink: #f3d58a;
+    --banner-paint: linear-gradient(90deg, #f3d58a, #7ff0cc);
+    --wisp-1: rgb(243 213 138 / 55%);
+    --wisp-2: rgb(201 166 255 / 45%);
+    --wisp-3: rgb(127 240 204 / 45%);
+    --chart-1: #00a888;
+    --chart-2: #d28e05;
+    --chart-3: #e24d8b;
+    --chart-4: #0aac23;
+    --chart-5: #9887ef;
+    --chart-6: #eb6263;
+    --chart-7: #338ced;
+    --chart-8: #e76624;
+    --chart-grid: #2a2450;
+    --chart-axis: #403874;
+    --heat-0: #261f4a;
+  }
+}
+:root[data-theme='fantasy'] body {
+  font-variant-numeric: lining-nums;
+  background-size: auto, auto, auto;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='fantasy'] body {
+    background-size: 340px 520px, 340px 520px, 340px 520px, 340px 520px, 340px 520px, 340px 520px, 340px 520px, 340px 520px, 340px 520px, 340px 520px, auto, auto;
+  }
+}
+/* Will-o'-wisps: soft glows drifting slowly behind the cards. */
+:root[data-theme='fantasy'] body::before,
+:root[data-theme='fantasy'] body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 50%;
+  filter: blur(2px);
+}
+:root[data-theme='fantasy'] body::before {
+  top: 14%;
+  left: -2rem;
+  background: radial-gradient(circle, var(--wisp-1) 0 6%, color-mix(in oklab, var(--wisp-1) 45%, transparent) 14%, transparent 62%);
+  animation: wisp-drift-a 19s ease-in-out infinite alternate, wisp-pulse 4.5s ease-in-out infinite;
+}
+:root[data-theme='fantasy'] body::after {
+  bottom: 18%;
+  right: -2.5rem;
+  background:
+    radial-gradient(circle at 30% 30%, var(--wisp-3) 0 5%, color-mix(in oklab, var(--wisp-3) 40%, transparent) 12%, transparent 40%),
+    radial-gradient(circle at 75% 78%, var(--wisp-2) 0 4%, color-mix(in oklab, var(--wisp-2) 40%, transparent) 10%, transparent 34%);
+  animation: wisp-drift-b 23s ease-in-out infinite alternate, wisp-pulse 6s ease-in-out infinite 1.5s;
+}
+@keyframes wisp-drift-a {
+  0% { translate: 0 0; }
+  50% { translate: 40vw 6vh; }
+  100% { translate: 18vw 30vh; }
+}
+@keyframes wisp-drift-b {
+  0% { translate: 0 0; }
+  50% { translate: -34vw -10vh; }
+  100% { translate: -12vw -32vh; }
+}
+@keyframes wisp-pulse {
+  0%, 100% { opacity: 0.65; scale: 0.92; }
+  50% { opacity: 1; scale: 1.08; }
+}
+/* Inscribed titles. */
+:root[data-theme='fantasy'] .title {
+  font-variant-caps: normal;
+}
+:root[data-theme='fantasy'] .card-title {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+/* A small gold rune star before chart titles. */
+:root[data-theme='fantasy'] h3.card-title::before {
+  content: '✦';
+  margin-right: 0.35em;
+  color: var(--gold);
+  text-shadow: 0 0 8px var(--glow);
+}
+:root[data-theme='fantasy'] .tabbar {
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -10px 30px -22px var(--glow);
+}
+:root[data-theme='fantasy'] .tab[aria-current='page'] svg {
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+:root[data-theme='fantasy'] .btn-primary {
+  font-weight: 650;
+}
+/* Dialogs glow like an opened spell book. */
+:root[data-theme='fantasy'] [role='dialog'] > .surface {
+  box-shadow: 0 0 0 1px var(--gold), 0 0 50px -10px var(--glow), 0 24px 50px -20px rgb(0 0 0 / 60%);
+}
+:root[data-theme='fantasy'] [role='dialog'] h2.title::before {
+  content: '✦ ';
+  color: var(--gold);
+  -webkit-text-fill-color: var(--gold);
+}
+
+/* Creatures (our own art in src/ui/theme/fantasy/). They take no taps and sit on edges, clear of text. */
+:root[data-theme='fantasy'] [data-perch] {
+  position: relative;
+}
+:root[data-theme='fantasy'] [data-perch]::after,
+:root[data-theme='fantasy'] .tabbar::before,
+:root[data-theme='fantasy'] .bookcase::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  background: no-repeat center / contain;
+  filter: drop-shadow(0 3px 4px rgb(43 29 58 / 25%));
+}
+:root[data-theme='fantasy'] [data-perch]::after {
+  z-index: 1;
+  top: -2.05rem;
+  right: 1.25rem;
+  width: 3.1rem;
+  height: 2.6rem;
+}
+:root[data-theme='fantasy'] [data-perch='dragon']::after { background-image: url('./ui/theme/fantasy/dragon.svg'); width: 3.5rem; height: 2.9rem; top: -2.45rem; right: 3.5rem; }
+:root[data-theme='fantasy'] [data-perch='moth']::after { background-image: url('./ui/theme/fantasy/moth.svg'); top: -2.3rem; right: 1.5rem; animation: creature-flutter 2.6s ease-in-out infinite; transform-origin: 50% 70%; }
+:root[data-theme='fantasy'] [data-perch='sprite']::after { background-image: url('./ui/theme/fantasy/sprite.svg'); top: -2.2rem; animation: creature-hover 3.4s ease-in-out infinite; }
+/* The owl keeps watch from the tab bar on phones and from the foot of the side bar on wide screens. */
+:root[data-theme='fantasy'] .tabbar::before {
+  background-image: url('./ui/theme/fantasy/owl.svg');
+  width: 2.4rem;
+  height: 2.8rem;
+  top: -2.45rem;
+  right: 1.1rem;
+}
+@media (min-width: 48rem) {
+  :root[data-theme='fantasy'] .tabbar::before {
+    top: auto;
+    right: auto;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    width: 3.4rem;
+    height: 4rem;
+  }
+}
+/* A little dragon asleep on top of the bookcase. */
+:root[data-theme='fantasy'] .bookcase {
+  position: relative;
+  margin-top: 1.9rem;
+}
+:root[data-theme='fantasy'] .bookcase::before {
+  background-image: url('./ui/theme/fantasy/dragon-asleep.svg');
+  width: 5.6rem;
+  height: 2.7rem;
+  top: -2.45rem;
+  right: 1.25rem;
+}
+@keyframes creature-hover {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+@keyframes creature-flutter {
+  0%, 100% { scale: 1 1; }
+  50% { scale: 0.86 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='fantasy'] body::before,
+  :root[data-theme='fantasy'] body::after,
+  :root[data-theme='fantasy'] [data-perch]::after {
+    animation: none;
+  }
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -970,6 +1243,14 @@
   --shelf-wood-dark: #96693f;
   --shelf-back: #2b2d42;
   --shelf-back-light: #383b55;
+}
+:root[data-theme='fantasy'] {
+  --shelf-wood: #7a4e2c;
+  --shelf-wood-light: #9a6a3e;
+  --shelf-wood-dark: #4e2f18;
+  --shelf-back: #1e1540;
+  --shelf-back-light: #2c2058;
+  --shelf-edge: 0 0 0 1px rgb(232 194 106 / 45%), 0 0 12px rgb(232 194 106 / 25%);
 }
 :root[data-theme='midnight'] {
   --shelf-wood: #20264a;
@@ -1407,4 +1688,6 @@
 @media (prefers-color-scheme: dark) { :root[data-theme='bookshop'] { --snow: #fffaf0; --snow-glow: rgb(240 140 90 / 55%); } }
 :root[data-theme='journal'] { --snow: #b9cde3; --snow-glow: rgb(255 253 247 / 90%); }
 @media (prefers-color-scheme: dark) { :root[data-theme='journal'] { --snow: #ffffff; --snow-glow: rgb(255 143 163 / 60%); } }
+:root[data-theme='fantasy'] { --snow: #c9a6ff; --snow-glow: rgb(243 213 138 / 85%); }
+@media (prefers-color-scheme: dark) { :root[data-theme='fantasy'] { --snow: #fff6d8; --snow-glow: rgb(201 166 255 / 75%); } }
 :root[data-theme='midnight'] { --snow: #f0fdff; --snow-glow: rgb(34 211 238 / 75%); }

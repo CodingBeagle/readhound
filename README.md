@@ -27,7 +27,7 @@ Readhound is a mobile-first Progressive Web App. There is no account and no serv
 - **Quotes from a photo:** photograph a page, frame the passage, and on-device text recognition (English and Danish) turns it into a saved quote.
 - **Recommendations:** "For you" picks from an on-device taste profile.
 - **Goodreads import** from the standard CSV export.
-- **Make it yours:** five themes, Zico's wardrobe, and a few seasonal surprises.
+- **Make it yours:** six themes, Zico's wardrobe, and a few seasonal surprises.
 - **Your data stays yours:** JSON and CSV export, JSON import, and backup reminders. The only usage data collected is an anonymous visit count (see [Privacy](#privacy)).
 
 ## Getting started

@@ -39,14 +39,14 @@ export function WeeklyGoalCard({ reading, className }: { reading: readonly BookV
   if (target === undefined || !model) return null
   if (target === null || editing)
     return (
-      <section aria-label={w.label} data-testid="weekly-goal" className={cn('animate-rise surface p-4', className)}>
+      <section aria-label={w.label} data-testid="weekly-goal" data-perch="dragon" className={cn('animate-rise surface p-4', className)}>
         <GoalPicker current={target ?? undefined} onDone={() => setEditing(false)} />
       </section>
     )
   if (!week) return null
 
   return (
-    <section aria-label={w.label} data-testid="weekly-goal" data-band={week.band} className={cn('animate-rise flex flex-col gap-3 surface p-4', className)}>
+    <section aria-label={w.label} data-testid="weekly-goal" data-band={week.band} data-perch="dragon" className={cn('animate-rise flex flex-col gap-3 surface p-4', className)}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-col">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">

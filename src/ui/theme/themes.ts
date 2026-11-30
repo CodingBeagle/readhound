@@ -4,7 +4,7 @@
  * The choice is a per-device preference kept in localStorage, so it applies
  * before the first paint (see the inline script in index.html).
  */
-export const THEMES = ['classic', 'aurora', 'bookshop', 'journal', 'midnight'] as const
+export const THEMES = ['classic', 'aurora', 'bookshop', 'journal', 'fantasy', 'midnight'] as const
 export type ThemeId = (typeof THEMES)[number]
 
 export const DEFAULT_THEME: ThemeId = 'classic'
@@ -27,6 +27,10 @@ export const THEME_PREVIEW: Record<ThemeId, { light: Swatch; dark: Swatch; darkO
   journal: {
     light: { bg: '#fbf7ee', card: '#fffdf7', ink: '#2b2d42', accent: '#c8324a', accent2: '#f9d56e' },
     dark: { bg: '#18181d', card: '#212128', ink: '#f2ede1', accent: '#ff8fa3', accent2: '#7ee0c3' },
+  },
+  fantasy: {
+    light: { bg: '#f4ecd8', card: '#fbf6e9', ink: '#2b1d3a', accent: '#5b3596', accent2: '#b8862b' },
+    dark: { bg: '#0d0a1e', card: '#191433', ink: '#efe9ff', accent: '#e8c26a', accent2: '#5fe0b8' },
   },
   midnight: {
     light: { bg: '#0a0d1c', card: '#131834', ink: '#eef0ff', accent: '#a3e635', accent2: '#22d3ee' },

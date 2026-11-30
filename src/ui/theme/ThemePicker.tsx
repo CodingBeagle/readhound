@@ -54,6 +54,7 @@ const FONTS: Record<ThemeId, string> = {
   aurora: "'Plus Jakarta Sans Variable', sans-serif",
   bookshop: "'Fraunces Variable', Georgia, serif",
   journal: "'Caveat Variable', cursive",
+  fantasy: "'Cinzel Variable', Georgia, serif",
   midnight: "'Space Grotesk Variable', sans-serif",
 }
 
