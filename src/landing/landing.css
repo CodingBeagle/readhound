@@ -132,6 +132,20 @@
 .landing-actions.landing-pitch { justify-content: center; animation-delay: 3.1s; }
 .landing-simple.landing-pitch { margin-inline: auto; }
 
+/* Questions and answers, each one opens in place. */
+.landing-faq { max-width: 44rem; margin: 0 auto; padding: 4rem 1rem 0; scroll-margin-top: 3.5rem; }
+.landing-faq-list { display: grid; gap: 0.6rem; margin-top: 1.5rem; }
+.landing-faq-item { border-radius: 1.1rem; background: var(--surface-bg); border: var(--surface-border); }
+.landing-faq-item summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.95rem 1.1rem; font-weight: 700; cursor: pointer; list-style: none;
+}
+.landing-faq-item summary::-webkit-details-marker { display: none; }
+.landing-faq-item summary::after { content: '+'; color: var(--primary); font-size: 1.3rem; font-weight: 600; line-height: 1; transition: rotate 0.2s ease; }
+.landing-faq-item[open] summary::after { rotate: 45deg; }
+.landing-faq-item p { padding: 0 1.1rem 1rem; color: var(--muted-foreground); line-height: 1.55; }
+@media (prefers-reduced-motion: reduce) { .landing-faq-item summary::after { transition: none; } }
+
 /* Chapters: copy and a little picture of the feature, side by side on wide screens. */
 .landing-chapter {
   display: grid; gap: 2rem; align-items: center;

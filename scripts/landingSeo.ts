@@ -6,9 +6,12 @@
  *   chapter without running JavaScript. `src/landing/main.tsx` still mounts
  *   with `createRoot`, which replaces that markup (no hydration, so Zico's
  *   time-of-day and December outfits never cause a mismatch).
+ * - FAQPage JSON-LD built from the questions in `src/landing/copy.ts`, so the
+ *   structured data always matches the visible answers.
  * - Absolute URLs: `__SITE_URL__` in `welcome/index.html` (canonical, Open Graph,
  *   JSON-LD) becomes the site's public address.
- * - `sitemap.xml` at the base path, listing the landing page and the app, and
+ * - `sitemap.xml` at the base path, listing the landing page (the app shell is
+ *   `noindex`, see `index.html`), and
  *   `robots.txt` pointing to it when the site is served from a host root
  *   (crawlers only read robots.txt there).
  *
@@ -17,6 +20,8 @@
  */
 import type { ReactNode } from 'react'
 import { createServer, type Plugin, type ResolvedConfig } from 'vite'
+
+import { landing } from '../src/landing/copy.ts'
 
 const SITE_ORIGIN = 'https://readhound.app'
 const MOUNT = '<div id="landing"></div>'
@@ -27,13 +32,25 @@ export function siteUrl(base: string): string {
 }
 
 export function sitemap(site: string, lastmod: string): string {
-  const pages = [`${site}welcome/`, site]
+  // Only the landing page: the app shell at the root is marked noindex (index.html).
+  const pages = [`${site}welcome/`]
   const urls = pages.map((loc) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`).join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 }
 
 export function robots(site: string): string {
-  return `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`
+  // The text recognition models under /ocr/ are megabytes of binary data with nothing to index.
+  return `User-agent: *\nAllow: /\nDisallow: /ocr/\n\nSitemap: ${site}sitemap.xml\n`
+}
+
+/** FAQPage structured data for the questions shown on the landing page, as a `<script>` tag. */
+export function faqJsonLd(items: readonly { q: string; a: string }[]): string {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
+  }
+  return `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
 }
 
 /** Renders the landing page to an HTML string with a throwaway Vite SSR server. */
@@ -71,7 +88,7 @@ export function landingSeoPlugin(): Plugin {
       order: 'pre',
       async handler(html, ctx) {
         if (!html.includes(MOUNT)) return html
-        const withUrls = html.replaceAll('__SITE_URL__', siteUrl(config.base))
+        const withUrls = html.replaceAll('__SITE_URL__', siteUrl(config.base)).replace('</head>', `    ${faqJsonLd(landing.faq.items)}\n  </head>`)
         // The dev server keeps the empty mount so editing stays fast.
         if (config.command !== 'build' || ctx.server) return withUrls
         const markup = await renderLanding(config)

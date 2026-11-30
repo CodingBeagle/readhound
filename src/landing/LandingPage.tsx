@@ -46,6 +46,7 @@ export function LandingPage() {
               <Visual id={chapter.id} />
             </Chapter>
           ))}
+          <Faq />
           <Finale />
         </main>
         <footer className="landing-footer">{l.footer}</footer>
@@ -561,6 +562,30 @@ function PrivateVisual() {
         </span>
       </div>
     </div>
+  )
+}
+
+/**
+ * Common questions, answered in plain words. The build sends the same answers
+ * to search engines as FAQPage structured data (scripts/landingSeo.ts).
+ */
+function Faq() {
+  return (
+    <section id="faq" className="landing-faq" aria-labelledby="faq-title" data-testid="landing-faq">
+      <Reveal>
+        <h2 id="faq-title" className="landing-h2 text-center">
+          {l.faq.title}
+        </h2>
+        <div className="landing-faq-list">
+          {l.faq.items.map((item) => (
+            <details key={item.q} className="landing-faq-item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </Reveal>
+    </section>
   )
 }
 

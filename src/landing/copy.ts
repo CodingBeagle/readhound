@@ -112,6 +112,36 @@ export const landing = {
   search: 'Assassin’s Apprentice',
   next: 'Next',
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+  /** Plain questions and answers; also sent to search engines as FAQPage structured data. */
+  faq: {
+    title: 'Questions people ask me',
+    items: [
+      {
+        q: 'Is Readhound free?',
+        a: 'Yes. Readhound is free to use, with no account, no sign-up and no ads.',
+      },
+      {
+        q: 'Where are my books stored?',
+        a: 'Only on your own device, in your browser’s storage. Nothing is sent to a server. You can export a backup file whenever you like, and Readhound reminds you to make one now and then.',
+      },
+      {
+        q: 'Do I need to install an app?',
+        a: 'No. Readhound runs in the browser on your phone or computer. If you like, add it to your home screen and it opens like an app and works offline.',
+      },
+      {
+        q: 'How do I add my books?',
+        a: 'Scan the barcode on the back of a book, search Open Library by title or author, or type the details in yourself. You can edit anything that was found.',
+      },
+      {
+        q: 'Can I bring my Goodreads library?',
+        a: 'Yes. Export your library from Goodreads as a CSV file and import it in your Readhound profile. Your shelves, ratings and read dates come along.',
+      },
+      {
+        q: 'Can I move my library to a new phone?',
+        a: 'Yes. Export a backup on the old device and import it on the new one. Your books, reads, notes and lists all come with it.',
+      },
+    ],
+  },
   end: {
     title: 'Ready to go sniff out your next book?',
     body: 'Readhound is free and runs right in your browser, on your phone or your computer.',
