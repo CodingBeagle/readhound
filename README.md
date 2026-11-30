@@ -32,9 +32,9 @@ To serve from a sub-path, build with `BASE_PATH=/readhound/ npm run build`.
 
 ## Deployment
 
-Every push to `main` builds the app and publishes it to GitHub Pages at https://codingbeagle.github.io/readhound/ (`.github/workflows/deploy.yml`). The workflow builds with the `/readhound/` base path, so the router, PWA manifest scope and service worker all live under that path, and it copies `index.html` to `404.html` so deep links such as `/readhound/stats` load the app. It can also be run by hand from the Actions tab.
+Every push to `main` builds the app and publishes it to GitHub Pages at https://readhound.app (`.github/workflows/deploy.yml`). The workflow builds with the `/` base path and `SITE_URL=https://readhound.app/`, and it copies `index.html` to `404.html` so deep links such as `/stats` load the app. The landing page is at https://readhound.app/welcome/. It can also be run by hand from the Actions tab.
 
-One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
+One-time setup in the repository's **Settings → Pages**: set **Source** to **GitHub Actions**, set **Custom domain** to `readhound.app`, and tick **Enforce HTTPS**. DNS (at the registrar): four `A` records for `@` to 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153, four `AAAA` records for `@` to 2606:50c0:8000::153 … 2606:50c0:8003::153, and a `CNAME` for `www` to `codingbeagle.github.io`. GitHub redirects `www.readhound.app` and the old https://codingbeagle.github.io/readhound/ address to https://readhound.app. Browser data is per address, so anyone moving from the old address exports a backup there and imports it on readhound.app.
 
 ## Book sources
 

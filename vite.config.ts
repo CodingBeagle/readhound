@@ -11,7 +11,7 @@ import { ocrAssetsPlugin } from './scripts/ocrAssets.ts'
 // https://vite.dev/config/
 export default defineConfig({
   // The base path can be set at build time for hosts that serve from a sub-path,
-  // e.g. GitHub Pages: `BASE_PATH=/readhound/ npm run build`.
+  // e.g. `BASE_PATH=/readhound/ npm run build`. The live site at readhound.app uses `/`.
   base: process.env.BASE_PATH ?? '/',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: {
