@@ -6,6 +6,8 @@ export const landing = {
   skip: 'Skip to the app',
   openApp: 'Open the app',
   tryDemo: 'Try the demo',
+  /** The GitHub mark in the top bar: the code is public. */
+  source: 'View source on GitHub',
   /** Under the demo buttons: what the demo is, and that it can't touch anything. */
   demoNote: 'Play with two years of sample books. No sign-up, and nothing you do there touches your own library.',
   /** On a chapter: opens that part of the app in the demo. */

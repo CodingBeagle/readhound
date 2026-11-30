@@ -39,6 +39,11 @@ test('a chapter opens its part of the app in the demo', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
 })
 
+test('the top bar links to the public source code', async ({ page }) => {
+  await page.goto('/welcome/')
+  await expect(page.getByRole('link', { name: 'View source on GitHub' })).toHaveAttribute('href', 'https://github.com/CodingBeagle/readhound')
+})
+
 test('Profile links to the landing page', async ({ page }) => {
   await page.goto('/profile?tab=about')
   await page.getByRole('link', { name: 'Meet Zico and the tour of Readhound' }).click()
