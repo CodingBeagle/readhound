@@ -52,9 +52,24 @@ test.describe('without JavaScript', () => {
     await expect(page).toHaveTitle(/Readhound: free book tracker/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/welcome\/$/)
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/.+\/og-image\.png$/)
-    const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}') as { '@type'?: string; offers?: { price?: string } }
-    expect(jsonLd['@type']).toBe('WebApplication')
-    expect(jsonLd.offers?.price).toBe('0')
+    const scripts = await page.locator('script[type="application/ld+json"]').allTextContents()
+    const [app, faq] = scripts.map((text) => JSON.parse(text) as { '@type'?: string; offers?: { price?: string }; mainEntity?: { name: string; acceptedAnswer: { text: string } }[] })
+    expect(app?.['@type']).toBe('WebApplication')
+    expect(app?.offers?.price).toBe('0')
+    // The FAQ structured data matches the questions shown on the page.
+    expect(faq?.['@type']).toBe('FAQPage')
+    expect(faq?.mainEntity?.length).toBeGreaterThan(3)
+    for (const question of faq?.mainEntity ?? []) {
+      await expect(page.getByTestId('landing-faq').getByText(question.name, { exact: true })).toBeAttached()
+      await expect(page.getByTestId('landing-faq').getByText(question.acceptedAnswer.text, { exact: true })).toBeAttached()
+    }
+  })
+
+  // The app shell has nothing to read until it starts, so crawlers are pointed at the landing page.
+  test('the app shell asks search engines not to index it and links to the landing page', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow')
+    await expect(page.getByRole('link', { name: 'Read about Readhound, the free book tracker' })).toHaveAttribute('href', '/welcome/')
   })
 })
 

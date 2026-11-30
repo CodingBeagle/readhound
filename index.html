@@ -9,6 +9,12 @@
     <meta name="theme-color" content="#1c1917" />
     <meta name="description" content="Track what you read, organise your books and explore your reading stats." />
     <title>Readhound</title>
+    <!--
+      The app shell is empty until the app starts and each library is private, so search
+      engines are sent to the landing page at /welcome/ instead (design doc, Landing page > Search engines).
+      This tag only affects crawlers: installed apps, links and the service worker work as before.
+    -->
+    <meta name="robots" content="noindex, follow" />
     <script>
       // Apply the saved theme before the first paint (see src/ui/theme/themes.ts).
       try {
@@ -31,6 +37,7 @@
   </head>
   <body>
     <div id="root"><div id="splash" aria-label="Readhound is loading" role="status"><img src="/logo.svg" alt="" />Readhound</div></div>
+    <noscript><p style="position: relative; z-index: 1; padding: 1rem; text-align: center; font: 16px/1.5 system-ui, sans-serif">Readhound needs JavaScript to run. <a href="/welcome/" style="text-decoration: underline">Read about Readhound, the free book tracker</a>.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
