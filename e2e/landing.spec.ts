@@ -19,6 +19,26 @@ test('the landing page introduces Zico and opens the app', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).first()).toBeVisible()
 })
 
+test('the landing page drops visitors straight into the demo', async ({ page }) => {
+  await page.goto('/welcome/')
+  await expect(page.getByText('nothing you do there touches your own library').first()).toBeVisible()
+  await page.getByTestId('landing-hero-demo').click()
+  // No extra step: demo mode starts by itself and opens Home with the sample library.
+  await expect(page.getByText('Demo mode: sample data')).toBeVisible()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).first()).toBeVisible()
+})
+
+test('a chapter opens its part of the app in the demo', async ({ page }) => {
+  await page.goto('/welcome/')
+  const link = page.getByTestId('landing-demo-stats')
+  await link.scrollIntoViewIfNeeded()
+  await link.click()
+  await expect(page).toHaveURL(/\/stats$/)
+  await expect(page.getByText('Demo mode: sample data')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+})
+
 test('Profile links to the landing page', async ({ page }) => {
   await page.goto('/profile?tab=about')
   await page.getByRole('link', { name: 'Meet Zico and the tour of Readhound' }).click()

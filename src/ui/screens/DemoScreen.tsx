@@ -1,19 +1,41 @@
 import { ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import { useDemo } from '@/app/services'
+import { demoTarget } from '@/lib/demoLink'
 import { t } from '@/i18n'
 import { HoundLogo } from '@/ui/brand/HoundLogo'
 import { Button } from '@/ui/components/ui/button'
 import { ScreenHeader } from '@/ui/layout/ScreenHeader'
 
-/** Enter, reset and leave demo mode (sample data in a separate database). */
+/**
+ * Enter, reset and leave demo mode (sample data in a separate database).
+ * `/demo?start=1` starts it straight away and opens Home (or `to`), so the
+ * landing page can drop visitors right into the sample library.
+ */
 export function DemoScreen() {
   const demo = useDemo()
   const navigate = useNavigate()
-  const [busy, setBusy] = useState(false)
+  const [params] = useSearchParams()
+  const autoStart = params.get('start') === '1'
+  const [busy, setBusy] = useState(autoStart)
   const [message, setMessage] = useState<string>()
+  const started = useRef(false)
+
+  useEffect(() => {
+    if (!autoStart || started.current) return
+    started.current = true
+    const target = demoTarget(params.get('to'))
+    if (demo.active) {
+      navigate(target, { replace: true })
+      return
+    }
+    demo
+      .enter()
+      .then(() => navigate(target, { replace: true }))
+      .catch(() => setBusy(false))
+  }, [autoStart, demo, navigate, params])
 
   async function run(action: () => Promise<void>, done?: string) {
     setBusy(true)

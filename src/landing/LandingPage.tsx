@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Camera, Check, Download, Flame, Library, Lock, ScanBarcode, Search, Smartphone, Sparkles, Target, Trophy, Upload, WifiOff, type LucideIcon } from 'lucide-react'
+import { BarChart3, BookOpen, Camera, Check, Download, Flame, Library, Lock, Play, ScanBarcode, Search, Smartphone, Sparkles, Target, Trophy, Upload, WifiOff, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
@@ -12,7 +12,23 @@ import { landing as l } from './copy'
 
 const base = import.meta.env.BASE_URL
 const APP_URL = base
-const DEMO_URL = `${base}demo`
+
+/** Starts demo mode straight away (see DemoScreen) and opens `to`, or Home. */
+function demoUrl(to?: string): string {
+  return `${base}demo?start=1${to ? `&to=${encodeURIComponent(to)}` : ''}`
+}
+const DEMO_URL = demoUrl()
+
+/** Where each chapter's "See it in the demo" link lands in the app. Chapters without one get no link. */
+const CHAPTER_DEMO: Partial<Record<ChapterId, string>> = {
+  find: '/library',
+  goal: '/',
+  stats: '/stats',
+  sort: '/library',
+  shelf: '/library?view=shelf',
+  cheer: '/achievements',
+  wardrobe: '/wardrobe',
+}
 
 type ChapterId = (typeof l.chapters)[number]['id']
 
@@ -34,9 +50,14 @@ export function LandingPage() {
             <HoundLogo className="size-8" motion="none" />
             Readhound
           </a>
-          <a href={APP_URL} className="landing-button landing-button-small">
-            {l.openApp}
-          </a>
+          <div className="flex items-center gap-2">
+            <a href={DEMO_URL} className="landing-button landing-button-small landing-button-ghost landing-bar-demo">
+              {l.tryDemo}
+            </a>
+            <a href={APP_URL} className="landing-button landing-button-small">
+              {l.openApp}
+            </a>
+          </div>
         </header>
         <main>
           <Hero />
@@ -110,13 +131,18 @@ function Hero() {
         })}
       </ul>
       <div className="landing-actions landing-pitch">
-        <a href={APP_URL} className="landing-button">
+        <a href={APP_URL} className="landing-button" data-testid="landing-hero-open-app">
           {l.openApp}
         </a>
-        <a href="#how" className="landing-link">
-          {l.hero.tour} <span className="landing-arrow">↓</span>
+        <a href={DEMO_URL} className="landing-button landing-button-ghost" data-testid="landing-hero-demo">
+          <Play className="size-4" aria-hidden />
+          {l.tryDemo}
         </a>
       </div>
+      <p className="landing-demo-note landing-pitch">{l.demoNote}</p>
+      <a href="#how" className="landing-link landing-pitch landing-tour">
+        {l.hero.tour} <span className="landing-arrow">↓</span>
+      </a>
       <ul className="landing-simple landing-pitch" aria-label={l.chapters.find((c) => c.id === 'simple')?.title}>
         {l.hero.simple.map((point) => (
           <li key={point}>
@@ -178,6 +204,13 @@ function Chapter({ chapter, number, flip, children }: { chapter: (typeof l.chapt
               </li>
             ))}
           </ul>
+        )}
+        {CHAPTER_DEMO[chapter.id] && (
+          <a href={demoUrl(CHAPTER_DEMO[chapter.id])} className="landing-chapter-demo" data-testid={`landing-demo-${chapter.id}`}>
+            <Play className="size-3.5" aria-hidden />
+            {l.seeInDemo}
+            <span aria-hidden>→</span>
+          </a>
         )}
       </Reveal>
       <Reveal className="landing-visual" delay={0.12}>
@@ -602,10 +635,12 @@ function Finale() {
           <a href={APP_URL} className="landing-button" data-testid="landing-open-app">
             {l.openApp}
           </a>
-          <a href={DEMO_URL} className="landing-link">
+          <a href={DEMO_URL} className="landing-button landing-button-ghost" data-testid="landing-finale-demo">
+            <Play className="size-4" aria-hidden />
             {l.tryDemo}
           </a>
         </div>
+        <p className="landing-demo-note">{l.demoNote}</p>
       </Reveal>
     </section>
   )
