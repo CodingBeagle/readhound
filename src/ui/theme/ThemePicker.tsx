@@ -53,6 +53,7 @@ const FONTS: Record<ThemeId, string> = {
   classic: 'ui-sans-serif, system-ui, sans-serif',
   aurora: "'Plus Jakarta Sans Variable', sans-serif",
   bookshop: "'Fraunces Variable', Georgia, serif",
+  journal: "'Caveat Variable', cursive",
   midnight: "'Space Grotesk Variable', sans-serif",
 }
 

@@ -78,6 +78,9 @@ test('pick a theme in Profile and keep it after a reload', async ({ page }) => {
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'bookshop')
+  await page.getByText('Bullet journal', { exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'journal')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#fbf7ee')
   await page.getByText('Midnight', { exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight')
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0a0d1c')

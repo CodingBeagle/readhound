@@ -365,7 +365,7 @@
 .landing-wardrobe-item.is-on { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
 .landing-looks { display: grid; gap: 1rem; }
 .landing-outfits { display: flex; align-items: center; justify-content: space-around; gap: 0.75rem; padding-block: 1.1rem; }
-.landing-themes { display: grid; grid-template-columns: repeat(2, 1.6rem); gap: 0.4rem; padding-block: 0.2rem; }
+.landing-themes { display: grid; grid-template-columns: repeat(3, 1.6rem); gap: 0.4rem; padding-block: 0.2rem; }
 .landing-swatch { width: 1.6rem; height: 1.6rem; border-radius: 999px; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); box-shadow: 0 0 0 2px rgb(255 255 255 / 12%); }
 .landing-outfits figure { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.6rem; }
 .landing-outfits figcaption { font-size: 0.8rem; font-weight: 600; color: var(--muted-foreground); }
