@@ -255,6 +255,50 @@ describe('reading sessions', () => {
   })
 })
 
+describe('pages read before adding', () => {
+  it('adds a book being read partway, and logs only the pages after the start page', async () => {
+    const edition = await projectHailMary()
+    const { entryId } = await repo.addFromSource({ edition }, { status: 'reading', startPage: 150 })
+    const [read] = await db.reads.where('entryId').equals(entryId).toArray()
+    expect(read).toMatchObject({ startPage: 150 })
+
+    const result = await repo.logPage(entryId, 180)
+    expect(result).toMatchObject({ ok: true, session: { fromPage: 150, toPage: 180, pagesRead: 30 } })
+    expect(await repo.addSession(entryId, { fromPage: 0, toPage: 200, startedAt: '2026-11-25T10:00:00Z' })).toMatchObject({ error: { code: 'before_start' } })
+  })
+
+  it('saves the place without a session when the first pages were read before', async () => {
+    const entryId = await addReading()
+    expect(await repo.setStartPage(entryId, 150)).toEqual({ ok: true, startPage: 150, reachedEnd: false })
+    expect(await db.sessions.count()).toBe(0)
+    expect(await repo.setStartPage(entryId, 999)).toMatchObject({ ok: false, error: { code: 'beyond_page_count' } })
+
+    await repo.logPage(entryId, 170)
+    expect(await repo.setStartPage(entryId, 10)).toMatchObject({ ok: false, error: { code: 'has_sessions' } })
+  })
+
+  it('finishing from a start page without sessions tops up only the rest', async () => {
+    const entryId = await addReading()
+    await repo.setStartPage(entryId, 400)
+    await repo.changeStatus(entryId, 'finished')
+    const sessions = await db.sessions.toArray()
+    expect(sessions.map((s) => [s.fromPage, s.toPage])).toEqual([[400, 496]])
+  })
+
+  it('turns a first session logged on the day of adding into the start page', async () => {
+    const entryId = await addReading()
+    const first = await repo.logPage(entryId, 150)
+    const second = await repo.logPage(entryId, 180)
+    if (!first.ok || !second.ok) throw new Error('logging failed')
+
+    expect(await repo.moveSessionToStart(second.session.id)).toBe(false)
+    expect(await repo.moveSessionToStart(first.session.id)).toBe(true)
+    const [read] = await db.reads.toArray()
+    expect(read!.startPage).toBe(150)
+    expect((await db.sessions.toArray()).map((s) => [s.fromPage, s.toPage])).toEqual([[150, 180]])
+  })
+})
+
 describe('deleting', () => {
   it('removes an entry with its reads, sessions, notes and list items, then prunes orphans', async () => {
     const entryId = await addReading()

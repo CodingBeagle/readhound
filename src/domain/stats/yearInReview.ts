@@ -1,3 +1,4 @@
+import { hasKnownStart } from '../sessions'
 import { daysBetween } from './calendar'
 import { topAuthors } from './content'
 import type { StatRead, StatsModel } from './model'
@@ -58,8 +59,8 @@ export function yearInReview(model: StatsModel, year: number): YearInReview {
   const period: Period = { from: `${year}-01-01`, to: `${year}-12-31` }
   const reads = finishedReads(model, period)
   const books = reads.map(yearBook)
-  // Imported reads without a real start date would all look like one-day reads.
-  const timed = books.filter((_, i) => !reads[i]!.startUnknown)
+  // Imported reads without a real start date would all look like one-day reads, and reads added partway look too fast.
+  const timed = books.filter((_, i) => hasKnownStart(reads[i]!))
   const withPages = books.filter((b) => b.pages)
   const rated = books.filter((b) => b.rating !== undefined)
 

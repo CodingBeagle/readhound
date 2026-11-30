@@ -5,7 +5,7 @@
  */
 import { isImageDataUrl, isLocalCoverRef, localCoverRef } from '@/domain/covers'
 import { effective } from '@/domain/effective'
-import { currentPage, lastSession, validateSession, type SessionError } from '@/domain/sessions'
+import { currentPage, isFirstSession, lastSession, validateSession, type SessionError } from '@/domain/sessions'
 import { planTransition } from '@/domain/transitions'
 import type {
   Author,
@@ -31,6 +31,8 @@ export interface AddOptions {
   /** For an initial `finished` status: dates asked from the user (default today). */
   startedOn?: string
   endedOn?: string
+  /** For an initial `reading` status: the page the reader was already on (read before adding). */
+  startPage?: number
   listIds?: string[]
   categoryIds?: string[]
   /** The reader owns a copy (default false). */
@@ -83,6 +85,15 @@ export type ChangeStatusResult =
 export type LogResult =
   | { ok: true; session: ReadingSession; reachedEnd: boolean }
   | { ok: false; error: SessionError | { code: 'no_open_read'; message: string } }
+
+export type StartPageResult =
+  | { ok: true; startPage: number; reachedEnd: boolean }
+  | {
+      ok: false
+      error:
+        | { code: 'no_open_read' | 'has_sessions' | 'negative_from'; message: string }
+        | { code: 'beyond_page_count'; message: string; pageCount: number }
+    }
 
 const FORMATS: Record<string, EditionFormat> = {
   hardcover: 'hardcover',
@@ -226,6 +237,7 @@ export class LibraryRepository {
       today: today(this.clock),
       startedOn: options.startedOn,
       endedOn: options.endedOn,
+      startPage: options.startPage,
     })
     if (plan.ok) {
       for (const change of plan.changes) {
@@ -439,8 +451,8 @@ export class LibraryRepository {
       const read = await this.openRead(entryId)
       if (!read) return { ok: false, error: { code: 'no_open_read', message: 'This book is not being read.' } } as const
       const sessions = await this.db.sessions.where('readId').equals(read.id).toArray()
-      return this.addSessionChecked(entryId, read.id, sessions, {
-        fromPage: currentPage(sessions),
+      return this.addSessionChecked(entryId, read, sessions, {
+        fromPage: currentPage(sessions, read.startPage),
         toPage: page,
         startedAt: this.nowIso(),
         durationMinutes,
@@ -457,20 +469,58 @@ export class LibraryRepository {
       const read = await this.openRead(entryId)
       if (!read) return { ok: false, error: { code: 'no_open_read', message: 'This book is not being read.' } } as const
       const sessions = await this.db.sessions.where('readId').equals(read.id).toArray()
-      return this.addSessionChecked(entryId, read.id, sessions, session)
+      return this.addSessionChecked(entryId, read, sessions, session)
+    })
+  }
+
+  /**
+   * "I'd read these before adding the book": sets where the open read starts
+   * without logging a session, so the pages count toward no week or stat.
+   * Only while the read has no sessions yet.
+   */
+  async setStartPage(entryId: string, page: number): Promise<StartPageResult> {
+    return this.db.transaction('rw', [this.db.entries, this.db.editions, this.db.reads, this.db.sessions], async () => {
+      const read = await this.openRead(entryId)
+      if (!read) return { ok: false, error: { code: 'no_open_read', message: 'This book is not being read.' } } as const
+      const logged = await this.db.sessions.where('readId').equals(read.id).count()
+      if (logged > 0) return { ok: false, error: { code: 'has_sessions', message: 'This read already has logged reading.' } } as const
+      const pageCount = await this.entryPageCount(entryId)
+      if (!Number.isInteger(page) || page < 0) return { ok: false, error: { code: 'negative_from', message: 'The start page cannot be negative.' } } as const
+      if (pageCount !== undefined && page > pageCount)
+        return { ok: false, error: { code: 'beyond_page_count', message: `This edition has ${pageCount} pages.`, pageCount } } as const
+      await this.db.reads.update(read.id, { startPage: page })
+      return { ok: true, startPage: page, reachedEnd: pageCount !== undefined && page >= pageCount } as const
+    })
+  }
+
+  /**
+   * Turns a read's first session into its start page: for pages that were
+   * logged on the day a book was added but read before it. The session is
+   * removed, so its pages leave that day's count; progress stays the same.
+   */
+  async moveSessionToStart(sessionId: string): Promise<boolean> {
+    return this.db.transaction('rw', [this.db.reads, this.db.sessions], async () => {
+      const session = await this.db.sessions.get(sessionId)
+      const read = session && (await this.db.reads.get(session.readId))
+      if (!session || !read) return false
+      const sessions = await this.db.sessions.where('readId').equals(read.id).toArray()
+      if (!isFirstSession(session, sessions, read.startPage)) return false
+      await this.db.reads.update(read.id, { startPage: session.toPage })
+      await this.db.sessions.delete(session.id)
+      return true
     })
   }
 
   private async addSessionChecked(
     entryId: string,
-    readId: string,
+    read: Read,
     sessions: ReadingSession[],
     s: { fromPage: number; toPage: number; startedAt: string; durationMinutes?: number; timeZone?: string },
   ): Promise<LogResult> {
     const pageCount = await this.entryPageCount(entryId)
-    const error = validateSession(s, pageCount, lastSession(sessions))
+    const error = validateSession(s, pageCount, lastSession(sessions), read.startPage)
     if (error) return { ok: false, error }
-    const session = this.makeSession(readId, s.fromPage, s.toPage, s.startedAt, s.durationMinutes, s.timeZone)
+    const session = this.makeSession(read.id, s.fromPage, s.toPage, s.startedAt, s.durationMinutes, s.timeZone)
     await this.db.sessions.add(session)
     return { ok: true, session, reachedEnd: pageCount !== undefined && session.toPage >= pageCount }
   }

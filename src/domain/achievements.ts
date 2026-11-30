@@ -4,6 +4,7 @@
  * condition first became true, so imports, edits and deleted sessions keep
  * them right and nothing but "already celebrated" needs storing.
  */
+import { hasKnownStart } from './sessions'
 import { addDays, daysBetween, weekdayOf } from './stats/calendar'
 import type { StatRead, StatsModel } from './stats/model'
 import type { Goal, Series, SeriesMember } from './types'
@@ -278,7 +279,7 @@ export function achievements({ model, goals, series, weekly }: AchievementsInput
   families.push(family('pageTurner', pages, sparse(pageThresholds, pageDates)))
   const long = finished.filter((r) => (r.book.pageCount ?? 0) >= LONG_BOOK)
   families.push(family('marathoner', long.length, long.map((r) => r.endedOn)))
-  const fast = finished.filter((r) => !r.startUnknown && daysBetween(r.startedOn, r.endedOn) < FAST_READ_DAYS)
+  const fast = finished.filter((r) => hasKnownStart(r) && daysBetween(r.startedOn, r.endedOn) < FAST_READ_DAYS)
   families.push(family('speedReader', fast.length, fast.map((r) => r.endedOn)))
 
   // Habits: the streak tiers unlock on the day a run first reached them.

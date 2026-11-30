@@ -179,6 +179,7 @@ interface Read {                      // one attempt at reading the book
   endedOn?: string;                   // date, set when finished or DNF
   outcome?: "finished" | "dnf";       // absent while in progress
   stoppedAtPage?: number;             // for DNF
+  startPage?: number;                 // page already reached when the read was added (read before); counted on no date
 }
 
 interface ReadingSession {
@@ -270,7 +271,7 @@ type EditableField = "title" | "subtitle" | "isbn13" | "isbn10" | "publisher" | 
 
 1. User searches; results are works (cover, title, authors, first year, edition count).
 2. User picks a work, then picks their edition from the work's editions. Editions in the user's preferred languages (default `dan`, `eng`) are listed first, then by publish year descending. A "Can't find my edition" option creates a manual edition under that work.
-3. User chooses the initial status (default `to_read`), whether they own it (with the format of their copy, prefilled from the edition), and optionally lists and categories.
+3. User chooses the initial status (default `to_read`); for "Currently reading", an optional "Already on page" (blank = not asked, see "Pages read before adding"), whether they own it (with the format of their copy, prefilled from the edition), and optionally lists and categories.
 4. App stores Work, Authors, Edition and LibraryEntry. If the edition lacks `pageCount`, copy the work's `medianPageCount` and set `borrowed.pageCount = true`; same for the cover, taking the first edition of the work with a cover.
 5. Adding an edition already in the library opens the existing entry instead.
 
@@ -413,6 +414,17 @@ Series tracking shows how far I am through a series, which book comes next, and 
 - Validation: `0 ≤ fromPage < toPage ≤ pageCount` (when known); `toPage` lower than the previous session is rejected with a hint to edit that session instead. Sessions can be edited and deleted.
 - If `toPage` reaches the page count, prompt "Mark as finished?".
 
+### Pages read before adding
+
+A book is often added while it is already partway read. Those pages must not count as read on the day they are logged (they would fill the weekly goal, streak weeks, pages per day and so on).
+
+- `Read.startPage` is the page the reader was already on when the read began in the app. Progress starts there (`currentPage = max(startPage, last toPage)`), sessions may not start before it (`before_start` error), and its pages are counted on no date. `undefined` means not asked yet; `0` means started from the beginning.
+- Set on the add step ("Already on page", optional, for an initial "Currently reading").
+- Otherwise the first "I'm on page N" of an open read with no sessions and no `startPage` asks "Did you read all N pages just now?": **Yes, count them** (normal session from 0), **No, I'd read them before** (`startPage = N`, no session), or **Some of each** (asks the page before, sets `startPage`, logs the rest as a session). The full session form doesn't ask: it is dated by the user.
+- Existing data: in Reading history, a read's first session logged on the read's start date offers **Read before adding**, which (after a confirm) deletes that session and sets `startPage` to its `toPage`.
+- Finishing a read with a `startPage` and no sessions adds a final session from `startPage` to the page count; a finished read without sessions counts `pageCount − startPage` on `endedOn`. DNF without sessions stops at `startPage`.
+- Reads with `startPage > 0` started before `startedOn`, so like `startUnknown` reads they are left out of time to finish, the fastest read, wait before starting and Speed reader. No backup format change: the field is optional.
+
 ## Statistics
 
 Statistics are the heart of the app. All of the following are in scope.
@@ -459,7 +471,7 @@ Statistics are the heart of the app. All of the following are in scope.
 These rules apply to every stat so the numbers agree with each other.
 
 - **Book read:** a Read with `outcome = finished`. It counts in the period containing `endedOn`. Rereads count again; "unique books" counts distinct works.
-- **Pages read:** the sum of `pagesRead` over sessions, assigned to the local date of `startedAt`. This includes pages from DNF reads. A finished read with no sessions counts its effective page count on `endedOn`.
+- **Pages read:** the sum of `pagesRead` over sessions, assigned to the local date of `startedAt`. This includes pages from DNF reads. A finished read with no sessions counts its effective page count (less `startPage`) on `endedOn`. Pages before a read's `startPage` count on no date.
 - **Reading day:** a local calendar date with at least one session.
 - **Attribute stats** (genre, author, language, decade, length) are computed over finished reads in the selected period, by default. A toggle includes DNF reads.
 - **Time zone:** the user's device time zone, captured per session so travel doesn't move past days.
@@ -832,3 +844,4 @@ The TypeScript types in this document are meant to be used directly. Code is org
 | 2026-11-29 | Anonymous visit counts with GoatCounter: one count per page load under fixed names `landing` and `app`, no cookies or personal data, only in the deployed build, never on localhost, in automated browsers or demo mode; best effort, so blocking or offline changes nothing. Landing copy says "no cookies" instead of "no tracking" |
 | 2026-11-29 | Moved to the custom domain readhound.app: base path `/`, canonical/sitemap/OG on readhound.app, robots.txt at the root |
 | 2026-11-29 | Landing page SEO: prerendered static HTML, title/description/canonical, Open Graph + Twitter preview image, JSON-LD and a sitemap. The landing page no longer mentions the visit count |
+| 2026-11-30 | Pages read before a book was added don't count toward any day: `Read.startPage` holds the page already reached, set on the add step or by answering the first page log's "Did you read all N pages just now?". A first session logged on the day of adding can be turned into the start page afterwards |

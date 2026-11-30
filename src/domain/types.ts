@@ -108,6 +108,13 @@ export interface Read {
    * wait stats skip such reads.
    */
   startUnknown?: boolean
+  /**
+   * The page the reader was already on when the read was added (read before
+   * the book was in Readhound). Progress starts here, and those pages are
+   * never counted as read on any date. Absent when not asked yet; 0 when the
+   * reader started from the beginning.
+   */
+  startPage?: number
 }
 
 export interface ReadingSession {

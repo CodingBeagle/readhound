@@ -1,3 +1,4 @@
+import { hasKnownStart } from '../sessions'
 import { addDays, daysBetween, weekdayOf } from './calendar'
 import type { StatRead, StatsModel } from './model'
 import { inPeriod, type Period } from './period'
@@ -105,7 +106,7 @@ export function readingSpeedInPeriod(model: StatsModel, period: Period): { overa
 export function finishForecast(read: StatRead, today: string): { date: string; pagesPerDay: number; remaining: number } | undefined {
   const pageCount = read.book.pageCount
   if (!pageCount || read.outcome) return undefined
-  const page = read.sessions.at(-1)?.toPage ?? 0
+  const page = Math.max(read.sessions.at(-1)?.toPage ?? 0, read.startPage ?? 0)
   const remaining = pageCount - page
   if (remaining <= 0) return { date: today, pagesPerDay: 0, remaining: 0 }
   const from = addDays(today, -13)
@@ -118,7 +119,7 @@ export function finishForecast(read: StatRead, today: string): { date: string; p
 /** Days from start to finish (endedOn − startedOn + 1) for finished reads in the period, fastest first. */
 export function timeToFinish(model: StatsModel, period: Period): { read: StatRead; days: number }[] {
   return model.reads
-    .filter((r) => r.outcome === 'finished' && !r.startUnknown && inPeriod(r.endedOn, period))
+    .filter((r) => r.outcome === 'finished' && hasKnownStart(r) && inPeriod(r.endedOn, period))
     .map((read) => ({ read, days: daysBetween(read.startedOn, read.endedOn!) + 1 }))
     .sort((a, b) => a.days - b.days || a.read.book.title.localeCompare(b.read.book.title))
 }

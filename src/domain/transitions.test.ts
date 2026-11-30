@@ -100,4 +100,21 @@ describe('status transitions (design doc table)', () => {
   it('rejects a no-op change', () => {
     expect(plan({ from: 'reading', to: 'reading' })).toEqual({ ok: false, reason: 'no_change' })
   })
+
+  it('(new) → reading partway: the read starts at the page already reached', () => {
+    expect(plan({ from: null, to: 'reading', startPage: 150 })).toMatchObject({
+      changes: [{ kind: 'createRead', read: { startedOn: today, startPage: 150 } }],
+    })
+  })
+
+  it('reading → finished from a start page tops up only the pages after it', () => {
+    const changes = plan({ from: 'reading', to: 'finished', openRead: { ...openRead, startPage: 150 }, pageCount: 300 })
+    expect(changes).toMatchObject({ changes: [{ kind: 'closeRead' }, { kind: 'addFinalSession', fromPage: 150, toPage: 300 }] })
+  })
+
+  it('reading → dnf without sessions stops at the start page', () => {
+    expect(plan({ from: 'reading', to: 'dnf', openRead: { ...openRead, startPage: 150 } })).toMatchObject({
+      changes: [{ kind: 'closeRead', patch: { stoppedAtPage: 150 } }],
+    })
+  })
 })
