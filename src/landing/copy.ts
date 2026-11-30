@@ -147,4 +147,5 @@ export const landing = {
     body: 'Readhound is free and runs right in your browser, on your phone or your computer.',
   },
   footer: 'Book data from Open Library. Made with a wagging tail.',
+  feedback: 'Send feedback on GitHub',
 } as const

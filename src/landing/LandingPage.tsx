@@ -3,6 +3,7 @@ import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { NO_CLOTHES, resolveLook, WARDROBE, WARDROBE_SLOTS, type WardrobeChoice, type WardrobeSlot } from '@/domain/wardrobe'
+import { currentFeedbackUrl } from '@/lib/feedback'
 import { cn } from '@/lib/utils'
 import { HoundLogo } from '@/ui/brand/HoundLogo'
 import { BuddyArt } from '@/ui/brand/BeagleBuddy'
@@ -49,7 +50,12 @@ export function LandingPage() {
           <Faq />
           <Finale />
         </main>
-        <footer className="landing-footer">{l.footer}</footer>
+        <footer className="landing-footer">
+          <p>{l.footer}</p>
+          <a href={currentFeedbackUrl('landing')} target="_blank" rel="noopener noreferrer" className="landing-footer-link" data-testid="landing-feedback">
+            {l.feedback}
+          </a>
+        </footer>
       </div>
     </MotionConfig>
   )
