@@ -677,23 +677,25 @@ It is deliberately hard to trigger:
 
 ## Themes and animation
 
-The user picks one of four themes in **Profile → Theme**. The choice is a per-device preference stored in `localStorage` (`readhound.theme`). An inline script in `index.html` applies it before the first paint, so there is no flash. It is not part of the backup.
+The user picks one of five themes in **Profile → Theme**. The choice is a per-device preference stored in `localStorage` (`readhound.theme`). An inline script in `index.html` applies it before the first paint, so there is no flash. It is not part of the backup.
 
 | Theme | Look | Light and dark |
 | --- | --- | --- |
 | Classic (default) | Calm stone and amber, the original look | Follows the system |
 | Aurora | Violet, pink and sky-blue gradient background; frosted-glass cards; gradient titles and numbers; a floating pill tab bar on phones; Plus Jakarta Sans | Follows the system |
 | Bookshop | Warm paper; Fraunces serif titles with DM Sans text; ink outlines with an offset shadow; stat tiles and Home cards cycle through peach, sage, butter and lavender | Follows the system |
+| Bullet journal | Dotted-grid paper; Caveat hand-lettered titles over a highlighter swipe with Nunito text; pen-drawn uneven ink outlines; washi tape across Home cards, stat tiles and chart cards (cycling pink, mint, butter and lavender); big numbers on a highlighter stroke; bullet signifiers before chart titles; dark mode is a black notebook in gel pens | Follows the system |
 | Midnight | Deep navy with an indigo glow; gradient-edged cards; glowing lime active tab; lime-to-cyan numbers; Space Grotesk | Always dark |
 
 **How themes work:**
-- A theme is a `data-theme` attribute on `<html>` that overrides the shadcn tokens, plus extra tokens: `--font-sans`, `--font-display`, `--page-paint`, `--surface-*`, `--title-paint`, `--number-paint`, `--primary-paint`, `--fill`, `--indicator` and `--tint-1..4`.
+- A theme is a `data-theme` attribute on `<html>` that overrides the shadcn tokens, plus extra tokens: `--font-sans`, `--font-display`, `--page-paint`, `--surface-*`, `--title-paint`, `--number-paint`, `--primary-paint`, `--fill`, `--indicator` `--tint-1..4`, and in Bullet journal `--tape-1..4`, `--marker` and `--title-marker`.
 - Components use a few semantic utilities: `surface`, `title`, `stat-value`, `fill-bar`, `btn-primary`, `banner` and `tint-cycle`. A new screen gets every theme for free by using them.
 - Fonts are self-hosted with Fontsource. Only the Latin and Latin Extended subsets are precached for offline use.
 - **Charts:** every theme uses the validated categorical palette in its fixed order, rotated so that slot 1 is the theme's hue:
   - Classic: blue
   - Aurora: violet
   - Bookshop: orange
+  - Bullet journal: red
   - Midnight: green, using the dark steps
 - Each rotation was re-run through the palette validator for its light and dark surfaces and passes. The contrast warnings for the light steps are the same as for the reference order and are covered by the table views.
 - The heatmap and author map ramp is one hue: slot 1 mixed into the empty-cell colour at 30, 55, 80 and 100 %.
@@ -702,7 +704,7 @@ The user picks one of four themes in **Profile → Theme**. The choice is a per-
 - Screens ease in when you change screen.
 - Cards rise in a short stagger.
 - The active tab highlight slides between tabs with a spring.
-- Buttons press in. Bookshop buttons move into their shadow.
+- Buttons press in. Bookshop and Bullet journal buttons move into their shadow.
 - Progress and goal bars grow from zero. The goal pace marker pops in.
 - Stat numbers count up, and glide to new values when the data changes.
 - The streak flame flickers.

@@ -380,6 +380,7 @@ export const en = {
           classic: { name: 'Classic', description: 'Calm stone and amber.' },
           aurora: { name: 'Aurora', description: 'Soft gradients and frosted glass.' },
           bookshop: { name: 'Bookshop', description: 'Warm paper, serif titles and a colour for every card.' },
+          journal: { name: 'Bullet journal', description: 'Dotted paper, hand lettering, washi tape and highlighters.' },
           midnight: { name: 'Midnight', description: 'Deep navy with glowing lime and cyan.' },
         },
       },

@@ -3,6 +3,8 @@
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource-variable/fraunces';
 @import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/caveat';
 
 /*
  * Design tokens follow the shadcn/ui convention so generated components work unchanged.
@@ -412,6 +414,212 @@
   filter: drop-shadow(0 0 6px rgb(163 230 53 / 70%));
 }
 
+/* ── Journal: dotted paper, hand-lettered titles, washi tape and highlighters ── */
+:root[data-theme='journal'] {
+  --radius: 0.9rem;
+  --font-sans: 'Nunito Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Caveat Variable', 'Segoe Print', cursive;
+  --background: #fbf7ee;
+  --foreground: #2b2d42;
+  --card: #fffdf7;
+  --card-foreground: #2b2d42;
+  --popover: #fffdf7;
+  --popover-foreground: #2b2d42;
+  --primary: #c8324a;
+  --primary-foreground: #ffffff;
+  --secondary: #f1eadb;
+  --secondary-foreground: #2b2d42;
+  --muted: #f1eadb;
+  --muted-foreground: #6b6878;
+  --accent: #14806f;
+  --accent-foreground: #ffffff;
+  --border: #2b2d42;
+  --input: #2b2d42;
+  --ring: #c8324a;
+  --ink: #2b2d42;
+  --dot: #d6cdb9;
+  --title-weight: 700;
+  --title-tracking: 0;
+  --page-paint: radial-gradient(circle at 11px 11px, var(--dot) 1.1px, transparent 1.7px);
+  --surface-border: 1.5px solid var(--ink);
+  --surface-shadow: 3px 3px 0 rgb(43 45 66 / 14%);
+  --primary-shadow: 2px 2px 0 var(--ink);
+  --fill: #14806f;
+  --goal-fill: #c8324a;
+  --indicator: #fde68a;
+  --indicator-ink: #2b2d42;
+  --banner-paint: repeating-linear-gradient(-45deg, transparent 0 8px, rgb(255 255 255 / 16%) 8px 16px);
+  /* Washi tape and highlighter colours; cards in a tinted group cycle through them. */
+  --tape-1: #f7a8b8;
+  --tape-2: #8fd6bd;
+  --tape-3: #f9d56e;
+  --tape-4: #b8a9f0;
+  --marker: #fde68a;
+  --title-marker: #fbcfd8;
+  /* Charts: the validated palette rotated to lead with the theme's red pen (order kept, re-validated). */
+  --chart-1: #ec4647;
+  --chart-2: #257de0;
+  --chart-3: #f47230;
+  --chart-4: #00b894;
+  --chart-5: #f2a600;
+  --chart-6: #ee7fac;
+  --chart-7: #008a17;
+  --chart-8: #6a4ce2;
+  --heat-1: color-mix(in oklab, var(--chart-1) 30%, var(--heat-0));
+  --heat-2: color-mix(in oklab, var(--chart-1) 55%, var(--heat-0));
+  --heat-3: color-mix(in oklab, var(--chart-1) 80%, var(--heat-0));
+  --heat-4: color-mix(in oklab, var(--chart-1) 100%, var(--heat-0));
+  --heat-0: #f1eadb;
+}
+@media (prefers-color-scheme: dark) {
+  /* A black dotted notebook written in gel pens. */
+  :root[data-theme='journal'] {
+    --background: #18181d;
+    --foreground: #f2ede1;
+    --card: #212128;
+    --card-foreground: #f2ede1;
+    --popover: #25252d;
+    --popover-foreground: #f2ede1;
+    --primary: #ff8fa3;
+    --primary-foreground: #18181d;
+    --secondary: #2d2d36;
+    --secondary-foreground: #f2ede1;
+    --muted: #2d2d36;
+    --muted-foreground: #a9a5b4;
+    --accent: #7ee0c3;
+    --accent-foreground: #18181d;
+    --border: #cfc9bb;
+    --input: #cfc9bb;
+    --ring: #ff8fa3;
+    --ink: #cfc9bb;
+    --dot: #3a3a44;
+    --surface-shadow: 3px 3px 0 rgb(0 0 0 / 45%);
+    --primary-shadow: 2px 2px 0 #000000;
+    --fill: #7ee0c3;
+    --goal-fill: #ff8fa3;
+    --indicator: rgb(255 143 163 / 20%);
+    --indicator-ink: #ff8fa3;
+    --tape-1: #c9637a;
+    --tape-2: #3f9b80;
+    --tape-3: #c79b2e;
+    --tape-4: #7b6cc4;
+    --marker: rgb(253 230 138 / 30%);
+    --title-marker: rgb(255 143 163 / 75%);
+    --title-band-from: 80%;
+    --title-band-to: 91%;
+    --chart-1: #eb6263;
+    --chart-2: #338ced;
+    --chart-3: #e76624;
+    --chart-4: #00a888;
+    --chart-5: #d28e05;
+    --chart-6: #e24d8b;
+    --chart-7: #0aac23;
+    --chart-8: #9887ef;
+    --chart-grid: #303038;
+    --chart-axis: #4a4a55;
+    --heat-0: #2d2d36;
+  }
+}
+:root[data-theme='journal'] body {
+  background-size: 22px 22px;
+}
+/* Pen-drawn cards: a slightly uneven ink outline. */
+:root[data-theme='journal'] .surface {
+  border-radius: 16px 12px 18px 11px / 12px 17px 11px 16px;
+}
+/* Hand-lettered titles over a highlighter swipe. font-size-adjust keeps Caveat as large as the text around it. */
+:root[data-theme='journal'] .title,
+:root[data-theme='journal'] .card-title {
+  font-family: var(--font-display);
+  font-size-adjust: ex-height 0.5;
+}
+:root[data-theme='journal'] .title {
+  width: fit-content;
+  padding-inline: 0.15em;
+  margin-inline: -0.15em;
+  color: var(--foreground);
+  background: linear-gradient(176deg, transparent calc(var(--title-band-from, 52%)), var(--title-marker) var(--title-band-from, 52%) var(--title-band-to, 88%), transparent var(--title-band-to, 88%));
+  background-clip: border-box;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+:root[data-theme='journal'] .card-title {
+  font-weight: 700;
+  font-size-adjust: ex-height 0.56;
+}
+/* Bullet-journal signifier before chart titles. */
+:root[data-theme='journal'] h3.card-title::before {
+  content: '•';
+  margin-right: 0.3em;
+  color: var(--primary);
+}
+/* Big numbers sit on a highlighter stroke in the card's tape colour. */
+:root[data-theme='journal'] .stat-value {
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  color: var(--foreground);
+  background: linear-gradient(178deg, transparent 50%, var(--marker) 50% 90%, transparent 90%);
+  background-clip: border-box;
+}
+/* Washi tape across the top of Home cards, stat tiles and chart cards. */
+:root[data-theme='journal'] .tint-cycle > .surface,
+:root[data-theme='journal'] .surface:has(> div > h3.card-title) {
+  position: relative;
+}
+:root[data-theme='journal'] .tint-cycle > .surface::before,
+:root[data-theme='journal'] .surface:has(> div > h3.card-title)::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 34px);
+  width: 68px;
+  height: 18px;
+  rotate: -3deg;
+  pointer-events: none;
+  opacity: 0.85;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 28%) 0 5px, transparent 5px 10px),
+    var(--tape, var(--tape-1));
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 100% 0, 96% 12%, 100% 24%, 96% 40%, 100% 56%, 96% 72%, 100% 88%, 96% 100%, 0 100%, 4% 84%, 0 68%, 4% 52%, 0 36%, 4% 20%);
+}
+:root[data-theme='journal'] .surface:has(> div > h3.card-title):nth-child(odd)::before {
+  rotate: 2deg;
+  left: auto;
+  right: 18px;
+  --tape: var(--tape-2);
+}
+:root[data-theme='journal'] .tint-cycle > .surface:nth-child(4n + 1) { --tape: var(--tape-1); --marker: color-mix(in oklab, var(--tape-1) 55%, transparent); }
+:root[data-theme='journal'] .tint-cycle > .surface:nth-child(4n + 2) { --tape: var(--tape-2); --marker: color-mix(in oklab, var(--tape-2) 55%, transparent); }
+:root[data-theme='journal'] .tint-cycle > .surface:nth-child(4n + 3) { --tape: var(--tape-3); --marker: color-mix(in oklab, var(--tape-3) 55%, transparent); }
+:root[data-theme='journal'] .tint-cycle > .surface:nth-child(4n + 4) { --tape: var(--tape-4); --marker: color-mix(in oklab, var(--tape-4) 55%, transparent); }
+:root[data-theme='journal'] .tint-cycle > .surface:nth-child(even)::before {
+  rotate: 4deg;
+}
+:root[data-theme='journal'] .tabbar {
+  border-top: 1.5px dashed var(--border);
+  background-color: var(--background);
+  background-image: var(--page-paint);
+  background-size: 22px 22px;
+}
+:root[data-theme='journal'] .tab-indicator {
+  border-radius: 14px 10px 16px 9px / 10px 15px 9px 14px !important;
+  rotate: -1.5deg;
+}
+:root[data-theme='journal'] [data-slot='input'],
+:root[data-theme='journal'] [data-slot='select'] {
+  border-width: 1.5px;
+}
+:root[data-theme='journal'] .banner {
+  border: 1.5px solid var(--ink);
+}
+:root[data-theme='journal'] .btn-primary {
+  border: 1.5px solid var(--ink);
+}
+:root[data-theme='journal'] .btn-primary:active {
+  translate: 1px 1px;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -755,6 +963,13 @@
   --shelf-wood-dark: #5a2612;
   --shelf-back: #2f1a10;
   --shelf-back-light: #4a2a19;
+}
+:root[data-theme='journal'] {
+  --shelf-wood: #c99b6a;
+  --shelf-wood-light: #e0b886;
+  --shelf-wood-dark: #96693f;
+  --shelf-back: #2b2d42;
+  --shelf-back-light: #383b55;
 }
 :root[data-theme='midnight'] {
   --shelf-wood: #20264a;
@@ -1190,4 +1405,6 @@
 @media (prefers-color-scheme: dark) { :root[data-theme='aurora'] { --snow: #fdf4ff; --snow-glow: rgb(244 114 182 / 70%); } }
 :root[data-theme='bookshop'] { --snow: #c9d6df; --snow-glow: rgb(255 250 240 / 90%); }
 @media (prefers-color-scheme: dark) { :root[data-theme='bookshop'] { --snow: #fffaf0; --snow-glow: rgb(240 140 90 / 55%); } }
+:root[data-theme='journal'] { --snow: #b9cde3; --snow-glow: rgb(255 253 247 / 90%); }
+@media (prefers-color-scheme: dark) { :root[data-theme='journal'] { --snow: #ffffff; --snow-glow: rgb(255 143 163 / 60%); } }
 :root[data-theme='midnight'] { --snow: #f0fdff; --snow-glow: rgb(34 211 238 / 75%); }
