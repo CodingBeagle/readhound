@@ -106,7 +106,7 @@ describe('search → edition → add', () => {
 
     await screen.findByRole('heading', { name: t.screens.add.title })
     await user.selectOptions(screen.getByLabelText(t.screens.add.status), 'reading')
-    // Owned with a format of my own copy, next to the reading status.
+    // Owned, with the format of the reader's copy, next to the reading status.
     await user.click(screen.getByRole('checkbox', { name: new RegExp(t.owned.own) }))
     await user.selectOptions(screen.getByLabelText(t.owned.format), 'audiobook')
     await user.click(screen.getByRole('button', { name: t.screens.add.submit }))
@@ -197,7 +197,7 @@ describe('manual entry', () => {
     expect(await screen.findByText(t.screens.manual.authorRequired)).toBeInTheDocument()
     expect(screen.getByText(t.screens.manual.invalidIsbn)).toBeInTheDocument()
 
-    await user.type(screen.getByLabelText(t.screens.manual.authors), 'Kasper')
+    await user.type(screen.getByLabelText(t.screens.manual.authors), 'Ada Testesen')
     await user.clear(screen.getByLabelText(t.screens.manual.isbn))
     await user.click(screen.getByRole('button', { name: t.screens.add.submit }))
     await screen.findByRole('button', { name: t.statusLong.to_read, pressed: true })

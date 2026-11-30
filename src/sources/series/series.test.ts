@@ -78,7 +78,7 @@ describe('series detector', () => {
 
 describe("Assassin's Apprentice (Farseer Trilogy, book 1)", () => {
   const work = { source: 'openlibrary', id: 'OL2707183W' } as const
-  // The edition Kasper added: an English paperback whose own record has no series label.
+  // The edition a reader added: an English paperback whose own record has no series label.
   const edition = { source: 'openlibrary', id: 'OL7259162M' } as const
   const ol = new OpenLibrarySource(new Http({ fetch: fixtureFetch, sleep: async () => {} }))
 

@@ -4,7 +4,7 @@ test('demo mode fills the stats and leaves my library alone', async ({ page }) =
   // A book of my own, which demo mode must not touch. Its title is not in the sample data.
   await page.goto('/add/manual')
   await page.getByLabel('Title', { exact: true }).fill('Min egen bog')
-  await page.getByLabel('Author').fill('Kasper Testesen')
+  await page.getByLabel('Author').fill('Ada Testesen')
   await page.getByRole('button', { name: /Save|Add/ }).last().click()
   await expect(page.getByRole('heading', { name: 'Min egen bog' })).toBeVisible()
 

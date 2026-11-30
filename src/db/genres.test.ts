@@ -5,7 +5,7 @@ import { fixtureFetch } from '@/sources/openlibrary/fixtureFetch'
 import { OpenLibrarySource } from '@/sources/openlibrary/OpenLibrarySource'
 import { SourceRegistry } from '@/sources/registry'
 import { genreQuery, mapGenreResponse, WikidataGenreLookup } from '@/sources/genres/wikidataGenres'
-// A hand-written answer in the query service's JSON format (the sandbox can't reach Wikidata to record one).
+// A hand-written answer in the query service's JSON format (written by hand rather than recorded from Wikidata).
 import sampleGenres from '@/sources/genres/__fixtures__/sparql-genres-sample.json'
 
 import type { Clock } from './clock'

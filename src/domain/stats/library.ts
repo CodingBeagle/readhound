@@ -13,7 +13,7 @@ export function toReadPile(model: StatsModel, today: string) {
 }
 
 /**
- * My own books: how many, by format, and the shelf of ones I own but haven't
+ * Owned books: how many, by format, and the shelf of owned books not yet
  * read (on the to-read pile and never finished), with their pages and the
  * longest-waiting five.
  */
