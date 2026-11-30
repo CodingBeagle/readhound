@@ -115,3 +115,34 @@ test('Home links to the tour', async ({ page }) => {
   await expect(page).toHaveURL(/\/welcome\/$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hi, I’m Zico!')
 })
+
+test('Zico’s thought bubble opens a note from the maker', async ({ page }) => {
+  // The bubble bobs gently forever; with reduced motion it holds still for the clicks.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/welcome/')
+  const bubble = page.getByTestId('landing-story-bubble')
+  await bubble.click()
+  const note = page.getByRole('dialog', { name: 'A note from me' })
+  await expect(note).toBeVisible()
+  await expect(note.getByRole('link', { name: /feedback is always welcome/ })).toHaveAttribute('href', 'https://github.com/CodingBeagle/readhound/issues')
+  // Focus starts on the close button and stays inside the note.
+  await expect(note.getByRole('button', { name: 'Close the note' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(note.getByRole('link')).toBeFocused()
+
+  // Escape closes it, and focus returns to the bubble.
+  await page.keyboard.press('Escape')
+  await expect(note).toBeHidden()
+  await expect(bubble).toBeFocused()
+
+  // A tap on the dimmed page around the paper closes it too.
+  await bubble.click()
+  await expect(note).toBeVisible()
+  await page.mouse.click(5, 5)
+  await expect(note).toBeHidden()
+
+  // And so does the close button.
+  await bubble.click()
+  await note.getByRole('button', { name: 'Close the note' }).click()
+  await expect(note).toBeHidden()
+})
