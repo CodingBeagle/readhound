@@ -28,14 +28,14 @@ export const landing = {
     tour: 'Let me show you around',
     tapMe: 'Tap Zico to say hello',
   },
-  /** The thought bubble above Zico in the hero, and the personal note it opens (same words as the README intro). */
+  /** The thought bubble above Zico in the hero, and the personal note it opens. */
   story: {
     bubble: 'A note from my human',
     bubbleLabel: 'Read a note from the person who made Readhound',
     title: 'A note from me',
     paragraphs: [
-      'Hi, I’m Kasper. I built Readhound for myself, because I wanted a reading app that fit my needs and simply felt right to use. In full disclosure, I made it with a lot of help from AI.',
-      'Zico, the beagle you’ll meet in the app, is based on our old family beagle, who is no longer with us. Giving him a little corner in the books I read felt like a nice way to keep him around.',
+      'Hi, I’m Kasper. I built Readhound for myself (well, a stretch maybe! I made a clanker do it for me) because I wanted a reading app that fit my needs whilst having a cozy and playful atmosphere because that is obviously mandatory.',
+      'Zico the beagle, the app’s mascot and your most loyal reading companion, is based on our old family beagle, who is no longer with us. Giving him a little presence in my book universe felt like a nice way to keep him around.',
     ],
     /** The last paragraph: plain text, then a link to the GitHub issues. */
     feedbackLead: 'I’ve shared Readhound simply in case someone else finds it useful too. ',
