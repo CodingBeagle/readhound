@@ -1,12 +1,24 @@
 # Readhound
 
-A personal book reading tracker: what I'm reading now, my library sorted into my own categories and lists, and lots of statistics about my reading.
+A book reading tracker that keeps everything on your device. Track what you're reading, sort your library your own way, and dig into statistics about your reading, with Zico the beagle cheering you on.
 
-Readhound is a mobile-first Progressive Web App. All data stays on the device (IndexedDB), with export and import for backups. Book metadata comes from [Open Library](https://openlibrary.org), with manual entry as the fallback.
+**Try it:** https://readhound.app (about the app: https://readhound.app/welcome/, sample data: https://readhound.app/demo)
 
-## Design
+Readhound is a mobile-first Progressive Web App. There is no account and no server: your library lives in the browser's IndexedDB, works offline, and can be exported and restored as a backup at any time.
 
-The full specification lives in [`docs/design.md`](docs/design.md): data model, Open Library adapter, status transitions, reading sessions, stat formulas, screens and acceptance criteria. It is a snapshot of the living design document; update both when a decision changes.
+## Features
+
+- **Find books fast:** search [Open Library](https://openlibrary.org) by title, author or ISBN, scan a book's barcode with the camera, or enter a book by hand. Every detail of a found book can be edited, and books are tracked as the edition you own.
+- **Reading progress:** statuses to read, reading, finished and DNF, quick "I'm on page N" logging as dated reading sessions, and rereads as separate reads.
+- **Your library, your way:** custom lists, genres suggested automatically, an owned flag, cover photos, and list, grid or bookshelf views.
+- **Series:** series detected from Wikidata and Open Library, with what you've read, what's missing and what comes next.
+- **Stats:** reading habits, pace, streaks, a reading heatmap, an author map, a Year in review you can save as an image, and achievements.
+- **Goals:** a weekly pages goal with week-after-week streaks.
+- **Quotes from a photo:** photograph a page, frame the passage, and on-device text recognition (English and Danish) turns it into a saved quote.
+- **Recommendations:** "For you" picks from an on-device taste profile.
+- **Goodreads import** from the standard CSV export.
+- **Make it yours:** four themes, Zico's wardrobe, and a few seasonal surprises.
+- **Your data stays yours:** JSON and CSV export, JSON import, and backup reminders. The only usage data collected is an anonymous visit count (see [Privacy](#privacy)).
 
 ## Getting started
 
@@ -20,56 +32,62 @@ npm run dev        # dev server at http://localhost:5173
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Start the Vite dev server |
-| `npm run build` | Type-check and build the production PWA into `dist/` |
+| `npm run build` | Type-check and build the production PWA and landing page into `dist/` |
 | `npm run preview` | Serve the production build locally (service worker included) |
 | `npm run typecheck` | Run TypeScript in build mode |
 | `npm run lint` | Lint with oxlint |
-| `npm test` | Run the unit tests once with Vitest |
+| `npm test` | Run the unit and screen tests once with Vitest |
+| `npm run test:watch` | Run Vitest in watch mode |
 | `npm run e2e` | Run the end-to-end tests with Playwright against the production build (run `npm run build` first) |
-| `npm run generate-pwa-assets` | Regenerate the app icons in `public/` from `public/logo.svg` |
+| `npm run generate-icons` | Regenerate the logo and app icons in `public/` |
+| `npm run generate-og-image` | Regenerate the link preview image `public/og-image.png` |
+| `npm run verify-quotes` | Check every built-in book quote word for word against its Project Gutenberg text |
 
-To serve from a sub-path, build with `BASE_PATH=/readhound/ npm run build`.
+To serve from a sub-path, build with `BASE_PATH=/some-path/ npm run build`.
 
-## Deployment
-
-Every push to `main` builds the app and publishes it to GitHub Pages at https://readhound.app (`.github/workflows/deploy.yml`). The workflow builds with the `/` base path and `SITE_URL=https://readhound.app/`, and it copies `index.html` to `404.html` so deep links such as `/stats` load the app. The landing page is at https://readhound.app/welcome/. It can also be run by hand from the Actions tab.
-
-One-time setup in the repository's **Settings → Pages**: set **Source** to **GitHub Actions**, set **Custom domain** to `readhound.app`, and tick **Enforce HTTPS**. DNS (at the registrar): four `A` records for `@` to 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153, four `AAAA` records for `@` to 2606:50c0:8000::153 … 2606:50c0:8003::153, and a `CNAME` for `www` to `codingbeagle.github.io`. GitHub redirects `www.readhound.app` and the old https://codingbeagle.github.io/readhound/ address to https://readhound.app. Browser data is per address, so anyone moving from the old address exports a backup there and imports it on readhound.app.
-
-## Book sources
-
-`src/sources/` holds the pluggable book-source layer from the design doc: the `BookSource` interface, a `SourceRegistry` that asks sources in priority order (the UI only talks to the registry), ISBN helpers, a throttled and cached HTTP client, and the Open Library adapter. Its tests run against recorded Open Library responses in `src/sources/openlibrary/__fixtures__`, never the live API.
-
-Open Library asks apps to send `User-Agent: Readhound/<version> (<contact email>)`. Browsers can't send that header to Open Library (its CORS rules reject it), so the web app doesn't, and throttles itself to Open Library's unidentified limit of 1 request per second instead of 3. The header is sent outside the browser, and the contact email comes from `VITE_OPENLIBRARY_CONTACT_EMAIL` if set.
-
-## Backup and demo mode
-
-Everything lives in the browser's IndexedDB, so Profile has export (complete JSON, plus library and reads as CSV) and import. Home reminds you to export when the last backup is more than 30 days old.
-
-Demo mode (Profile → Demo mode, or `/demo`) switches the app to a separate `readhound-demo` database filled with about two years of generated reading from `src/demo/sampleLibrary.ts`, so the library and stats have something to show. A banner shows while it is on; leaving demo mode returns to the real library untouched.
+To try the stats without entering your own books, open **Profile → Demo mode** (or `/demo`). It switches to a separate `readhound-demo` database filled with about two years of generated reading from `src/demo/sampleLibrary.ts`. Leaving demo mode returns to your own library untouched.
 
 ## Tech stack
 
-React 19, TypeScript (strict), Vite, Tailwind CSS 4 with shadcn/ui, React Router, and vite-plugin-pwa. Dexie stores everything locally and screens read it through `dexie-react-hooks` live queries; TanStack Query handles Open Library calls. Recharts draws the stats charts, with d3-geo for the author map. Still to come as features land: Motion for animation and Capacitor for the iOS and Android apps.
+React 19, TypeScript (strict), Vite, Tailwind CSS 4 with shadcn/ui, React Router and vite-plugin-pwa. Dexie stores everything in IndexedDB, and screens read it through `dexie-react-hooks` live queries; TanStack Query handles Open Library calls. Recharts and d3-geo draw the charts, Motion and canvas-confetti handle animation, `barcode-detector` (with a ZXing WebAssembly fallback) reads barcodes, and Tesseract.js does on-device text recognition. Tests use Vitest, React Testing Library, fake-indexeddb and Playwright.
 
 ## Code layout
 
 ```
 src/
   app/        router, app root and the services provider (database, repositories, book sources)
-  db/         Dexie (IndexedDB) schema, repositories, and backup export/import: the only way screens touch stored data
+  db/         Dexie schema, repositories, imports and backup export/import: the only way screens touch stored data
   demo/       sample data generator for demo mode
-  domain/     record types and pure logic: status transitions, session rules, effective values
-  i18n/       UI strings (English now, Danish later)
+  domain/     record types and pure logic: status transitions, sessions, stats, achievements, genres, series
+  i18n/       UI strings (English; kept in one file so more languages can be added)
+  landing/    the landing page at /welcome/
   lib/        small shared helpers
-  sources/    book source adapters and registry (Open Library)
-  ui/         screens, layout, book components and hooks (shadcn/ui lives in ui/components/ui)
+  sources/    book source adapters and registry (Open Library, Wikidata lookups)
+  ui/         screens, layout, components and hooks (shadcn/ui lives in ui/components/ui)
+scripts/      build helpers: icons, preview image, landing page prerendering, OCR models, quote checks
+e2e/          Playwright end-to-end tests
+docs/         design document
 ```
 
-Stat calculations live in `domain/stats/` as pure functions over a joined model (`buildStatsModel`), tested against a hand-calculated data set and a 50,000-session timing check.
+The full specification, covering the data model, the Open Library adapter, status transitions, reading sessions, stat formulas and screens, is in [`docs/design.md`](docs/design.md). Keep it up to date when behaviour changes.
 
-Screen tests (`src/ui/screens/screens.test.tsx`) render the real routes against a throwaway IndexedDB (fake-indexeddb) and the recorded Open Library fixtures.
+## Book sources
 
-End-to-end tests (`e2e/`) drive the production build in a phone-sized Chromium (Pixel 7) with Playwright: finding and adding a book, logging reading, adding a book by hand and finishing it, exporting and restoring a backup, demo mode with the stats screen, and Year in review. Open Library is stubbed with the same recorded fixtures, and the service worker is blocked so every test starts fresh. CI runs them after the build.
+`src/sources/` is a pluggable book-source layer: a `BookSource` interface, a `SourceRegistry` that asks sources in priority order (the UI only talks to the registry), ISBN helpers, a throttled and cached HTTP client, and the Open Library adapter. More catalogs can be added as extra sources without touching the rest of the app.
 
-To add a shadcn/ui component: `npx shadcn@latest add <component>` (configured by `components.json`).
+Open Library asks apps to identify themselves with `User-Agent: Readhound/<version> (<contact email>)`. Browsers can't send that header to Open Library (its CORS rules reject it), so the web app doesn't, and it throttles itself to Open Library's limit for unidentified clients of 1 request per second. Outside the browser the header is sent, with the contact email from `VITE_OPENLIBRARY_CONTACT_EMAIL` if set.
+
+## Testing
+
+- **Unit and screen tests** (Vitest): every stat and status transition, the adapters against recorded Open Library responses in `src/sources/openlibrary/__fixtures__` (never the live API), and the real routes rendered against a throwaway IndexedDB.
+- **End-to-end tests** (`e2e/`, Playwright): the production build in a phone-sized Chromium, covering adding books (including barcode scanning with a fake camera), logging reading, backups, demo mode, stats and more. Open Library is stubbed with the recorded fixtures, and the service worker is blocked so every test starts fresh.
+
+CI runs lint, type checks, unit tests, the build and the end-to-end tests on pushes to `main` and on every pull request.
+
+## Deployment
+
+Every push to `main` builds the app and publishes it to GitHub Pages at https://readhound.app (`.github/workflows/deploy.yml`). The build uses the `/` base path and `SITE_URL=https://readhound.app/`, and copies `index.html` to `404.html` so deep links such as `/stats` load the app. The landing page is prerendered to static HTML at `/welcome/` for search engines and link previews.
+
+## Privacy
+
+Readhound has no backend and no accounts. Network calls go to Open Library and Wikidata for book data. The deployed site also sends an anonymous page-load count to [GoatCounter](https://www.goatcounter.com/) under the fixed names `landing` and `app`, with no cookies, routes or book data. Counting only happens when the build sets `VITE_GOATCOUNTER_ENDPOINT`, and it is skipped on localhost, in automated browsers and in demo mode (`src/lib/visitCount.ts`).

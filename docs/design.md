@@ -1,16 +1,14 @@
 # Readhound: book reading app design
 
-Nov 25, 2026 · @Kasper
-
-This is the living design document for the app and the specification to implement it from. It is written so a developer or coding agent can build version 1 without further context. Everything outside **Open questions** is decided. Technical details I filled in without an explicit decision (debounce times, cache lifetimes, length buckets, the rating scale) are reasonable defaults and can be changed. The tech stack and local-only storage are decided; see those sections.
+This is the design document for the app and the specification it is implemented from. It is written so a developer can build and extend the app without further context. Everything outside **Open questions** is decided. Technical details without an explicit decision (debounce times, cache lifetimes, length buckets, the rating scale) are reasonable defaults and can be changed. The tech stack and local-only storage are decided; see those sections.
 
 ## Overview
 
 **Name:** Readhound. Use it for the app title, PWA manifest name, and the Open Library User-Agent (`Readhound/<version> (<contact email>)`).
 
-**Goal:** a personal app for tracking the books I'm currently reading, organizing books into categories, and showing many kinds of statistics about my reading.
+**Goal:** a personal app for tracking the books you're currently reading, organizing books into categories, and showing many kinds of statistics about your reading. Specs below are written from the reader's point of view ("I").
 
-**Users:** one person to begin with (personal use).
+**Users:** one reader per device (personal use, no accounts).
 
 **Platform:** cross-platform in the long run (mobile and web). Version 1 is a web app designed mobile-first, so it works well on a phone screen and scales up to desktop.
 
@@ -18,7 +16,7 @@ This is the living design document for the app and the specification to implemen
 
 ## Book sources
 
-**Version 1:** Open Library is the only catalog source. Manual entry is the fallback when a book can't be found. Research on Open Library is in [Open Library as the book source](https://claude.ai/artifact/WG6Pa1EW1f3ftdJyUUQk5s).
+**Version 1:** Open Library is the only catalog source. Manual entry is the fallback when a book can't be found. The API is documented at [openlibrary.org/developers/api](https://openlibrary.org/developers/api).
 
 **Extensibility:** each catalog is an adapter behind one shared interface, so more sources (such as Google Books) can be added later as extra fallbacks without changing the rest of the app. Each adapter can:
 
@@ -734,7 +732,7 @@ The reader dresses Zico in one hat, one pair of glasses and one outfit, each wit
 - Seasons win over the reader's pick (`resolveLook`): in December the Santa hat replaces any hat, all day; from 18:00 the pyjamas replace the outfit and the nightcap the hat (unless the Santa hat is on, then the pyjamas are the Christmas ones); asleep (midnight to 06:00) the glasses come off too. Reading glasses stay on in the evening. During December days his own outfit stays on, as there is no Christmas day outfit. The wardrobe screen says when a seasonal outfit is covering the picks.
 - Where it lives: a shirt button on the Home buddy card, and a "Zico's wardrobe" section in Profile. The screen shows a big preview (front and side on) and one row per slot of tiles (None plus each item, a radio group); a pick saves straight away, and "Take it all off" resets.
 - Unlocks (later): every item has a `lock`, today always `{ kind: 'free' }`. An item can later name the achievement that unlocks it (`{ kind: 'achievement', achievement }`), and `isAvailable(item, unlocked)` decides whether the picker offers it. Nothing is tied to achievements yet.
-- The landing page (reworked in PR #44) leads with features: Zico’s introduction, a pitch, six feature tiles that jump to their chapters (barcode scan, photo quotes, weekly goals and streaks, stats, Goodreads import, bookshelf), the Open the app button and a quiet "Free · No account · Works offline · Stays on your device" row, then a three-step "How it works". Chapters: find, quotes from photos (New), weekly goal + streak ladder (New), stats, sort, shelf + series, cheer, simple, and a single looks chapter "Make it yours, and dress me up!" (themes, the interactive wardrobe where Zico models looks every 2.6 s until the visitor taps, plus evening pyjamas and the December Santa hat). Copy lives in `src/landing/copy.ts`.
+- The landing page leads with features: Zico’s introduction, a pitch, six feature tiles that jump to their chapters (barcode scan, photo quotes, weekly goals and streaks, stats, Goodreads import, bookshelf), the Open the app button and a quiet "Free · No account · Works offline · Stays on your device" row, then a three-step "How it works". Chapters: find, quotes from photos (New), weekly goal + streak ladder (New), stats, sort, shelf + series, cheer, simple, and a single looks chapter "Make it yours, and dress me up!" (themes, the interactive wardrobe where Zico models looks every 2.6 s until the visitor taps, plus evening pyjamas and the December Santa hat). Copy lives in `src/landing/copy.ts`.
 - Search engines (on-page SEO, `scripts/landingSeo.ts`): at build time the landing page is rendered to static HTML inside `<div id="landing">` with a throwaway Vite SSR server, so crawlers and link previews read every chapter without JavaScript; `src/landing/main.tsx` still mounts with `createRoot`, which replaces that markup (no hydration, so time-of-day and December outfits never mismatch). `welcome/index.html` carries the title "Readhound: free book tracker and reading log with stats", a meta description, a canonical link to `<site>/welcome/`, Open Graph and Twitter card tags with `public/og-image.png` (1200 × 630, drawn by `npm run generate-og-image`, not precached) and JSON-LD (`WebApplication`, free offer, feature list). `__SITE_URL__` in that file becomes the public address: `SITE_URL` if set, else `https://readhound.app<base>`. The build also writes `sitemap.xml` at the base path (only the landing page) and, when the base is `/`, a `robots.txt` that allows everything except `/ocr/` and names the sitemap (crawlers only read robots.txt at a host root). The app shell (`index.html`, and the `404.html` copy that serves deep links) carries `<meta name="robots" content="noindex, follow">` and a `<noscript>` link to `/welcome/`, because it is empty until the app starts and each library is private; search results lead to the landing page instead. Crawler-only: installed PWAs, deep links and the service worker are unaffected. The landing page ends with a short FAQ (`landing.faq` in `src/landing/copy.ts`, native `<details>`), and the build adds FAQPage JSON-LD built from the same copy so the two cannot drift. The web app manifest declares `lang`, `dir` and `categories` (books, lifestyle, productivity). The app's routing, service worker and deep links are unchanged; the landing h1 stays "Hi, I’m Zico!" and the title tag carries the search words.
 
 ## Tech stack
@@ -755,7 +753,7 @@ The reader dresses Zico in one hat, one pair of glasses and one outfit, each wit
 | Server state and caching of Open Library calls | TanStack Query |
 | Text recognition (quotes from page photos) | Tesseract.js, on the device, with self-hosted English and Danish models |
 | Testing | Vitest and React Testing Library for units; Playwright for end-to-end |
-| Hosting | Static files only, no backend. Live at https://readhound.app (GitHub Pages with a custom domain, apex primary, www redirects; HTTPS required for .app). Built with base `/`, landing at `/welcome/`. The old https://codingbeagle.github.io/readhound/ address redirects there, but IndexedDB is per origin, so data from the old address moves by backup export and import |
+| Hosting | Static files only, no backend. Live at https://readhound.app (GitHub Pages with a custom domain, apex primary, www redirects; HTTPS required for .app). Built with base `/`, landing at `/welcome/` |
 
 The TypeScript types in this document are meant to be used directly. Code is organised by layer: `sources/` (adapters and registry), `db/` (Dexie schema and repositories), `domain/` (status transitions, session logic, stat calculations as pure functions), `ui/` (screens and components).
 
@@ -775,7 +773,7 @@ The TypeScript types in this document are meant to be used directly. Code is org
 - **Language:** UI in English first; strings kept in a translation file so Danish can be added.
 - **Data ownership:** export everything as JSON (complete) and CSV (library and reads); import the app's own JSON losslessly.
 - **Accessibility:** WCAG 2.1 AA contrast, labelled controls, charts with a text or table alternative.
-- **Visit counting:** the only data sent anywhere about use is an anonymous visit count with [GoatCounter](https://www.goatcounter.com/) (endpoint `https://readhound.goatcounter.com/count`, script `https://gc.zgo.at/count.js`), so we know how many people open the landing page and the app. `src/lib/visitCount.ts` loads the script at most once per page load with `no_onload` and counts a fixed page name: `landing` (from `src/landing/main.tsx`) or `app` (from `src/main.tsx`), never the route, book or search. No cookies, no personal data. Counting only happens when the build sets `VITE_GOATCOUNTER_ENDPOINT` (only the GitHub Pages deploy workflow does), and is skipped on localhost, in automated browsers (`navigator.webdriver`, so e2e/CI) and in demo mode (`/demo` path or the `readhound.demo` flag). It is a cross-origin request the service worker doesn't handle, so offline or blocked counting fails silently and the app keeps working. Wording: the landing page says "no cookies" (not "no tracking") and no longer mentions the count (removed at Kasper's request, 2026-11-29); Profile > About still describes it.
+- **Visit counting:** the only data sent anywhere about use is an anonymous visit count with [GoatCounter](https://www.goatcounter.com/) (endpoint `https://readhound.goatcounter.com/count`, script `https://gc.zgo.at/count.js`), so we know how many people open the landing page and the app. `src/lib/visitCount.ts` loads the script at most once per page load with `no_onload` and counts a fixed page name: `landing` (from `src/landing/main.tsx`) or `app` (from `src/main.tsx`), never the route, book or search. No cookies, no personal data. Counting only happens when the build sets `VITE_GOATCOUNTER_ENDPOINT` (only the GitHub Pages deploy workflow does), and is skipped on localhost, in automated browsers (`navigator.webdriver`, so e2e/CI) and in demo mode (`/demo` path or the `readhound.demo` flag). It is a cross-origin request the service worker doesn't handle, so offline or blocked counting fails silently and the app keeps working. Wording: the landing page says "no cookies" (not "no tracking") and doesn't mention the count; Profile > About still describes it.
 - **Testing:** unit tests for every stat definition and status transition; adapter tests against recorded Open Library responses, not the live API.
 
 ## Version 1 acceptance criteria
@@ -791,15 +789,11 @@ The TypeScript types in this document are meant to be used directly. Code is org
 
 ## Open questions
 
-- Where to host the static site (any free static host works)
 - Sync between devices later (decided for now: data lives only on the device; see Storage)
 - Accounts and sign-in, if data is synced
 - Importing from a spreadsheet or other services than Goodreads
-- Barcode scanning of ISBNs with the phone camera
 - Source for author country (for example Wikidata, which Open Library authors often link to), or manual entry per author
 - Original language of translated books: Open Library doesn't always record it, so it may need user input
-- Note format and rating scale
-- Which stats to build first, since all are in scope
 
 ## Decision log
 
@@ -836,5 +830,5 @@ The TypeScript types in this document are meant to be used directly. Code is org
 | 2026-11-26 | December Easter egg: for all of December (local date) Zico wears a Santa hat everywhere and snow falls now and then (respecting reduced motion, tinted per theme). A demo-only switch on the Profile screen forces it on for testing |
 | 2026-11-29 | Quotes from page photos: photograph a page, frame the passage with a free-form box (zoom, pan, turn), read it on the device with Tesseract.js (English and Danish models served by the app, cached for offline use after first use), tidy line breaks and hyphenation, then check and edit before saving as a quote note. No server OCR, no stored photo, no backup format change |
 | 2026-11-29 | Anonymous visit counts with GoatCounter: one count per page load under fixed names `landing` and `app`, no cookies or personal data, only in the deployed build, never on localhost, in automated browsers or demo mode; best effort, so blocking or offline changes nothing. Landing copy says "no cookies" instead of "no tracking" |
-| 2026-11-29 | Moved to the custom domain readhound.app: base path `/`, canonical/sitemap/OG on readhound.app, robots.txt at the root. Old github.io links redirect; data moves by backup |
-| 2026-11-29 | Landing page SEO: prerendered static HTML, title/description/canonical, Open Graph + Twitter preview image, JSON-LD and a sitemap; no robots.txt since GitHub Pages project sites can't serve one at the host root. The landing page no longer mentions the visit count |
+| 2026-11-29 | Moved to the custom domain readhound.app: base path `/`, canonical/sitemap/OG on readhound.app, robots.txt at the root |
+| 2026-11-29 | Landing page SEO: prerendered static HTML, title/description/canonical, Open Graph + Twitter preview image, JSON-LD and a sitemap. The landing page no longer mentions the visit count |

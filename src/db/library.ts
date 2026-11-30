@@ -33,7 +33,7 @@ export interface AddOptions {
   endedOn?: string
   listIds?: string[]
   categoryIds?: string[]
-  /** I own a copy (default false). */
+  /** The reader owns a copy (default false). */
   owned?: boolean
 }
 
@@ -417,7 +417,7 @@ export class LibraryRepository {
     await this.db.entries.update(entryId, { rating })
   }
 
-  /** Marks whether I own a copy; works with any status. */
+  /** Marks whether the reader owns a copy; works with any status. */
   async setOwned(entryId: string, owned: boolean): Promise<void> {
     await this.db.entries.update(entryId, { owned })
   }

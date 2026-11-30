@@ -78,7 +78,7 @@ export interface LibraryFilter {
   categoryId?: string
   listEntryIds?: ReadonlySet<string>
   seriesId?: string
-  /** Only books I own. */
+  /** Only books the reader owns. */
   owned?: boolean
 }
 

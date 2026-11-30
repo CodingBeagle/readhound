@@ -2,8 +2,8 @@ import { shouldCountVisit, type VisitContext } from './visitCount'
 
 const live: VisitContext = {
   endpoint: 'https://readhound.goatcounter.com/count',
-  hostname: 'codingbeagle.github.io',
-  pathname: '/readhound/library',
+  hostname: 'readhound.app',
+  pathname: '/library',
   webdriver: false,
   demoFlag: false,
 }
@@ -11,7 +11,7 @@ const live: VisitContext = {
 describe('shouldCountVisit', () => {
   it('counts the live app and landing page', () => {
     expect(shouldCountVisit('app', live)).toBe(true)
-    expect(shouldCountVisit('landing', { ...live, pathname: '/readhound/welcome/' })).toBe(true)
+    expect(shouldCountVisit('landing', { ...live, pathname: '/welcome/' })).toBe(true)
   })
 
   it('needs an endpoint from the build', () => {
@@ -27,9 +27,9 @@ describe('shouldCountVisit', () => {
   })
 
   it('skips demo mode in the app', () => {
-    expect(shouldCountVisit('app', { ...live, pathname: '/readhound/demo' })).toBe(false)
-    expect(shouldCountVisit('app', { ...live, pathname: '/readhound/demo/' })).toBe(false)
+    expect(shouldCountVisit('app', { ...live, pathname: '/demo' })).toBe(false)
+    expect(shouldCountVisit('app', { ...live, pathname: '/demo/' })).toBe(false)
     expect(shouldCountVisit('app', { ...live, demoFlag: true })).toBe(false)
-    expect(shouldCountVisit('app', { ...live, pathname: '/readhound/demolition' })).toBe(true)
+    expect(shouldCountVisit('app', { ...live, pathname: '/demolition' })).toBe(true)
   })
 })

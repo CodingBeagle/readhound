@@ -191,7 +191,7 @@ export function LibraryScreen() {
               {f.label}
             </Button>
           ))}
-          {/* Owned combines with any status: Owned + To read is the shelf of books I own but haven't read. */}
+          {/* Owned combines with any status: Owned + To read is the shelf of owned books not yet read. */}
           <span aria-hidden className="my-1 w-px shrink-0 bg-border" />
           <Button
             size="sm"
