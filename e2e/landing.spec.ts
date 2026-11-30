@@ -83,3 +83,10 @@ test('the landing page starts without console errors', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
   expect(errors).toEqual([])
 })
+
+test('Home links to the tour', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Take the tour' }).click()
+  await expect(page).toHaveURL(/\/welcome\/$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hi, I’m Zico!')
+})

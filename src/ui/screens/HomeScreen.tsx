@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Flame } from 'lucide-react'
+import { Compass, Flame } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { useServices } from '@/app/services'
@@ -40,10 +40,20 @@ export function HomeScreen() {
 
   return (
     <>
-      {/* Phones have no sidebar, so Home carries the brand. */}
-      <div className="title mb-4 flex items-center gap-2.5 text-lg md:hidden">
-        <HoundLogo className="size-9 drop-shadow-sm" />
-        {t.appName}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        {/* Phones have no sidebar, so Home carries the brand. */}
+        <div className="title flex items-center gap-2.5 text-lg md:hidden">
+          <HoundLogo className="size-9 drop-shadow-sm" />
+          {t.appName}
+        </div>
+        {/* The tour is a separate page, so a full page load, not a router link. */}
+        <a
+          href={`${import.meta.env.BASE_URL}welcome/`}
+          className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <Compass aria-hidden className="size-3.5 text-primary" />
+          {t.screens.home.tour}
+        </a>
       </div>
       <BackupReminder />
       <BeagleBuddy className="mb-5" />

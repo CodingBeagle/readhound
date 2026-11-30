@@ -77,6 +77,7 @@ export const en = {
       title: 'Currently reading',
       empty: 'Nothing on the go. Find a book in your Library to start tracking it.',
       findBook: 'Find a book',
+      tour: 'Take the tour',
       streak: (n: number) => (n === 1 ? '1-day reading streak' : `${n}-day reading streak`),
     },
     weekly: {
