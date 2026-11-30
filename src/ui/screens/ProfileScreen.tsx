@@ -1,9 +1,10 @@
-import { ArrowDown, ArrowUp, Pencil, Shirt, Snowflake, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, MessageSquareText, Pencil, Shirt, Snowflake, Sparkles, Trash2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { useDemo, useServices } from '@/app/services'
+import { currentFeedbackUrl } from '@/lib/feedback'
 import { backupCounts, BackupError, parseBackup, restoreBackup, SETTING_PREFERRED_LANGUAGES, type Backup } from '@/db/backup'
 import { entriesWithoutGenre } from '@/db/genres'
 import { getSetting } from '@/db/queries'
@@ -27,6 +28,7 @@ import { prefersReducedMotion } from '@/ui/motion/bookAddedConfetti'
 import { letItSnow, useBedtimePhase, useDemoDecember, useDemoPyjamas, useFestive, useSetDemoDecember, useSetDemoPyjamas } from '@/ui/season/season'
 import { barkSoundEnabled, saveBarkSound, subscribeBarkSound } from '@/ui/motion/bookAddedBark'
 import { ThemePicker } from '@/ui/theme/ThemePicker'
+import { useTheme } from '@/ui/theme/useTheme'
 import { useSetWeeklyGoal, useWeeklyGoal } from '@/ui/hooks/useWeeklyGoal'
 import { useQuoteData, useQuoteSettings, useSaveQuoteSettings } from '@/ui/hooks/useQuotes'
 
@@ -97,6 +99,7 @@ export function ProfileScreen() {
                 {p.about.landing}
               </a>
             </Section>
+            <FeedbackSection />
             <Section title={p.demo.title}>
               <p className="mb-3 text-sm text-muted-foreground">{p.demo.intro}</p>
               <Button asChild variant="outline">
@@ -768,6 +771,22 @@ function LanguagesForm({ initial, message, setMessage }: { initial: string[]; me
         </div>
         <Status>{message ?? p.languages.hint}</Status>
       </form>
+    </Section>
+  )
+}
+
+/** Opens a prefilled GitHub issue in a new tab (src/lib/feedback.ts). */
+function FeedbackSection() {
+  const [theme] = useTheme()
+  return (
+    <Section title={p.about.feedback}>
+      <p className="mb-3 text-sm text-muted-foreground">{p.about.feedbackHint}</p>
+      <Button asChild variant="outline">
+        <a href={currentFeedbackUrl('app', theme)} target="_blank" rel="noopener noreferrer" data-testid="feedback-link">
+          <MessageSquareText aria-hidden />
+          {p.about.feedback}
+        </a>
+      </Button>
     </Section>
   )
 }

@@ -310,6 +310,8 @@
 
 .landing-finale { max-width: 40rem; margin: 0 auto; padding: 5rem 1rem 6rem; text-align: center; }
 .landing-finale .landing-body { margin-inline: auto; }
+.landing-footer-link { display: inline-block; margin-top: 0.5rem; color: var(--primary); font-weight: 600; text-underline-offset: 4px; }
+.landing-footer-link:hover { text-decoration: underline; }
 .landing-footer { padding: 2rem 1rem calc(2rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); text-align: center; color: var(--muted-foreground); font-size: 0.85rem; }
 
 @keyframes landing-pop { from { opacity: 0; translate: 0 40%; scale: 0.6; } }
