@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Camera, Check, Download, Flame, Library, Lock, Play, ScanBarcode, Search, Smartphone, Sparkles, Target, Trophy, Upload, WifiOff, type LucideIcon } from 'lucide-react'
+import { BarChart3, BookOpen, Camera, Check, Download, Flame, Gift, Library, Lock, Play, ScanBarcode, Search, Smartphone, Sparkles, Target, Trophy, Upload, WifiOff, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
@@ -8,8 +8,11 @@ import { cn } from '@/lib/utils'
 import { HoundLogo } from '@/ui/brand/HoundLogo'
 import { BuddyArt } from '@/ui/brand/BeagleBuddy'
 import { playBark, primeBarkAudio } from '@/ui/motion/bookAddedBark'
+import { FestiveScope } from '@/ui/season/season'
+import { Snowfall } from '@/ui/season/Snowfall'
 
 import { landing as l } from './copy'
+import { landingFestive } from './festive'
 import { StoryBubble } from './StoryNote'
 
 const base = import.meta.env.BASE_URL
@@ -42,47 +45,54 @@ type ChapterId = (typeof l.chapters)[number]['id']
  * It is its own small Vite entry (`welcome/index.html`), so the app is untouched.
  */
 export function LandingPage() {
+  // Decided once in the browser. The build's prerendered HTML (no window) always gets the everyday page.
+  const [festive] = useState(() => typeof window !== 'undefined' && landingFestive(window.location.search, new Date()))
   return (
     <MotionConfig reducedMotion="user">
-      <div className="landing">
-        <a href={APP_URL} className="landing-skip">
-          {l.skip}
-        </a>
-        <header className="landing-bar">
-          <a href={APP_URL} className="flex items-center gap-2 font-bold">
-            <HoundLogo className="size-8" motion="none" />
-            Readhound
+      <FestiveScope festive={festive}>
+        <div className="landing" data-festive={festive || undefined} data-testid="landing">
+          <a href={APP_URL} className="landing-skip">
+            {l.skip}
           </a>
-          <div className="flex items-center gap-2">
-            <a href={REPO_URL} className="landing-icon-link" aria-label={l.source} title={l.source} data-testid="landing-source">
-              <GitHubMark />
+          <header className="landing-bar">
+            <a href={APP_URL} className="flex items-center gap-2 font-bold">
+              <HoundLogo className="size-8" motion="none" />
+              Readhound
             </a>
-            <a href={DEMO_URL} className="landing-button landing-button-small landing-button-ghost landing-bar-demo">
-              {l.tryDemo}
+            <div className="flex items-center gap-2">
+              <a href={REPO_URL} className="landing-icon-link" aria-label={l.source} title={l.source} data-testid="landing-source">
+                <GitHubMark />
+              </a>
+              <a href={DEMO_URL} className="landing-button landing-button-small landing-button-ghost landing-bar-demo">
+                {l.tryDemo}
+              </a>
+              <a href={APP_URL} className="landing-button landing-button-small">
+                {l.openApp}
+              </a>
+            </div>
+            {festive && <FairyLights />}
+          </header>
+          <main>
+            <Hero festive={festive} />
+            <HowItWorks />
+            {l.chapters.map((chapter, i) => (
+              <Chapter key={chapter.id} chapter={chapter} number={i + 1} flip={i % 2 === 1}>
+                <Visual id={chapter.id} />
+              </Chapter>
+            ))}
+            <Faq />
+            <Finale />
+          </main>
+          <footer className="landing-footer">
+            {festive && <p className="landing-footer-festive">{l.december.footer}</p>}
+            <p>{l.footer}</p>
+            <a href={currentFeedbackUrl('landing')} target="_blank" rel="noopener noreferrer" className="landing-footer-link" data-testid="landing-feedback">
+              {l.feedback}
             </a>
-            <a href={APP_URL} className="landing-button landing-button-small">
-              {l.openApp}
-            </a>
-          </div>
-        </header>
-        <main>
-          <Hero />
-          <HowItWorks />
-          {l.chapters.map((chapter, i) => (
-            <Chapter key={chapter.id} chapter={chapter} number={i + 1} flip={i % 2 === 1}>
-              <Visual id={chapter.id} />
-            </Chapter>
-          ))}
-          <Faq />
-          <Finale />
-        </main>
-        <footer className="landing-footer">
-          <p>{l.footer}</p>
-          <a href={currentFeedbackUrl('landing')} target="_blank" rel="noopener noreferrer" className="landing-footer-link" data-testid="landing-feedback">
-            {l.feedback}
-          </a>
-        </footer>
-      </div>
+          </footer>
+          {festive && <Snowfall steady />}
+        </div>
+      </FestiveScope>
     </MotionConfig>
   )
 }
@@ -96,8 +106,25 @@ function GitHubMark() {
   )
 }
 
-/** Zico pops up behind his book, bouncing and barking, then settles into a happy wag. Tapping him sets him off again. */
-function Hero() {
+/** Bulb colours along the December string of lights, repeating. */
+const BULBS = ['#f43f5e', '#facc15', '#4ade80', '#22d3ee'] as const
+
+/** A string of twinkling lights hanging under the top bar in December (standing still with reduced motion). */
+function FairyLights() {
+  return (
+    <div className="landing-lights" aria-hidden data-testid="landing-lights">
+      {Array.from({ length: 48 }, (_, i) => (
+        <span key={i} className="landing-bulb" style={{ '--bulb': BULBS[i % BULBS.length], '--twinkle': `${(i * 0.37) % 2.4}s` } as CSSProperties} />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Zico pops up behind his book, bouncing and barking, then settles into a happy wag. Tapping him sets him off again.
+ * In December he wears his Santa hat (from FestiveScope) and wishes the visitor happy holidays.
+ */
+function Hero({ festive }: { festive: boolean }) {
   const [barks, setBarks] = useState(0)
   const [excited, setExcited] = useState(true)
   useEffect(() => {
@@ -124,6 +151,12 @@ function Hero() {
           </span>
         </button>
       </div>
+      {festive && (
+        <p className="landing-festive-greeting" data-testid="landing-festive-greeting">
+          <Gift className="size-4 shrink-0" aria-hidden />
+          {l.december.greeting}
+        </p>
+      )}
       <div className="landing-speech">
         <h1 id="landing-hello" className="landing-speech-line landing-title">
           {l.hero.lines[0]}

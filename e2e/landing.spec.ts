@@ -146,3 +146,34 @@ test('Zico’s thought bubble opens a note from the maker', async ({ page }) => 
   await note.getByRole('button', { name: 'Close the note' }).click()
   await expect(note).toBeHidden()
 })
+
+test.describe('December on the landing page', () => {
+  test('Zico wears his Santa hat, lights hang and snow falls', async ({ page }) => {
+    // ?december=1 previews the look in any month.
+    await page.goto('/welcome/?december=1')
+    await expect(page.getByTestId('landing')).toHaveAttribute('data-festive')
+    await expect(page.getByTestId('landing-zico').getByTestId('santa-hat')).toBeAttached()
+    await expect(page.getByTestId('landing-lights')).toBeVisible()
+    await expect(page.getByTestId('landing-festive-greeting')).toContainText('Happy holiday reading')
+    await expect(page.getByTestId('snowfall')).toBeAttached({ timeout: 6000 })
+    // Snow never gets in the way of a tap.
+    await page.getByTestId('landing-hero-demo').click()
+    await expect(page).toHaveURL(/\/demo|\/$/)
+  })
+
+  test('with reduced motion the hat and lights stay but no snow falls', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/welcome/?december=1')
+    await expect(page.getByTestId('landing-lights')).toBeVisible()
+    await page.waitForTimeout(3500)
+    await expect(page.getByTestId('snowfall')).toHaveCount(0)
+  })
+
+  test('?december=0 shows the everyday page', async ({ page }) => {
+    await page.goto('/welcome/?december=0')
+    await expect(page.getByRole('heading', { level: 1, name: 'Hi, I’m Zico!' })).toBeVisible()
+    await expect(page.getByTestId('landing')).not.toHaveAttribute('data-festive')
+    await expect(page.getByTestId('landing-lights')).toHaveCount(0)
+    await expect(page.getByTestId('landing-zico').getByTestId('santa-hat')).toHaveCount(0)
+  })
+})

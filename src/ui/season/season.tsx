@@ -114,6 +114,15 @@ export function FestiveProvider({ children }: { children: ReactNode }) {
   )
 }
 
+/**
+ * December mode decided by the page itself rather than the app's clock and
+ * demo switches: the landing page, which has no library or settings, uses it
+ * so the logo and Zico wear their Santa hats there too.
+ */
+export function FestiveScope({ festive, children }: { festive: boolean; children: ReactNode }) {
+  return <FestiveContext value={festive}>{children}</FestiveContext>
+}
+
 /** The wardrobe setting, kept as one object until it changes so Zico's artwork does not redraw for nothing. */
 function useStoredWardrobe(): WardrobeChoice {
   const { db } = useServices()

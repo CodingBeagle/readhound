@@ -729,6 +729,7 @@ An Easter egg for the whole of December, by the device's local date (`src/domain
 - With reduced motion the hat stays (still) and there is no snow.
 - The app re-checks the date around midnight, so the hat goes on by itself on 1 December.
 - Demo mode only: Profile > Demo mode has a "December mode" switch (setting `demoDecember`, stored in the demo database so the real library never sees it) and a "Make it snow" button.
+- The landing page (`/welcome/`) dresses up too, all of December by the visitor's local date (`src/landing/festive.ts`): Zico and the logos wear the Santa hat (`FestiveScope` in `src/ui/season/season.tsx`, since the landing page has no settings), a string of twinkling lights hangs under the top bar, a steady light snowfall (`<Snowfall steady />`, 40 % of a shower's peak, endless) falls behind the top bar, the background glows get red, green and gold tints, the hero shows a greeting pill and the footer a holiday line. `?december=1` previews it in any month and `?december=0` hides it. It is decided in the browser only, so the prerendered SEO HTML is always the everyday page. With reduced motion the lights stand still and no snow falls.
 
 ### Seasonal: bedtime pyjamas
 

@@ -27,6 +27,8 @@ export const SNOW = {
   gapMs: [3 * 60 * 1000, 6 * 60 * 1000] as const,
   /** How long new flakes keep coming in one shower; the last ones still drift down after. */
   showerMs: 14000,
+  /** Steady snow (the landing page): this share of a shower's peak, falling the whole visit. */
+  steadyShare: 0.4,
 } as const
 
 /** The pause before the next shower, given a random number in [0, 1). */

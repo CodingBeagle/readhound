@@ -168,5 +168,10 @@ export const landing = {
     body: 'Readhound is free and runs right in your browser, on your phone or your computer.',
   },
   footer: 'Book data from Open Library. Made with a wagging tail.',
+  /** Only in December (src/landing/festive.ts), when Zico wears his Santa hat and it snows. */
+  december: {
+    greeting: 'It’s December, so my Santa hat is on. Happy holiday reading!',
+    footer: 'Happy holidays from Zico and his human.',
+  },
   feedback: 'Send feedback on GitHub',
 } as const
