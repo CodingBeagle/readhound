@@ -10,14 +10,20 @@ import { onLetItSnow } from './season'
  * shower drifts down over the app. Flakes are drawn on one canvas that takes
  * no taps, sized for the screen, tinted for the theme (`--snow`,
  * `--snow-glow`), and left out entirely with reduced motion.
+ * `steady` is the landing page's version: a light, endless snowfall that
+ * eases in instead of showers, since a visit there lasts minutes, not weeks.
  */
-export function Snowfall() {
+export function Snowfall({ steady = false }: { steady?: boolean }) {
   // Each shower gets its own canvas; a shower asked for while one is falling just lets that one finish.
   const [shower, setShower] = useState(0)
   const count = useRef(0)
 
   useEffect(() => {
     if (prefersReducedMotion()) return
+    if (steady) {
+      const timer = setTimeout(() => setShower(1), SNOW.firstDelayMs)
+      return () => clearTimeout(timer)
+    }
     const start = () => setShower((current) => current || ++count.current)
     let timer: ReturnType<typeof setTimeout>
     const schedule = (ms: number) => {
@@ -32,10 +38,10 @@ export function Snowfall() {
       clearTimeout(timer)
       off()
     }
-  }, [])
+  }, [steady])
 
   if (!shower) return null
-  return <SnowCanvas key={shower} onDone={() => setShower(0)} />
+  return <SnowCanvas key={shower} steady={steady} onDone={() => setShower(0)} />
 }
 
 type Flake = {
@@ -55,7 +61,7 @@ type Flake = {
 
 const SPRITE = 64
 
-function SnowCanvas({ onDone }: { onDone: () => void }) {
+function SnowCanvas({ onDone, steady }: { onDone: () => void; steady: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const done = useRef(onDone)
   useEffect(() => {
@@ -118,7 +124,7 @@ function SnowCanvas({ onDone }: { onDone: () => void }) {
       last = now
       const t = now - start
       // Keep the number of flakes on screen following the shower's intensity.
-      const target = peak() * showerIntensity(t)
+      const target = peak() * (steady ? SNOW.steadyShare * Math.min(1, t / 4000) : showerIntensity(t))
       owed += Math.max(0, target - flakes.length) * dt * 1.6
       while (owed >= 1) {
         flakes.push(spawn(false))
@@ -150,7 +156,7 @@ function SnowCanvas({ onDone }: { onDone: () => void }) {
         }
       }
       ctx.globalAlpha = 1
-      if (t > SNOW.showerMs && flakes.length === 0) {
+      if (!steady && t > SNOW.showerMs && flakes.length === 0) {
         done.current()
         return
       }
@@ -161,7 +167,7 @@ function SnowCanvas({ onDone }: { onDone: () => void }) {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
     }
-  }, [])
+  }, [steady])
 
   return <canvas ref={ref} aria-hidden className="snowfall pointer-events-none fixed inset-0 z-40 size-full" data-testid="snowfall" />
 }

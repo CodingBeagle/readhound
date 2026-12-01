@@ -7,6 +7,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 
 import { routes } from '@/app/routes'
 import { createServices, ServicesProvider, type Services } from '@/app/services'
+import { systemClock, type Clock } from '@/db'
 import { createBackup } from '@/db/backup'
 import { ReadhoundDB } from '@/db/schema'
 import { t } from '@/i18n'
@@ -24,6 +25,18 @@ let demoDbName: string
 /** What the fake Wikidata query service answers; empty by default. */
 let wikidataAnswer: unknown
 const wikidataFetch: typeof fetch = async () => new Response(JSON.stringify(wikidataAnswer), { status: 200 })
+
+/**
+ * The real clock moved to noon of the same local day, still ticking. From
+ * 00:00 to 06:00 Zico is asleep and cheers nothing, so tests that run then
+ * (CI at night, say) would otherwise see a different Home.
+ */
+function daytimeClock(): Clock {
+  const noon = new Date()
+  noon.setHours(12, 0, 0, 0)
+  const offset = noon.getTime() - Date.now()
+  return { now: () => new Date(Date.now() + offset), timeZone: systemClock.timeZone }
+}
 
 beforeEach(async () => {
   vi.mocked(confetti).mockClear()
@@ -43,7 +56,7 @@ beforeEach(async () => {
     getEdition: async (ref) => (await sources.get(ref.source)?.getEdition(ref)) ?? null,
   })
   const genreLookup = new WikidataGenreLookup(new HttpClient({ fetch: wikidataFetch, sleep: async () => {} }))
-  services = { ...createServices(db), sources, seriesDetector, genreLookup }
+  services = { ...createServices(db, daytimeClock()), sources, seriesDetector, genreLookup }
 })
 afterEach(async () => {
   await services.db.delete()

@@ -1,5 +1,12 @@
 import { expect, test } from './fixtures.ts'
 
+// From 00:00 to 06:00 Zico is asleep and says nothing else, so run at midday (Copenhagen) whenever the suite runs.
+test.beforeEach(async ({ page }) => {
+  const noon = new Date()
+  noon.setUTCHours(11, 0, 0, 0)
+  await page.clock.setSystemTime(noon)
+})
+
 test('Zico introduces himself on Home and reacts to a tap', async ({ page }) => {
   // A fresh library: the first time, Zico says hello by name and wears a name tag.
   await page.goto('/')
