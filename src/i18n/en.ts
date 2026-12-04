@@ -455,6 +455,10 @@ export const en = {
         title: 'Zico’s book quotes',
         toggle: 'Share quotes from classic books',
         hint: 'Now and then Zico, the beagle on Home, shares a line from a classic book, taking turns with his own comments. Tap him for another. All quotes come from public-domain books and work offline.',
+        savedToggle: 'Read out quotes I’ve saved',
+        savedHint: 'Zico also reads back the quotes you save on your books, with the book and page. The more you save, the more often he picks one of yours.',
+        savedCount: (n: number) => (n === 1 ? '1 saved quote' : `${n.toLocaleString('en')} saved quotes`),
+        savedNone: 'No saved quotes yet. Add one on a book page under Notes and quotes, by hand or from a photo of the page.',
         themes: 'Favourite themes',
         themesHint: 'Pick the themes you like best. With none picked, Zico uses all of them.',
         all: 'All themes',
@@ -694,6 +698,11 @@ export const en = {
       findShort: 'Find book',
       inLibrary: 'In library',
       tapHint: 'Tap Zico for another quote',
+      savedLabel: 'From your saved quotes',
+      savedBy: (title: string, author: string | undefined, page: number | undefined) =>
+        [author ? `${author}, ${title}` : title, page !== undefined ? `page ${page}` : ''].filter(Boolean).join(' · '),
+      openBook: (title: string) => `Open ${title}`,
+      openBookShort: 'Open book',
     },
     moods: { excited: 'Excited', happy: 'Happy', curious: 'Curious', sleepy: 'Sleepy', snoozing: 'Snoozing' },
     milestone: {

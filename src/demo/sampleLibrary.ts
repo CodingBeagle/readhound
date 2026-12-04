@@ -167,12 +167,13 @@ const NOTES = [
   'The narrator is not to be trusted.',
 ]
 
-/** Made-up lines, marked as samples, since the sample books are not ours to quote. */
-const SAMPLE_QUOTES = [
-  'Sample quote: the best chapters end with a question you can only answer by reading on.',
-  'Sample quote: a good line is a lantern you can carry into the next book.',
-  'Sample quote: some evenings the story reads you as much as you read it.',
-  'Sample quote: keep the lines that made you stop, and you keep the book.',
+/** Short, well-known lines saved as quotes: [book title, quote, page]. */
+const SAVED_QUOTES: [string, string, number][] = [
+  ['The Hobbit', 'In a hole in the ground there lived a hobbit.', 1],
+  ['Dune', 'I must not fear. Fear is the mind-killer.', 8],
+  ['Piranesi', 'The Beauty of the House is immeasurable; its Kindness infinite.', 5],
+  ['Station Eleven', 'Survival is insufficient.', 58],
+  ['Nineteen Eighty-Four', 'Who controls the past controls the future: who controls the present controls the past.', 44],
 ]
 
 /** Small, fast, seedable random number generator (mulberry32). */
@@ -434,30 +435,12 @@ function simulate(options: SampleOptions, pace: number): { data: BackupData; ran
       updatedAt: entry.statusChangedAt,
     })
   }
-  notes.push({
-    id: id('note'),
-    entryId: started[0]!.entry.id,
-    kind: 'quote',
-    text: 'Sample quote: save the lines you want to keep, with the page they are on.',
-    page: 42,
-    createdAt: now,
-    updatedAt: now,
-  })
-
-  // Quotes saved when finishing a few books, spread over the timeline, so Zico's Wrapped has one to read out each year.
-  const finishedBooks = books.filter((b) => b.entry.status === 'finished').sort((a, b) => a.entry.statusChangedAt.localeCompare(b.entry.statusChangedAt))
-  for (const [i, text] of SAMPLE_QUOTES.entries()) {
-    const found = finishedBooks[Math.floor(((i + 0.5) * finishedBooks.length) / SAMPLE_QUOTES.length)]
+  // Saved quotes, which Zico reads out on Home now and then.
+  for (const [i, [title, text, page]] of SAVED_QUOTES.entries()) {
+    const found = books.find((b) => b.book.title === title)
     if (!found) continue
-    notes.push({
-      id: id('note'),
-      entryId: found.entry.id,
-      kind: 'quote',
-      text,
-      page: rnd.int(10, found.book.pages - 10),
-      createdAt: found.entry.statusChangedAt,
-      updatedAt: found.entry.statusChangedAt,
-    })
+    const at = addDays(today, -(i * 9 + 2)) + 'T20:00:00.000Z'
+    notes.push({ id: id('note'), entryId: found.entry.id, kind: 'quote', text, page, createdAt: at, updatedAt: at })
   }
 
   const year = Number(today.slice(0, 4))

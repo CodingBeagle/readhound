@@ -539,8 +539,8 @@ describe("Zico's Wrapped", () => {
       await user.click(within(dialog).getByRole('button', { name: t.review.next }))
       seen.push(dialog.getAttribute('data-slide')!)
     }
-    // The sample year has every kind of slide, a saved quote included.
-    expect(seen).toEqual(expect.arrayContaining(['months', 'readerType', 'genre', 'author', 'quote', 'outro']))
+    // A full sample year has every kind of slide that comes from reading.
+    expect(seen).toEqual(expect.arrayContaining(['months', 'readerType', 'genre', 'author', 'outro']))
     expect(await within(dialog).findByRole('button', { name: w.share })).toBeInTheDocument()
 
     await user.click(await within(dialog).findByRole('button', { name: w.replay }))

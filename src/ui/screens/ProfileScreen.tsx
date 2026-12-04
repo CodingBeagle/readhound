@@ -30,7 +30,7 @@ import { barkSoundEnabled, saveBarkSound, subscribeBarkSound } from '@/ui/motion
 import { ThemePicker } from '@/ui/theme/ThemePicker'
 import { useTheme } from '@/ui/theme/useTheme'
 import { useSetWeeklyGoal, useWeeklyGoal } from '@/ui/hooks/useWeeklyGoal'
-import { useQuoteData, useQuoteSettings, useSaveQuoteSettings } from '@/ui/hooks/useQuotes'
+import { useQuoteData, useQuoteSettings, useSavedQuotes, useSaveQuoteSettings } from '@/ui/hooks/useQuotes'
 
 const p = t.screens.profile
 
@@ -220,6 +220,7 @@ function QuotesSection() {
   const settings = useQuoteSettings()
   const save = useSaveQuoteSettings()
   const data = useQuoteData(true)
+  const saved = useSavedQuotes(true)
   if (!settings) return null
   const q = p.quotes
   const toggle = (theme: QuoteTheme) =>
@@ -254,6 +255,18 @@ function QuotesSection() {
           {data && <p className="mt-2 text-sm text-muted-foreground">{q.count(quotesFor(data, settings.themes).length)}</p>}
         </div>
       )}
+      <label className="mt-4 flex min-h-11 cursor-pointer items-center justify-between gap-4">
+        <span className="font-medium">{q.savedToggle}</span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="size-5 accent-[var(--primary)]"
+          checked={settings.saved}
+          onChange={(e) => void save({ ...settings, saved: e.target.checked })}
+        />
+      </label>
+      <p className="mt-1 text-sm text-muted-foreground">{q.savedHint}</p>
+      {saved && <p className="mt-2 text-sm text-muted-foreground" data-testid="saved-quote-count">{saved.length ? q.savedCount(saved.length) : q.savedNone}</p>}
     </Section>
   )
 }

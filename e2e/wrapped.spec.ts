@@ -27,10 +27,10 @@ test("Zico's Wrapped tells the demo year as a story and shares a card", async ({
   await story.click({ position: { x: box.width * 0.1, y: box.height * 0.6 } })
   await expect(story).toHaveAttribute('data-slide', 'intro')
 
-  // Zico reads out a saved quote on the way to the end.
+  // Zico reads out one of the demo's saved quotes (saved in the last weeks) on the way to the end.
   const next = story.getByRole('button', { name: 'Next' })
   for (let i = 0; i < 20 && (await story.getAttribute('data-slide')) !== 'quote'; i++) await next.click()
-  await expect(story.getByTestId('wrapped-quote')).toContainText('Sample quote')
+  await expect(story.getByTestId('wrapped-quote').locator('blockquote')).not.toBeEmpty()
   await expect(story.getByTestId('wrapped-zico-line')).toHaveText('Let me read this one out. Ahem…')
   while (await next.count()) await next.click()
   await expect(story).toHaveAttribute('data-slide', 'outro')
