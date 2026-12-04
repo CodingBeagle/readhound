@@ -167,6 +167,14 @@ const NOTES = [
   'The narrator is not to be trusted.',
 ]
 
+/** Made-up lines, marked as samples, since the sample books are not ours to quote. */
+const SAMPLE_QUOTES = [
+  'Sample quote: the best chapters end with a question you can only answer by reading on.',
+  'Sample quote: a good line is a lantern you can carry into the next book.',
+  'Sample quote: some evenings the story reads you as much as you read it.',
+  'Sample quote: keep the lines that made you stop, and you keep the book.',
+]
+
 /** Small, fast, seedable random number generator (mulberry32). */
 function random(seed: number) {
   let a = seed >>> 0
@@ -435,6 +443,22 @@ function simulate(options: SampleOptions, pace: number): { data: BackupData; ran
     createdAt: now,
     updatedAt: now,
   })
+
+  // Quotes saved when finishing a few books, spread over the timeline, so Zico's Wrapped has one to read out each year.
+  const finishedBooks = books.filter((b) => b.entry.status === 'finished').sort((a, b) => a.entry.statusChangedAt.localeCompare(b.entry.statusChangedAt))
+  for (const [i, text] of SAMPLE_QUOTES.entries()) {
+    const found = finishedBooks[Math.floor(((i + 0.5) * finishedBooks.length) / SAMPLE_QUOTES.length)]
+    if (!found) continue
+    notes.push({
+      id: id('note'),
+      entryId: found.entry.id,
+      kind: 'quote',
+      text,
+      page: rnd.int(10, found.book.pages - 10),
+      createdAt: found.entry.statusChangedAt,
+      updatedAt: found.entry.statusChangedAt,
+    })
+  }
 
   const year = Number(today.slice(0, 4))
   const data: BackupData = {

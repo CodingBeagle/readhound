@@ -433,7 +433,7 @@ Statistics are the heart of the app. All of the following are in scope.
 
 - Books and pages read this year, all time and per month
 - A yearly reading goal with a pace line ("3 books ahead of schedule")
-- Year in review: a shareable summary each December
+- Zico's Wrapped (the year in review): a story of the reading year told by Zico, with a shareable card, offered on Home each December
 
 **Reading habits** (from reading sessions)
 
@@ -466,6 +466,28 @@ Statistics are the heart of the app. All of the following are in scope.
 
 **Data each stat needs:** most come from catalog data (pages, authors, subjects, year, language) plus my statuses, reads and sessions. Fiction vs. non-fiction and genres rely on my own categories, with Open Library subjects as suggestions. Author country is not in Open Library and needs another source (see open questions).
 
+### Zico's Wrapped
+
+The year in review, told as a story at `/stats/year/:year` (`src/ui/wrapped/WrappedScreen.tsx`, data from `wrapped()` in `src/domain/stats/wrapped.ts`). Full-screen slides with progress bars at the top; tap the right two thirds (or swipe left, press →, or Next) for the next slide and the left third (swipe right, ←, Previous) to go back; Escape or ✕ closes to Stats. Each slide glows in one of the theme's chart colours (`--chart-1`…`--chart-5`) over the theme background, uses the theme's title font, and has Zico at the bottom (BuddyArt in his current look, so Santa hat and pyjamas apply) with a speech bubble about that slide. Content rises in with a stagger, numbers count up, the month bars grow and the covers fan out; with reduced motion everything only fades.
+
+Slides, each shown only when the year has data for it:
+
+| Slide | Content |
+| --- | --- |
+| Intro | the year, big |
+| Books | finished reads (rereads noted), covers of the last seven fanned out; Zico compares with the year before |
+| Pages | pages read and reading days; the pages stacked as paper (0.1 mm a page) against the landmarks used by the stack stat |
+| Months | pages per month as 12 bars, the busiest month named and highlighted, the biggest single day |
+| Reader type | early bird (05–11), daytime reader (11–17), evening reader (17–22) or night owl (22–05) by the hour logged pages started, with its share, and the favourite weekday |
+| Top genre / Top author | the winner big, places 2–5 below; new authors met this year |
+| Longest and shortest, Fastest and favourite, Streak, First and last | as in the year in review |
+| Quote | a saved quote (Note kind `quote`) saved in the year or on a book finished in it: the one on the best-rated book, the newest on a tie. Zico "reads it out"; the count of such quotes is shown |
+| Outro | four headline tiles, Share my Wrapped, Watch again; a confetti burst |
+
+**Share card**: `renderWrappedImage()` in `src/ui/wrapped/shareImage.ts` draws a 1080 × 1350 PNG on a canvas: dark background with glows in the theme's chart colours, Zico drawn from his on-screen SVG, the year, books/pages/reading days/streak, top genre and author, reader type and the quote (two lines at most). Shared through the phone's share sheet where available, otherwise downloaded as `readhound-wrapped-<year>.png`.
+
+**Home**: all of December (local date), when the current year has a finished book, a Zico's Wrapped card sits under Zico on Home and opens this year's story.
+
 ### Counting rules
 
 These rules apply to every stat so the numbers agree with each other.
@@ -484,7 +506,7 @@ These rules apply to every stat so the numbers agree with each other.
 | Books read | count of finished reads in period | number, plus bar chart per month |
 | Pages read | sum of pages in period | number, plus bar chart per month |
 | Goal pace | expected = target × (days elapsed ÷ days in year); ahead/behind = actual − expected | progress bar with a pace marker and "N books ahead/behind" |
-| Year in review | per year: books, pages, top 5 authors and genres, longest and shortest book, fastest read, highest rated, streak record, first and last book | a full-screen card sequence, exportable as an image |
+| Year in review (Zico's Wrapped) | per year: books, pages, top 5 authors and genres, longest and shortest book, fastest read, highest rated, streak record, first and last book; plus the extras in [Zico's Wrapped](#zicos-wrapped) | a full-screen story of slides, exportable as an image |
 | Current streak | consecutive reading days ending today or yesterday | number with flame icon |
 | Longest streak | longest run of consecutive reading days ever | number with date range |
 | Heatmap | pages per reading day for the last 365 days | calendar grid, 5 intensity steps |
@@ -523,7 +545,7 @@ Mobile-first: a bottom tab bar with four tabs. On wide screens it becomes a side
 | --- | --- |
 | Home | Currently reading cards with progress bar, quick "I'm on page N" input and finish forecast; current streak; goal pace; next in series |
 | Library | **Find a book to add** box at the top (Open Library search by text or ISBN, plus a Scan button). Typing puts `?find=` in the URL and the results replace the library list until the ✕ ("Back to my library") is pressed; a work opens at `/library/work/:workId` with the edition picker; "Add manually" at the bottom of results and on empty results. Below it: filter by status (to read, reading, finished, DNF pile), list, category, series, language; sort by added, title, author, finished date, rating; list, grid or shelf view; links to For you and Series. There is no separate Search tab: finding and adding books lives here. Old links `/search?q=…`, `/search?scan=1` and `/search/work/:id` redirect to `/library?find=…`, `/library?scan=1` and `/library/work/:id` |
-| Stats | Period filter; sections matching the stat groups; year in review entry point |
+| Stats | Period filter; sections matching the stat groups; a Zico's Wrapped link per year with finished books |
 | Profile | Five sub-tabs, the open one in the URL (`/profile?tab=…`, Goals has none; unknown values fall back to Goals; `profileLink()` in `src/ui/profile/ProfileTabs.tsx`): **Goals** (achievements level card, yearly goal, weekly pages goal), **Books** (lists, categories + genre suggestions, preferred languages), **Look** (theme, Zico’s wardrobe, Zico’s book quotes, sounds), **Data** (backup and export, Goodreads import, danger zone), **About** (version, landing page link, demo mode and its demo-only switches) |
 
 **Book detail** (from anywhere): cover, effective metadata with an edit button, status control, reads history with sessions, notes and quotes, lists and categories, series (with detection suggestions), rating, link to Open Library.
@@ -856,3 +878,4 @@ The TypeScript types in this document are meant to be used directly. Code is org
 | 2026-11-30 | Pages read before a book was added don't count toward any day: `Read.startPage` holds the page already reached, set on the add step or by answering the first page log's "Did you read all N pages just now?". A first session logged on the day of adding can be turned into the start page afterwards |
 | 2026-11-30 | Try the demo from the landing page: hero, finale and per-chapter links go to `/demo?start=1&to=…`, which starts demo mode without the extra button press and opens the matching screen |
 | 2026-11-30 | A thought bubble above Zico in the landing hero opens a handwritten-style note from the maker, closed by Escape, a close button or a tap around it |
+| 2026-12-04 | Year in review became Zico's Wrapped: a themed story of slides hosted by Zico, with reader type, busiest month, a saved quote and a share card with Zico on it; a Wrapped card on Home all December |

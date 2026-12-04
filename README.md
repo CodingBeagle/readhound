@@ -22,7 +22,7 @@ Readhound is a mobile-first Progressive Web App. There is no account and no serv
 - **Reading progress:** statuses to read, reading, finished and DNF, quick "I'm on page N" logging as dated reading sessions, and rereads as separate reads.
 - **Your library, your way:** custom lists, genres suggested automatically, an owned flag, cover photos, and list, grid or bookshelf views.
 - **Series:** series detected from Wikidata and Open Library, with what you've read, what's missing and what comes next.
-- **Stats:** reading habits, pace, streaks, a reading heatmap, an author map, a Year in review you can save as an image, and achievements.
+- **Stats:** reading habits, pace, streaks, a reading heatmap, an author map, Zico's Wrapped (your reading year as a story, with a card to share), and achievements.
 - **Goals:** a weekly pages goal with week-after-week streaks.
 - **Quotes from a photo:** photograph a page, frame the passage, and on-device text recognition (English and Danish) turns it into a saved quote.
 - **Recommendations:** "For you" picks from an on-device taste profile.

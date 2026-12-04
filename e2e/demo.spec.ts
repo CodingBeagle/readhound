@@ -41,37 +41,3 @@ test('demo mode fills the stats and leaves my library alone', async ({ page }) =
   await page.goto('/library')
   await expect(page.getByText('Min egen bog')).toBeVisible()
 })
-
-test('year in review steps through cards and saves an image', async ({ page }, testInfo) => {
-  await page.goto('/demo')
-  await page.getByRole('button', { name: 'Start demo mode' }).click()
-  await expect(page.getByText('Demo mode: sample data')).toBeVisible()
-
-  const year = new Date().getFullYear() - 1
-  await page.goto('/stats')
-  await page.getByRole('link', { name: `${year} in books` }).click()
-
-  const dialog = page.getByRole('dialog', { name: `${year} in books` })
-  await expect(dialog.getByRole('heading', { name: `Your ${year} in books` })).toBeVisible()
-  const progress = dialog.getByText(/^Card 1 of \d+$/)
-  const total = Number((await progress.textContent())!.match(/of (\d+)/)![1])
-  expect(total).toBeGreaterThan(3)
-
-  await dialog.getByRole('button', { name: 'Next' }).click()
-  await expect(dialog.getByRole('heading', { name: 'By the numbers' })).toBeVisible()
-  await page.keyboard.press('ArrowLeft')
-  await expect(dialog.getByText('Card 1 of')).toBeAttached()
-  for (let i = 1; i < total; i++) await page.keyboard.press('ArrowRight')
-  await expect(dialog.getByRole('heading', { name: 'That was your year' })).toBeVisible()
-
-  // Desktop Chromium has no share sheet for files, so the image downloads.
-  const downloading = page.waitForEvent('download')
-  await dialog.getByRole('button', { name: 'Save as image' }).click()
-  const download = await downloading
-  expect(download.suggestedFilename()).toBe(`readhound-${year}.png`)
-  await download.saveAs(testInfo.outputPath('review.png'))
-  await expect(dialog.getByText('Image saved.')).toBeVisible()
-
-  await page.keyboard.press('Escape')
-  await expect(page).toHaveURL(/\/stats$/)
-})
