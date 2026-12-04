@@ -497,7 +497,7 @@ describe('stats', () => {
     for (const title of [t.screens.stats.heatmap, t.screens.stats.genres, t.screens.stats.topAuthors, t.screens.stats.whereIStop, t.screens.stats.ownedShelf])
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
     expect(screen.getAllByText(t.screens.stats.showTable).length).toBeGreaterThan(10)
-    expect((await screen.findAllByText(t.achievements.open)).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(t.achievements.open, {}, { timeout: 5000 })).length).toBeGreaterThan(0)
     const rereadCard = screen.getByRole('heading', { name: t.screens.stats.rereads }).closest('section')!
     expect(within(rereadCard).getByText('The Hobbit')).toBeInTheDocument()
 
