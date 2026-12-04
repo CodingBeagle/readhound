@@ -18,7 +18,15 @@ async function pagePhoto(browser: Browser, paragraphs: string[]): Promise<Buffer
         <p style="position:absolute;bottom:90px;left:0;right:0;text-align:center;font-size:18px;color:#7a6f60">1</p>
       </div>
     </body>`)
-  const shot = await page.screenshot({ type: 'jpeg', quality: 90 })
+  // Wait for the page to be painted before capturing it. Chromium on CI has refused the
+  // capture of a freshly set page now and then ("Unable to capture screenshot"), so a
+  // refused capture gets one more try; the photo itself is the same either way.
+  await page.evaluate('document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))')
+  const capture = () => page.screenshot({ type: 'jpeg', quality: 90 })
+  const shot = await capture().catch((error: Error) => {
+    if (!/Unable to capture screenshot/.test(error.message)) throw error
+    return capture()
+  })
   await context.close()
   return shot
 }

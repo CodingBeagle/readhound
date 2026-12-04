@@ -34,7 +34,7 @@ export interface YearInReview {
   readingDays: number
 }
 
-const yearBook = (r: StatRead): YearBook => ({
+export const yearBook = (r: StatRead): YearBook => ({
   entryId: r.book.entry.id,
   title: r.book.title,
   authors: r.book.authors.map((a) => a.name),

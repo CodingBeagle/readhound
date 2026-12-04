@@ -1691,3 +1691,28 @@
 :root[data-theme='fantasy'] { --snow: #c9a6ff; --snow-glow: rgb(243 213 138 / 85%); }
 @media (prefers-color-scheme: dark) { :root[data-theme='fantasy'] { --snow: #fff6d8; --snow-glow: rgb(201 166 255 / 75%); } }
 :root[data-theme='midnight'] { --snow: #f0fdff; --snow-glow: rgb(34 211 238 / 75%); }
+
+/* Zico's Wrapped invitation on Home in December: a card that glows in the theme's chart colours, with a slow sheen. */
+.wrapped-card {
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--chart-1) 22%, transparent), transparent 60%),
+    radial-gradient(120% 140% at 100% 100%, color-mix(in oklab, var(--chart-2) 22%, transparent), transparent 60%),
+    var(--card);
+  color: var(--card-foreground);
+}
+.wrapped-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in oklab, var(--chart-3) 25%, transparent) 50%, transparent 65%);
+  translate: -100% 0;
+  animation: wrapped-sheen 5s ease-in-out 1s infinite;
+}
+@keyframes wrapped-sheen {
+  0% { translate: -100% 0; }
+  40%, 100% { translate: 100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-card::after { animation: none; display: none; }
+}
