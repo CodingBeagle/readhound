@@ -5,6 +5,7 @@ import type { Clock } from '@/db/clock'
 import { loadLibrary } from '@/db/queries'
 import { ReadhoundDB } from '@/db/schema'
 import { achievements } from '@/domain/achievements'
+import { allChallengeProgress, checkChallenge } from '@/domain/challenges'
 import { buildSeriesViews } from '@/domain/series'
 import { buildStatsModel } from '@/domain/stats'
 import { validateSession } from '@/domain/sessions'
@@ -102,4 +103,19 @@ it.each(['2026-11-29', '2026-12-24', '2027-08-15'])('has a weekly goal streak pa
   expect(summary.weekly.best).toBeGreaterThanOrEqual(4)
   expect(summary.weekly.best).toBeLessThanOrEqual(7)
   expect(summary.weekly.next).toBeDefined()
+})
+
+it.each(['2026-01-01', '2026-03-10', '2026-12-04', '2027-08-15'])('has challenges going on and an earned badge on %s', (today) => {
+  const data = buildSampleLibrary({ today })
+  for (const c of data.challenges) expect(checkChallenge(c)).toBeUndefined()
+  const listEntries = new Map<string, Set<string>>()
+  for (const item of data.listItems) listEntries.set(item.listId, (listEntries.get(item.listId) ?? new Set()).add(item.entryId))
+  const progress = allChallengeProgress(data.challenges, buildStatsModel(data), today, { listEntries })
+  const state = (id: string) => progress.find((p) => p.challenge.id === `demo-challenge-${id}`)!.state
+  expect(state('summer')).toBe('complete')
+  expect(state('club')).toBe('active')
+  expect(['active', 'complete']).toContain(state('variety'))
+  expect(['active', 'complete']).toContain(state('season'))
+  // The variety challenge has its nine named tasks.
+  expect(data.challenges.find((c) => c.id === 'demo-challenge-variety')!.tasks.every((t) => !!t.label)).toBe(true)
 })

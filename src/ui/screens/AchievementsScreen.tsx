@@ -7,6 +7,7 @@ import { LevelCard } from '@/ui/achievements/LevelCard'
 import { Medal } from '@/ui/achievements/Medal'
 import { useAchievements } from '@/ui/achievements/useAchievements'
 import { BackLink } from '@/ui/books/BackLink'
+import { ChallengeBadgesSummary } from '@/ui/challenges/HomeChallenges'
 import { ChipToggle } from '@/ui/components/ChipToggle'
 import { ScreenHeader } from '@/ui/layout/ScreenHeader'
 import { formatNumber } from '@/ui/stats/format'
@@ -75,6 +76,13 @@ export function AchievementsScreen() {
           </ul>
         </section>
       )}
+
+      <section aria-labelledby="group-challenges" className="mb-6">
+        <h2 id="group-challenges" className="mb-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+          {t.challenges.badgesTitle}
+        </h2>
+        <ChallengeBadgesSummary />
+      </section>
     </>
   )
 }

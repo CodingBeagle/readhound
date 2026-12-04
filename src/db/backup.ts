@@ -4,6 +4,7 @@
  * library and reads for spreadsheets.
  */
 import type { BookView } from '@/domain/bookView'
+import type { Challenge } from '@/domain/challenges'
 import { toCsv } from '@/domain/csv'
 import type {
   Author,
@@ -28,10 +29,10 @@ import type { ReadhoundDB } from './schema'
 
 export const BACKUP_FORMAT = 'readhound-backup'
 /**
- * Version 2 added series, version 3 cover photos. Older files still import
- * (they simply have no series or cover photos).
+ * Version 2 added series, version 3 cover photos, version 4 reading
+ * challenges. Older files still import (they simply have none of those).
  */
-export const BACKUP_VERSION = 3
+export const BACKUP_VERSION = 4
 
 export const SETTING_LAST_BACKUP = 'lastBackupAt'
 export const SETTING_BACKUP_SNOOZE = 'backupReminderSnoozedUntil'
@@ -53,6 +54,7 @@ export interface BackupData {
   series: Series[]
   seriesMembers: SeriesMember[]
   covers: CoverPhoto[]
+  challenges: Challenge[]
 }
 
 export interface Backup {
@@ -80,6 +82,7 @@ export const BACKUP_TABLES = [
   'series',
   'seriesMembers',
   'covers',
+  'challenges',
 ] as const satisfies readonly (keyof BackupData)[]
 
 /** Primary key field per table, used to sanity-check rows on import. */
@@ -99,6 +102,7 @@ const KEY_FIELDS: Record<keyof BackupData, readonly string[]> = {
   series: ['id'],
   seriesMembers: ['id', 'seriesId'],
   covers: ['id', 'editionId', 'dataUrl'],
+  challenges: ['id', 'name'],
 }
 
 export async function createBackup(db: ReadhoundDB, clock: Clock, appVersion: string): Promise<Backup> {

@@ -5,7 +5,10 @@ import { useNavigate } from 'react-router'
 
 import { useServices } from '@/app/services'
 import { WEEKLY_STREAK, type AchievementId, type Tier, type Unlock } from '@/domain/achievements'
+import type { ChallengeColour, ChallengeIcon } from '@/domain/challenges'
 import { t } from '@/i18n'
+import { ChallengeBadge } from '@/ui/challenges/ChallengeBadge'
+import { useChallenges } from '@/ui/challenges/useChallenges'
 import { ConfettiBurst } from '@/ui/motion/Celebration'
 
 import { Medal } from './Medal'
@@ -21,12 +24,16 @@ interface Seen {
   ids: string[]
   level: number
 }
+/** Settings key for the challenges whose completion has been celebrated. */
+export const SETTING_CHALLENGES_CELEBRATED = 'challengesCelebrated'
 
 type Toast =
   | { kind: 'unlock'; key: string; achievement: AchievementId; tier: Tier | 'special'; step?: number }
   | { kind: 'level'; key: string; name: string }
   | { kind: 'welcome'; key: string; count: number }
   | { kind: 'batch'; key: string; count: number }
+  | { kind: 'challenge'; key: string; id: string; name: string; icon: ChallengeIcon; colour: ChallengeColour }
+  | { kind: 'challengeBatch'; key: string; count: number }
 
 const SHOW_MS = 4200
 /** More unlocks than this at once (after an import) get one toast together. */
@@ -48,6 +55,36 @@ export function AchievementToasts() {
   const [burst, setBurst] = useState(0)
   const navigate = useNavigate()
   const quiet = useAchievementsQuiet()
+  const challenges = useChallenges()
+  const challengesSeen = useLiveQuery(async () => ((await db.settings.get(SETTING_CHALLENGES_CELEBRATED))?.value as string[] | undefined) ?? null, [db])
+  const challengesCelebrated = useRef<Set<string> | null>(null)
+
+  // A challenge completed: one toast each (or one for many after an import). The first run marks what is already complete as seen.
+  useEffect(() => {
+    if (!challenges || challengesSeen === undefined || quiet) return
+    const complete = challenges.filter((p) => p.state === 'complete')
+    if (challengesCelebrated.current === null) {
+      if (challengesSeen === null) {
+        challengesCelebrated.current = new Set(complete.map((p) => p.challenge.id))
+        void db.settings.put({ key: SETTING_CHALLENGES_CELEBRATED, value: [...challengesCelebrated.current] })
+        return
+      }
+      challengesCelebrated.current = new Set(challengesSeen)
+    }
+    const known = challengesCelebrated.current
+    const fresh = complete.filter((p) => !known.has(p.challenge.id))
+    if (fresh.length === 0) return
+    for (const p of fresh) known.add(p.challenge.id)
+    void db.settings.put({ key: SETTING_CHALLENGES_CELEBRATED, value: [...known] })
+    setQueue((q) => [
+      ...q,
+      ...(fresh.length > BATCH_OVER
+        ? [{ kind: 'challengeBatch', key: `challenges-${fresh[0]!.challenge.id}`, count: fresh.length } satisfies Toast]
+        : fresh.map(
+            (p): Toast => ({ kind: 'challenge', key: `challenge-${p.challenge.id}`, id: p.challenge.id, name: p.challenge.name, icon: p.challenge.icon, colour: p.challenge.colour }),
+          )),
+    ])
+  }, [challenges, challengesSeen, db, quiet])
 
   useEffect(() => {
     if (!summary || seen === undefined || quiet) return
@@ -98,7 +135,7 @@ export function AchievementToasts() {
               type="button"
               onClick={() => {
                 setQueue((q) => q.slice(1))
-                navigate('/achievements')
+                navigate(current.kind === 'challenge' ? `/challenges/${current.id}` : current.kind === 'challengeBatch' ? '/challenges' : '/achievements')
               }}
               className="surface pointer-events-auto flex w-full max-w-sm items-center gap-3 p-3 text-left shadow-xl"
               initial={{ opacity: 0, y: -40, scale: 0.9 }}
@@ -116,6 +153,25 @@ export function AchievementToasts() {
 }
 
 function ToastBody({ toast }: { toast: Toast }) {
+  if (toast.kind === 'challenge')
+    return (
+      <>
+        <motion.span initial={{ rotate: -30, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 14, delay: 0.1 }}>
+          <ChallengeBadge icon={toast.icon} colour={toast.colour} earned shine />
+        </motion.span>
+        <span className="flex min-w-0 flex-col">
+          <span className="text-xs font-medium text-muted-foreground">{t.challenges.toast}</span>
+          <span className="font-semibold">{toast.name}</span>
+        </span>
+      </>
+    )
+  if (toast.kind === 'challengeBatch')
+    return (
+      <span className="flex min-w-0 flex-col">
+        <span className="text-xs font-medium text-muted-foreground">{t.challenges.toast}</span>
+        <span className="font-semibold">{t.challenges.toastBatch(toast.count)}</span>
+      </span>
+    )
   if (toast.kind === 'unlock') {
     const showTier = toast.tier !== 'special' && toast.achievement !== WEEKLY_STREAK
     const name = achievementName(toast)

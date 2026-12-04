@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 
+import type { Challenge } from '@/domain/challenges'
 import type {
   Author,
   Category,
@@ -41,6 +42,7 @@ export class ReadhoundDB extends Dexie {
   series!: EntityTable<Series, 'id'>
   seriesMembers!: EntityTable<SeriesMember, 'id'>
   covers!: EntityTable<CoverPhoto, 'id'>
+  challenges!: EntityTable<Challenge, 'id'>
 
   constructor(name = 'readhound') {
     super(name)
@@ -68,6 +70,10 @@ export class ReadhoundDB extends Dexie {
     // Cover photos taken or picked by the reader (design doc, Cover photos).
     this.version(3).stores({
       covers: 'id, editionId',
+    })
+    // Reading challenges (design doc, Reading challenges).
+    this.version(4).stores({
+      challenges: 'id, createdAt',
     })
   }
 }

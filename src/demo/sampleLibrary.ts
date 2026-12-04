@@ -8,6 +8,8 @@
  */
 import type { BackupData } from '@/db/backup'
 import { SETTING_BUDDY_INTRODUCED } from '@/domain/buddy'
+import { seasonOf, templateDraft, type Challenge, type ChallengeDraft, type ChallengeTask } from '@/domain/challenges'
+import { t } from '@/i18n'
 import { localParts } from '@/domain/stats/calendar'
 import {
   reachedWeeks,
@@ -466,6 +468,7 @@ function simulate(options: SampleOptions, pace: number): { data: BackupData; ran
     series,
     seriesMembers,
     covers: [],
+    challenges: demoChallenges(today),
   }
   return { data, ranOutAfter }
 }
@@ -511,5 +514,55 @@ export function demoWeeklyGoalHistory(sessions: readonly ReadingSession[], today
   return [
     { from: addDays(thisWeek, -364), target: earlier },
     { from: thisWeek, target: demoWeeklyGoal(sessions, today, timeZone) },
+  ]
+}
+
+/**
+ * Challenges for the demo: a yearly variety challenge partly done, a seasonal
+ * one going on, last summer's challenge complete (so a badge shows), and a
+ * custom book club challenge with a list rule and a checklist.
+ */
+export function demoChallenges(today: string): Challenge[] {
+  const year = Number(today.slice(0, 4))
+  const c = t.challenges
+  const at = (date: string) => `${date}T09:00:00.000Z`
+  let n = 0
+  const make = (id: string, draft: ChallengeDraft, created: string): Challenge => ({
+    id: `demo-challenge-${id}`,
+    ...draft,
+    tasks: draft.tasks.map((task) => ({ ...task, id: `demo-task-${id}-${++n}` }) as ChallengeTask),
+    createdAt: at(created),
+    updatedAt: at(created),
+  })
+  const variety = templateDraft('variety', today, c.templates.variety.labels)
+  const season = seasonOf(today)
+  const lastSummer = `${year - 1}-06-01`
+  // Ticked a few weeks ago, but never before this year began.
+  const hosted = [addDays(today, -20), `${year}-01-01`].sort().at(-1)!
+  return [
+    make('variety', { ...variety, name: c.templates.variety.name, description: c.templates.variety.description }, `${year}-01-01`),
+    make('season', { ...templateDraft('season', today), name: c.seasonName[season.season], description: c.templates.season.description }, season.from),
+    make(
+      'summer',
+      { ...templateDraft('season', lastSummer), tasks: [{ kind: 'books', count: 3, criteria: {} }], name: c.seasonName.summer, description: 'Three books over the summer holiday.' },
+      lastSummer,
+    ),
+    make(
+      'club',
+      {
+        name: `Book club ${year}`,
+        description: 'Keep up with the club’s picks this year.',
+        icon: 'coffee',
+        colour: 'rose',
+        from: `${year}-01-01`,
+        to: `${year}-12-31`,
+        tasks: [
+          { kind: 'books', label: 'Read two of the club’s picks', count: 2, criteria: { listId: 'demo-list-club' } },
+          { kind: 'manual', label: 'Host a book club evening', doneOn: hosted },
+          { kind: 'manual', label: 'Suggest a book for the club' },
+        ],
+      },
+      `${year}-01-01`,
+    ),
   ]
 }

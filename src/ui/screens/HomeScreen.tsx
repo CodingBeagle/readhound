@@ -22,6 +22,7 @@ import { useAchievements } from '@/ui/achievements/useAchievements'
 import { NextInSeries } from '@/ui/series/NextInSeries'
 import { HomePicks } from '@/ui/recommendations/HomePicks'
 import { WeeklyGoalCard } from '@/ui/weekly/WeeklyGoalCard'
+import { HomeChallenges } from '@/ui/challenges/HomeChallenges'
 
 export function HomeScreen() {
   const books = useLibrary()
@@ -70,6 +71,7 @@ export function HomeScreen() {
           {goal?.targetPages !== undefined && <GoalPaceBar pace={goalPace(goal.targetPages, pagesRead(model, periodFor('this_year', today)), year, today)} unit="pages" />}
         </div>
       ) : null}
+      <HomeChallenges className="mb-5" />
       {model && today.slice(5, 7) === '12' && reviewYears(model).includes(year) && (
         <Link
           to={`/stats/year/${year}`}
