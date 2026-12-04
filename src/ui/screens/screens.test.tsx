@@ -507,29 +507,65 @@ describe('stats', () => {
   })
 })
 
-describe('year in review', () => {
-  it('steps through the cards for a demo year with buttons and arrow keys', async () => {
+describe("Zico's Wrapped", () => {
+  const w = t.wrapped
+  async function enterDemo() {
     const user = userEvent.setup()
     const router = renderAt('/demo')
     await user.click(await screen.findByRole('button', { name: t.demo.enter }))
     await screen.findByText(t.demo.banner, {}, { timeout: 5000 })
-    const year = new Date().getFullYear() - 1
+    return { user, router }
+  }
+
+  it('steps through the story of a demo year with buttons and arrow keys, hosted by Zico', async () => {
+    const { user, router } = await enterDemo()
+    const year = Number(services.clock.now().getFullYear()) - 1
     await act(() => router.navigate(`/stats/year/${year}`))
-    const dialog = await screen.findByRole('dialog', { name: t.review.title(year) }, { timeout: 5000 })
-    expect(within(dialog).getByRole('heading', { name: t.review.intro(year) })).toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog', { name: w.title(year) }, { timeout: 5000 })
+    expect(dialog).toHaveAttribute('data-slide', 'intro')
+    expect(within(dialog).getByText(w.intro.title(year))).toBeInTheDocument()
+    expect(within(dialog).getByTestId('wrapped-zico-line').textContent).not.toBe('')
 
     await user.click(within(dialog).getByRole('button', { name: t.review.next }))
-    expect(within(dialog).getByText(t.review.totals)).toBeInTheDocument()
+    expect(dialog).toHaveAttribute('data-slide', 'books')
+    expect(await within(dialog).findByText(w.books.kicker)).toBeInTheDocument()
     await user.keyboard('{ArrowRight}')
-    expect(within(dialog).getByText(t.review.topAuthors)).toBeInTheDocument()
+    expect(dialog).toHaveAttribute('data-slide', 'pages')
     await user.keyboard('{ArrowLeft}')
-    expect(within(dialog).getByText(t.review.totals)).toBeInTheDocument()
+    expect(dialog).toHaveAttribute('data-slide', 'books')
 
-    for (let i = 0; i < 12 && within(dialog).queryByRole('button', { name: t.review.next }); i++) await user.click(within(dialog).getByRole('button', { name: t.review.next }))
-    expect(within(dialog).getByRole('button', { name: t.review.save })).toBeInTheDocument()
+    const seen: string[] = []
+    for (let i = 0; i < 20 && within(dialog).queryByRole('button', { name: t.review.next }); i++) {
+      await user.click(within(dialog).getByRole('button', { name: t.review.next }))
+      seen.push(dialog.getAttribute('data-slide')!)
+    }
+    // A full sample year has every kind of slide that comes from reading.
+    expect(seen).toEqual(expect.arrayContaining(['months', 'readerType', 'genre', 'author', 'outro']))
+    expect(await within(dialog).findByRole('button', { name: w.share })).toBeInTheDocument()
+
+    await user.click(await within(dialog).findByRole('button', { name: w.replay }))
+    expect(dialog).toHaveAttribute('data-slide', 'intro')
 
     await user.keyboard('{Escape}')
     expect(router.state.location.pathname).toBe('/stats')
+  })
+
+  it('invites the reader on Home in December, and only then', async () => {
+    const at = (iso: string): Clock => ({ now: () => new Date(iso), timeZone: systemClock.timeZone })
+    services = { ...services, clock: at('2026-12-10T12:00:00') }
+    const { router } = await enterDemo()
+    await act(() => router.navigate('/'))
+    const card = await screen.findByTestId('wrapped-card', {}, { timeout: 5000 })
+    expect(card).toHaveAttribute('href', '/stats/year/2026')
+    expect(within(card).getByText(w.homeTitle(2026))).toBeInTheDocument()
+  })
+
+  it('stays away from Home outside December', async () => {
+    services = { ...services, clock: { now: () => new Date('2026-11-10T12:00:00'), timeZone: systemClock.timeZone } }
+    const { router } = await enterDemo()
+    await act(() => router.navigate('/'))
+    await screen.findByTestId('beagle-buddy', {}, { timeout: 5000 })
+    expect(screen.queryByTestId('wrapped-card')).toBeNull()
   })
 })
 

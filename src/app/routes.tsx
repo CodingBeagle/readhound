@@ -25,7 +25,8 @@ import { WorkScreen } from '@/ui/screens/WorkScreen'
 // The stats screen carries the chart libraries, so it loads on first visit only.
 const StatsScreen = lazy(() => import('@/ui/screens/StatsScreen').then((m) => ({ default: m.StatsScreen })))
 
-const YearInReviewScreen = lazy(() => import('@/ui/screens/YearInReviewScreen').then((m) => ({ default: m.YearInReviewScreen })))
+// Zico's Wrapped, the year in review, carries its animations and share card, so it loads on first visit only.
+const WrappedScreen = lazy(() => import('@/ui/wrapped/WrappedScreen').then((m) => ({ default: m.WrappedScreen })))
 
 export const routes: RouteObject[] = [
   {
@@ -46,7 +47,7 @@ export const routes: RouteObject[] = [
         path: 'stats/year/:year',
         element: (
           <Suspense fallback={<HoundLoader />}>
-            <YearInReviewScreen />
+            <WrappedScreen />
           </Suspense>
         ),
       },

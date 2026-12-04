@@ -219,7 +219,7 @@ function Overview({ model, period, preset, today }: { model: StatsModel; period:
         <div className="flex flex-wrap gap-2">
           {reviewYears(model).map((y) => (
             <Button key={y} asChild variant="outline" size="sm">
-              <Link to={`/stats/year/${y}`}>{t.review.title(y)}</Link>
+              <Link to={`/stats/year/${y}`}>{t.wrapped.title(y)}</Link>
             </Button>
           ))}
         </div>

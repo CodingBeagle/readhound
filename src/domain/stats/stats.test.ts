@@ -3,7 +3,7 @@
  * (design doc, acceptance criterion 7). The arithmetic is in the comments.
  */
 import { achievements, levelFor } from '../achievements'
-import type { Author, Category, Edition, LibraryEntry, Read, ReadingSession, Work } from '../types'
+import type { Author, Category, Edition, LibraryEntry, Note, Read, ReadingSession, Work } from '../types'
 import {
   attributeReads,
   authorCountries,
@@ -40,6 +40,8 @@ import {
   whereIStop,
   yearInReview,
   reviewYears,
+  wrapped,
+  readerTypeOf,
 } from './index'
 
 const TODAY = '2026-06-15'
@@ -391,5 +393,67 @@ describe('year in review', () => {
   it('lists the years that have finished books', () => {
     expect(reviewYears(model)).toEqual([2026, 2025])
     expect(yearInReview(model, 2024)).toMatchObject({ books: 0, pages: 0, longest: undefined, streak: { length: 0 } })
+  })
+})
+
+describe("Zico's Wrapped", () => {
+  const note = (id: string, entryId: string, kind: Note['kind'], createdOn: string, text = `Line ${id}`): Note => ({
+    id,
+    entryId,
+    kind,
+    text,
+    page: 12,
+    createdAt: `${createdOn}T10:00:00.000Z`,
+    updatedAt: `${createdOn}T10:00:00.000Z`,
+  })
+  const notes = [
+    note('q1', 'n1', 'quote', '2025-12-20'), // saved before the year, on a book finished in it: counts
+    note('q2', 'n2', 'quote', '2026-03-01'), // saved in the year, on the 5-star book: the one read out
+    note('q3', 'n4', 'quote', '2024-05-01'), // saved in another year, on a book not finished in this one: left out
+    note('x1', 'n2', 'note', '2026-03-02'), // a note, not a quote
+    note('q4', 'n5', 'quote', '2026-04-01', '   '), // blank
+  ]
+
+  it('adds the story extras to the year in review', () => {
+    const w = wrapped(model, 2026, notes)
+    expect(w).toMatchObject({ year: 2026, books: 2, pages: 895, previousBooks: 1, newAuthors: 1, quotes: 2 })
+    expect(w.finished.map((b) => b.endedOn)).toEqual(['2026-01-07', '2026-02-03'])
+    expect(w.months).toHaveLength(12)
+    expect(w.months.slice(0, 3)).toEqual([
+      { month: '2026-01', pages: 400, books: 1 },
+      { month: '2026-02', pages: 300, books: 1 },
+      { month: '2026-03', pages: 45, books: 0 },
+    ])
+    expect(w.months[5]).toEqual({ month: '2026-06', pages: 150, books: 0 })
+    expect(w.busiestMonth).toEqual({ month: '2026-01', pages: 400 })
+    expect(w.biggestDay).toEqual({ date: '2026-01-06', pages: 150 }) // five days of 150; the earliest wins
+    // Every session starts at 19:00 or 20:00 local time.
+    expect(w.readerType).toBe('evening')
+    expect(w.readerTypeShare).toBe(1)
+    // Mon 130, Tue 300, Wed 200, Sun 265
+    expect(w.favouriteWeekday).toBe(1)
+    expect(w.stack.landmark.name).toBe('Little Mermaid statue')
+    expect(w.stack.times).toBeLessThan(1)
+    expect(w.quote).toEqual({ noteId: 'q2', text: 'Line q2', page: 12, entryId: 'n2', title: 'The Martian', authors: ['Andy Weir'] })
+  })
+
+  it('has nothing extra for a year without reading', () => {
+    const w = wrapped(model, 2023, notes)
+    expect(w).toMatchObject({ books: 0, quotes: 0, newAuthors: 0, readerType: undefined, busiestMonth: undefined, biggestDay: undefined, quote: undefined })
+    expect(w.months.every((m) => m.pages === 0)).toBe(true)
+  })
+
+  it('names the reader type by the hour reading started', () => {
+    expect([4, 5, 10, 11, 16, 17, 21, 22, 0].map(readerTypeOf)).toEqual([
+      'nightOwl',
+      'earlyBird',
+      'earlyBird',
+      'daytime',
+      'daytime',
+      'evening',
+      'evening',
+      'nightOwl',
+      'nightOwl',
+    ])
   })
 })
