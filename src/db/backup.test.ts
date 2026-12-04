@@ -4,6 +4,7 @@ import { isBackupDue } from '@/domain/backup'
 import { toCsv } from '@/domain/csv'
 
 import { BackupError, backupCounts, clearEverything, createBackup, libraryCsv, markBackedUp, parseBackup, readsCsv, restoreBackup } from './backup'
+import { createChallenge } from './challenges'
 import type { Clock } from './clock'
 import { CollectionsRepository } from './collections'
 import { LibraryRepository } from './library'
@@ -40,6 +41,17 @@ async function seed(db: ReadhoundDB) {
   await collections.addNote(entryId, { kind: 'quote', text: 'Jeg har en fornemmelse for sne, "siger" hun', page: 33 })
   await collections.setGoal({ year: 2026, targetBooks: 25 })
   await collections.setSetting('preferredLanguages', ['dan', 'eng'])
+  await createChallenge(db, clock, {
+    name: 'Danske forfattere',
+    icon: 'heart',
+    colour: 'rose',
+    from: '2026-01-01',
+    to: '2026-12-31',
+    tasks: [
+      { kind: 'books', count: 3, criteria: { countries: ['DK'], listId: list } },
+      { kind: 'manual', label: 'Visit a library', doneOn: '2026-11-20' },
+    ],
+  })
   return { entryId }
 }
 
@@ -61,6 +73,19 @@ describe('JSON backup', () => {
     expect(again.data.entries[0]!.owned).toBe(true)
     expect(again.data.covers).toHaveLength(1)
     expect(again.data.covers[0]!.dataUrl).toBe('data:image/jpeg;base64,/9j/AAAA')
+    expect(again.data.challenges).toHaveLength(1)
+    expect(again.data.challenges[0]!.tasks[1]).toMatchObject({ kind: 'manual', doneOn: '2026-11-20' })
+  })
+
+  it('restores version 3 backups, made before reading challenges, with none', async () => {
+    const source = await newDb()
+    await seed(source)
+    const backup = await createBackup(source, clock, '0.1.0')
+    const old = { ...backup, version: 3, data: { ...backup.data, challenges: undefined } }
+    const target = await newDb()
+    await restoreBackup(target, parseBackup(JSON.stringify(old)))
+    expect(await target.challenges.count()).toBe(0)
+    expect(await target.covers.count()).toBe(1)
   })
 
   it('restores version 2 backups, made before cover photos, with no photos', async () => {

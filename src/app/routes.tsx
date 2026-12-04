@@ -6,6 +6,9 @@ import { AppShell } from '@/ui/layout/AppShell'
 import { AchievementsScreen } from '@/ui/screens/AchievementsScreen'
 import { AddBookScreen } from '@/ui/screens/AddBookScreen'
 import { BookScreen } from '@/ui/screens/BookScreen'
+import { ChallengeEditScreen } from '@/ui/screens/ChallengeEditScreen'
+import { ChallengeScreen } from '@/ui/screens/ChallengeScreen'
+import { ChallengesScreen } from '@/ui/screens/ChallengesScreen'
 import { DemoScreen } from '@/ui/screens/DemoScreen'
 import { ForYouScreen } from '@/ui/screens/ForYouScreen'
 import { GenreBackfillScreen } from '@/ui/screens/GenreBackfillScreen'
@@ -14,6 +17,7 @@ import { IsbnLookupScreen } from '@/ui/screens/IsbnLookupScreen'
 import { HomeScreen } from '@/ui/screens/HomeScreen'
 import { LibraryScreen } from '@/ui/screens/LibraryScreen'
 import { ManualEntryScreen } from '@/ui/screens/ManualEntryScreen'
+import { NewChallengeScreen } from '@/ui/screens/NewChallengeScreen'
 import { NotFoundScreen } from '@/ui/screens/NotFoundScreen'
 import { ProfileScreen } from '@/ui/screens/ProfileScreen'
 import { SearchScreen, SearchWorkRedirect } from '@/ui/screens/SearchScreen'
@@ -61,6 +65,11 @@ export const routes: RouteObject[] = [
       },
       { path: 'profile', element: <ProfileScreen /> },
       { path: 'achievements', element: <AchievementsScreen /> },
+      { path: 'challenges', element: <ChallengesScreen /> },
+      { path: 'challenges/new', element: <NewChallengeScreen /> },
+      { path: 'challenges/create', element: <ChallengeEditScreen /> },
+      { path: 'challenges/:challengeId', element: <ChallengeScreen /> },
+      { path: 'challenges/:challengeId/edit', element: <ChallengeEditScreen /> },
       { path: 'wardrobe', element: <WardrobeScreen /> },
       { path: 'for-you', element: <ForYouScreen /> },
       { path: 'genres/suggest', element: <GenreBackfillScreen /> },

@@ -22,6 +22,7 @@ import { DangerZone } from '@/ui/profile/DangerZone'
 import { DEFAULT_PROFILE_TAB, profilePanelId, profileTabFrom, profileTabId, ProfileTabs, type ProfileTab } from '@/ui/profile/ProfileTabs'
 import { BuddyArt } from '@/ui/brand/BeagleBuddy'
 import { LevelCard } from '@/ui/achievements/LevelCard'
+import { ChallengeBadgesSummary } from '@/ui/challenges/HomeChallenges'
 import { useAchievements } from '@/ui/achievements/useAchievements'
 import { Section } from '@/ui/layout/Section'
 import { prefersReducedMotion } from '@/ui/motion/bookAddedConfetti'
@@ -60,6 +61,9 @@ export function ProfileScreen() {
         {tab === 'goals' && (
           <>
             <AchievementsSection />
+            <Section title={t.challenges.title}>
+              <ChallengeBadgesSummary />
+            </Section>
             <GoalSection />
             <WeeklyGoalSection />
           </>

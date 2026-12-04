@@ -59,7 +59,17 @@ test('save a quote from a photo of a page, after framing and correcting it', asy
   await expect(dialog).toBeVisible()
   const preview = dialog.getByRole('img', { name: /Page photo/ })
   await expect(preview).toBeVisible()
-  const box = (await preview.boundingBox())!
+  // The preview sizes itself to the dialog once it is laid out; on a busy runner the
+  // first measurement can come before that. Wait until two readings agree, or the
+  // drags below land off the edges they aim for.
+  let box = (await preview.boundingBox())!
+  await expect
+    .poll(async () => {
+      const previous = box
+      box = (await preview.boundingBox())!
+      return JSON.stringify(box) === JSON.stringify(previous)
+    }, { intervals: [200] })
+    .toBe(true)
 
   // Frame only the first paragraph: pull the bottom edge up to just below it.
   // The photo is 900 × 1200 and fitted into the preview; the paragraph ends about a quarter of the way down the page.

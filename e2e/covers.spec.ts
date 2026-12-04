@@ -70,7 +70,7 @@ test('take a cover photo for a book without a cover, crop it, back it up and rem
   const file = testInfo.outputPath('backup.json')
   await (await downloading).saveAs(file)
   const backup = JSON.parse(await readFile(file, 'utf8'))
-  expect(backup.version).toBe(3)
+  expect(backup.version).toBe(4)
   expect(backup.data.covers).toHaveLength(1)
   expect(backup.data.covers[0].dataUrl).toMatch(/^data:image\/jpeg;base64,/)
 

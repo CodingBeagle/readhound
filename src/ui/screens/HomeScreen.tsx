@@ -22,6 +22,7 @@ import { useAchievements } from '@/ui/achievements/useAchievements'
 import { NextInSeries } from '@/ui/series/NextInSeries'
 import { HomePicks } from '@/ui/recommendations/HomePicks'
 import { WeeklyGoalCard } from '@/ui/weekly/WeeklyGoalCard'
+import { HomeChallenges } from '@/ui/challenges/HomeChallenges'
 import { WrappedCard } from '@/ui/wrapped/WrappedCard'
 
 export function HomeScreen() {
@@ -73,6 +74,7 @@ export function HomeScreen() {
           {goal?.targetPages !== undefined && <GoalPaceBar pace={goalPace(goal.targetPages, pagesRead(model, periodFor('this_year', today)), year, today)} unit="pages" />}
         </div>
       ) : null}
+      <HomeChallenges className="mb-5" />
       {!readingInCard && (
         <>
           <ScreenHeader title={t.screens.home.title} />
