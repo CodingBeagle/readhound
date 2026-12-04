@@ -169,6 +169,15 @@ const NOTES = [
   'The narrator is not to be trusted.',
 ]
 
+/** Short, well-known lines saved as quotes: [book title, quote, page]. */
+const SAVED_QUOTES: [string, string, number][] = [
+  ['The Hobbit', 'In a hole in the ground there lived a hobbit.', 1],
+  ['Dune', 'I must not fear. Fear is the mind-killer.', 8],
+  ['Piranesi', 'The Beauty of the House is immeasurable; its Kindness infinite.', 5],
+  ['Station Eleven', 'Survival is insufficient.', 58],
+  ['Nineteen Eighty-Four', 'Who controls the past controls the future: who controls the present controls the past.', 44],
+]
+
 /** Small, fast, seedable random number generator (mulberry32). */
 function random(seed: number) {
   let a = seed >>> 0
@@ -428,15 +437,13 @@ function simulate(options: SampleOptions, pace: number): { data: BackupData; ran
       updatedAt: entry.statusChangedAt,
     })
   }
-  notes.push({
-    id: id('note'),
-    entryId: started[0]!.entry.id,
-    kind: 'quote',
-    text: 'Sample quote: save the lines you want to keep, with the page they are on.',
-    page: 42,
-    createdAt: now,
-    updatedAt: now,
-  })
+  // Saved quotes, which Zico reads out on Home now and then.
+  for (const [i, [title, text, page]] of SAVED_QUOTES.entries()) {
+    const found = books.find((b) => b.book.title === title)
+    if (!found) continue
+    const at = addDays(today, -(i * 9 + 2)) + 'T20:00:00.000Z'
+    notes.push({ id: id('note'), entryId: found.entry.id, kind: 'quote', text, page, createdAt: at, updatedAt: at })
+  }
 
   const year = Number(today.slice(0, 4))
   const data: BackupData = {
