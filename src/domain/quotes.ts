@@ -7,6 +7,7 @@
 import { foldText } from './bookView'
 import { QUOTE_THEMES, type QuoteData, type QuoteTheme, type Quote, type QuoteBook } from './quoteTypes'
 import type { StatBook } from './stats/model'
+import type { Note } from './types'
 
 export { QUOTE_THEMES, type Quote, type QuoteBook, type QuoteData, type QuoteTheme } from './quoteTypes'
 
@@ -14,12 +15,15 @@ export { QUOTE_THEMES, type Quote, type QuoteBook, type QuoteData, type QuoteThe
 export const SETTING_BUDDY_QUOTES = 'buddyQuotes'
 
 export interface QuoteSettings {
+  /** Quotes from the classic books that ship with the app. */
   enabled: boolean
-  /** Favourite themes; empty means every theme. */
+  /** Favourite themes for the classic quotes; empty means every theme. */
   themes: QuoteTheme[]
+  /** Quotes the reader saved on their own books (notes of kind 'quote'). */
+  saved: boolean
 }
 
-export const DEFAULT_QUOTE_SETTINGS: QuoteSettings = { enabled: true, themes: [] }
+export const DEFAULT_QUOTE_SETTINGS: QuoteSettings = { enabled: true, themes: [], saved: true }
 
 const isTheme = (t: unknown): t is QuoteTheme => (QUOTE_THEMES as readonly unknown[]).includes(t)
 
@@ -30,6 +34,7 @@ export function parseQuoteSettings(value: unknown): QuoteSettings {
   return {
     enabled: typeof v.enabled === 'boolean' ? v.enabled : true,
     themes: Array.isArray(v.themes) ? QUOTE_THEMES.filter((t) => (v.themes as unknown[]).includes(t)) : [],
+    saved: typeof v.saved === 'boolean' ? v.saved : true,
   }
 }
 
@@ -65,7 +70,7 @@ export function parseQuoteHistory(value: unknown): string[] {
  * from the half of the pool that was shown longest ago. So a visit never replays
  * the last visit's quotes, and favourite themes with few quotes still mix them up.
  */
-export function pickQuote(pool: readonly Quote[], history: readonly string[], random: () => number = Math.random): Quote | undefined {
+export function pickQuote<Q extends { id: string }>(pool: readonly Q[], history: readonly string[], random: () => number = Math.random): Q | undefined {
   if (pool.length === 0) return undefined
   const lastSeen = new Map(history.map((id, i) => [id, i]))
   const fresh = pool.filter((q) => !lastSeen.has(q.id))
@@ -73,6 +78,85 @@ export function pickQuote(pool: readonly Quote[], history: readonly string[], ra
     ? fresh
     : [...pool].sort((a, b) => lastSeen.get(a.id)! - lastSeen.get(b.id)!).slice(0, Math.max(1, Math.floor(pool.length / 2)))
   return candidates[Math.min(candidates.length - 1, Math.floor(random() * candidates.length))]
+}
+
+/** A quote the reader saved on one of their books, ready for the buddy to read out. */
+export interface SavedQuote {
+  /** `saved:<note id>`, so it shares the shown-quotes history with the classic quotes without clashing. */
+  id: string
+  entryId: string
+  text: string
+  page?: number
+  title: string
+  author?: string
+}
+
+/** Saved quotes get ids with this prefix in the shown-quotes history. */
+export const SAVED_QUOTE_PREFIX = 'saved:'
+/** Longer saved quotes are cut at a word near this many characters, so the bubble stays readable. */
+export const SAVED_QUOTE_MAX = 280
+
+/** The reader's saved quotes on books still in the library, newest first. Empty quotes are skipped. */
+export function savedQuotes(notes: readonly Note[], books: readonly StatBook[]): SavedQuote[] {
+  const byEntry = new Map(books.map((b) => [b.entry.id, b]))
+  const quotes: SavedQuote[] = []
+  for (const note of [...notes].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
+    const book = byEntry.get(note.entryId)
+    const text = note.kind === 'quote' ? savedQuoteText(note.text) : ''
+    if (!book || !text) continue
+    quotes.push({ id: SAVED_QUOTE_PREFIX + note.id, entryId: note.entryId, text, page: note.page, title: book.title, author: book.authors[0]?.name })
+  }
+  return quotes
+}
+
+/**
+ * A saved quote as the buddy says it: simple markdown marks and stray quotation
+ * marks around the whole text dropped, spaces tidied (line breaks kept, for
+ * poems), and long passages cut at a word with an ellipsis.
+ */
+export function savedQuoteText(text: string, max = SAVED_QUOTE_MAX): string {
+  let clean = text
+    .replace(/(\*\*|__|\*|`)/g, '')
+    .replace(/^\s*>\s?/gm, '')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  const wrapped = /^["“‘'](.*)["”’']$/s.exec(clean)
+  if (wrapped && !/["“”]/.test(wrapped[1]!)) clean = wrapped[1]!.trim()
+  if (clean.length <= max) return clean
+  const cut = clean.slice(0, max)
+  const space = cut.search(/\s\S*$/)
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.–—-]+$/, '')}…`
+}
+
+/** How often a quote turn goes to the reader's own quotes when there are classic ones too: more saved quotes, more often, up to half. */
+export function savedQuoteShare(savedCount: number): number {
+  return Math.min(0.5, savedCount / 8)
+}
+
+/** A quote for the buddy's bubble: from the classic books or from the reader's own saved quotes. */
+export type BuddyQuote = { kind: 'classic'; quote: Quote } | { kind: 'saved'; quote: SavedQuote }
+
+/**
+ * The next quote for the buddy. With both kinds on hand, the reader's own quotes
+ * get a share of the turns that grows with how many there are (a handful of saved
+ * quotes would otherwise come round every other minute); within each kind the
+ * pick is random and avoids the quotes shown lately.
+ */
+export function pickBuddyQuote(
+  classic: readonly Quote[],
+  saved: readonly SavedQuote[],
+  history: readonly string[],
+  random: () => number = Math.random,
+): BuddyQuote | undefined {
+  const useSaved = saved.length > 0 && (classic.length === 0 || random() < savedQuoteShare(saved.length))
+  if (useSaved) {
+    const quote = pickQuote(saved, history, random)
+    return quote && { kind: 'saved', quote }
+  }
+  const quote = pickQuote(classic, history, random)
+  return quote && { kind: 'classic', quote }
 }
 
 /** The history with a quote just shown added at the end. */

@@ -7,11 +7,16 @@ import {
   quotesFor,
   quoteTheme,
   parseQuoteHistory,
+  pickBuddyQuote,
   pickQuote,
   rememberQuote,
+  savedQuotes,
+  savedQuoteShare,
+  savedQuoteText,
   type QuoteData,
 } from './quotes'
 import type { StatBook } from './stats/model'
+import type { Note } from './types'
 
 describe('the quote book', () => {
   const { books, quotes } = QUOTE_DATA
@@ -55,12 +60,15 @@ describe('the quote book', () => {
 
 describe('quote settings', () => {
   it('defaults to quotes on with every theme', () => {
-    expect(parseQuoteSettings(undefined)).toEqual({ enabled: true, themes: [] })
-    expect(parseQuoteSettings('nonsense')).toEqual({ enabled: true, themes: [] })
+    expect(parseQuoteSettings(undefined)).toEqual({ enabled: true, themes: [], saved: true })
+    expect(parseQuoteSettings('nonsense')).toEqual({ enabled: true, themes: [], saved: true })
+    // Settings saved before saved quotes existed read them back as on.
+    expect(parseQuoteSettings({ enabled: false, themes: [] }).saved).toBe(true)
+    expect(parseQuoteSettings({ enabled: true, themes: [], saved: false }).saved).toBe(false)
   })
 
   it('keeps known themes only, in the usual order', () => {
-    expect(parseQuoteSettings({ enabled: false, themes: ['hope', 'bogus', 'love'] })).toEqual({ enabled: false, themes: ['love', 'hope'] })
+    expect(parseQuoteSettings({ enabled: false, themes: ['hope', 'bogus', 'love'] })).toEqual({ enabled: false, themes: ['love', 'hope'], saved: true })
   })
 })
 
@@ -125,5 +133,68 @@ describe('picking quotes', () => {
     const library = [book('Emma', 'Jane Austen'), book('Pride & Prejudice', 'Austen, Jane'), book('Pride and prejudice', 'Jane Austen')]
     expect(bookInLibrary(data.books.b!, library)).toBe(library[2])
     expect(bookInLibrary(data.books.b!, [library[0]!])).toBeUndefined()
+  })
+})
+
+describe('saved quotes', () => {
+  const book = (id: string, title: string, author?: string) =>
+    ({ entry: { id }, title, authors: author ? [{ id: 'a', name: author }] : [] }) as unknown as StatBook
+  const note = (id: string, entryId: string, text: string, extra: Partial<Note> = {}): Note => ({
+    id,
+    entryId,
+    kind: 'quote',
+    text,
+    createdAt: `2026-01-0${id.length}T10:00:00Z`,
+    updatedAt: '2026-01-01T10:00:00Z',
+    ...extra,
+  })
+  const library = [book('e1', 'Dune', 'Frank Herbert'), book('e2', 'Untitled notes')]
+
+  it('reads quotes on books in the library, newest first, skipping notes and empty or orphaned quotes', () => {
+    const notes = [
+      note('n', 'e1', 'Fear is the mind-killer.', { page: 8 }),
+      note('nn', 'e2', 'Second.'),
+      note('nnn', 'e1', 'Just a note.', { kind: 'note' }),
+      note('nnnn', 'e1', '   '),
+      note('nnnnn', 'gone', 'From a deleted book.'),
+    ]
+    expect(savedQuotes(notes, library)).toEqual([
+      { id: 'saved:nn', entryId: 'e2', text: 'Second.', page: undefined, title: 'Untitled notes', author: undefined },
+      { id: 'saved:n', entryId: 'e1', text: 'Fear is the mind-killer.', page: 8, title: 'Dune', author: 'Frank Herbert' },
+    ])
+  })
+
+  it('tidies the text: markdown marks, wrapping quotation marks and spaces, keeping line breaks', () => {
+    expect(savedQuoteText('“I must  **not** fear.”')).toBe('I must not fear.')
+    expect(savedQuoteText('> Line one  \n>   line two\n\n\n\nAfter')).toBe('Line one\nline two\n\nAfter')
+    // Quotation marks inside the quote stay.
+    expect(savedQuoteText('“Yes,” she said. “No.”')).toBe('“Yes,” she said. “No.”')
+  })
+
+  it('cuts long quotes at a word with an ellipsis', () => {
+    const long = 'word '.repeat(100).trim()
+    const cut = savedQuoteText(long, 50)
+    expect(cut.length).toBeLessThanOrEqual(51)
+    expect(cut).toMatch(/word…$/)
+  })
+
+  it('gives saved quotes more turns the more there are, up to half', () => {
+    expect(savedQuoteShare(0)).toBe(0)
+    expect(savedQuoteShare(1)).toBe(0.125)
+    expect(savedQuoteShare(4)).toBe(0.5)
+    expect(savedQuoteShare(40)).toBe(0.5)
+  })
+
+  it('mixes saved quotes in with the classic ones', () => {
+    const saved = savedQuotes([note('n', 'e1', 'Mine.'), note('nn', 'e1', 'Also mine.')], library)
+    // First draw decides the kind: below the share (2/8) is a saved quote.
+    expect(pickBuddyQuote(data.quotes, saved, [], () => 0.1)?.kind).toBe('saved')
+    expect(pickBuddyQuote(data.quotes, saved, [], () => 0.9)?.kind).toBe('classic')
+    // With only one kind on hand, that kind it is.
+    expect(pickBuddyQuote([], saved, [], () => 0.9)?.kind).toBe('saved')
+    expect(pickBuddyQuote(data.quotes, [], [], () => 0)?.kind).toBe('classic')
+    expect(pickBuddyQuote([], [], [])).toBeUndefined()
+    // Saved quotes share the history, so they do not repeat either.
+    expect(pickBuddyQuote([], saved, ['saved:nn'], () => 0.9)?.quote.id).toBe('saved:n')
   })
 })

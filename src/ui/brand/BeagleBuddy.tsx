@@ -11,22 +11,24 @@ import {
   bookInLibrary,
   isQuoteTurn,
   parseQuoteHistory,
-  pickQuote,
+  pickBuddyQuote,
   quoteSearchText,
   quotesFor,
   quoteTheme,
   rememberQuote,
   SETTING_QUOTE_HISTORY,
+  type BuddyQuote,
   type Quote,
   type QuoteData,
   type QuoteTheme,
+  type SavedQuote,
 } from '@/domain/quotes'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/ui/components/ui/button'
 import { useAchievements } from '@/ui/achievements/useAchievements'
 import { useWeeklyGoal } from '@/ui/hooks/useWeeklyGoal'
-import { useQuoteData, useQuoteSettings } from '@/ui/hooks/useQuotes'
+import { useQuoteData, useQuoteSettings, useSavedQuotes } from '@/ui/hooks/useQuotes'
 import { useStatsModel } from '@/ui/hooks/useStats'
 import { celebrateBookAdded } from '@/ui/motion/bookAddedConfetti'
 import type { Look } from '@/domain/wardrobe'
@@ -38,6 +40,7 @@ import { GlassesFront, Hat, OutfitFront } from './WardrobeArt'
 import { findBookLink } from '@/ui/search/links'
 
 const b = t.buddy
+const NO_SAVED_QUOTES: SavedQuote[] = []
 
 /** Settings key for the milestones the buddy has already cheered, so each one gets confetti once. */
 export const SETTING_BUDDY_CELEBRATED = 'buddyCelebrated'
@@ -55,7 +58,8 @@ export const QUOTE_MS = 30_000
  * reader's reading, it says something in a speech bubble, and it cheers with
  * confetti once per fresh milestone. Tapping it gets a reaction, and wakes it
  * up for a moment when it is sleepy. With quotes on, it takes turns between its
- * own lines and a quote from a classic book; tapping it during a quote shows
+ * own lines and a quote, from a classic book or one the reader saved on their
+ * own books; tapping it during a quote shows
  * another one. The very first time, he introduces himself by name until his
  * next comment, a tap, or news about the reading.
  */
@@ -92,6 +96,8 @@ export function BeagleBuddy({ className }: { className?: string }) {
   const favourites = quoteSettings?.themes
   const daySeed = hashOf(today)
   const quotes = useMemo(() => (quoteData && favourites ? quotesFor(quoteData, favourites) : []), [quoteData, favourites])
+  const saved = useSavedQuotes(Boolean(quoteSettings?.saved)) ?? NO_SAVED_QUOTES
+  const hasQuotes = quotes.length > 0 || saved.length > 0
   const quoteHistory = useLiveQuery(async () => parseQuoteHistory((await db.settings.get(SETTING_QUOTE_HISTORY))?.value), [db])
 
   const [chatter, setChatter] = useState(0)
@@ -99,21 +105,29 @@ export function BeagleBuddy({ className }: { className?: string }) {
   const [skipped, setSkipped] = useState(0)
   const [pokes, setPokes] = useState(0)
   const hasMilestone = Boolean(state?.milestone)
-  const quoting = !asleep && !introducing && quotes.length > 0 && isQuoteTurn(chatter, daySeed, hasMilestone)
+  const quoting = !asleep && !introducing && hasQuotes && isQuoteTurn(chatter, daySeed, hasMilestone)
   // Each quote turn, and each skip, draws a new random quote, avoiding the ones shown lately (also on earlier visits).
-  const [current, setCurrent] = useState<Quote>()
+  const [current, setCurrent] = useState<BuddyQuote>()
   const pickKey = quoting ? `${chatter}:${skipped}` : undefined
   const pickedFor = useRef<string | undefined>(undefined)
   useEffect(() => {
     if (!pickKey || !quoteHistory || pickedFor.current === pickKey) return
     pickedFor.current = pickKey
-    const next = pickQuote(quotes, quoteHistory)
+    const next = pickBuddyQuote(quotes, saved, quoteHistory)
     if (!next) return
     setCurrent(next)
-    void db.settings.put({ key: SETTING_QUOTE_HISTORY, value: rememberQuote(quoteHistory, next.id) })
-  }, [pickKey, quoteHistory, quotes, db])
-  const quote = quoting && current && quotes.some((q) => q.id === current.id) ? current : undefined
-  const rotates = introducing || (Boolean(state?.weekly) && !hasMilestone) || quotes.length > 0
+    void db.settings.put({ key: SETTING_QUOTE_HISTORY, value: rememberQuote(quoteHistory, next.quote.id) })
+  }, [pickKey, quoteHistory, quotes, saved, db])
+  // The quote still on offer (a saved quote may have been edited or deleted meanwhile, so it is looked up again).
+  const quote: BuddyQuote | undefined = !quoting || !current
+    ? undefined
+    : current.kind === 'classic'
+      ? quotes.some((q) => q.id === current.quote.id) ? current : undefined
+      : (() => {
+          const fresh = saved.find((q) => q.id === current.quote.id)
+          return fresh && { kind: 'saved' as const, quote: fresh }
+        })()
+  const rotates = introducing || (Boolean(state?.weekly) && !hasMilestone) || hasQuotes
   useEffect(() => {
     if (!rotates) return
     // A new timer for every turn and every skipped quote, so a fresh quote gets its full time.
@@ -209,15 +223,17 @@ export function BeagleBuddy({ className }: { className?: string }) {
         <span aria-hidden className="absolute top-1/2 -left-2 size-3 -translate-y-1/2 rotate-45 border-b border-l border-border bg-card" />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={quote?.id ?? message}
+            key={quote?.quote.id ?? message}
             className="relative rounded-2xl border border-border bg-card px-3.5 py-2.5 text-sm font-medium shadow-sm"
             initial={reduce ? false : { opacity: 0, y: 6, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? undefined : { opacity: 0, y: -4 }}
             transition={{ duration: 0.22 }}
           >
-            {quote && quoteData ? (
-              <QuoteBubble quote={quote} data={quoteData} favourites={favourites ?? []} onAnother={() => setSkipped((n) => n + 1)} />
+            {quote?.kind === 'saved' ? (
+              <SavedQuoteBubble quote={quote.quote} onAnother={() => setSkipped((n) => n + 1)} />
+            ) : quote && quoteData ? (
+              <QuoteBubble quote={quote.quote} data={quoteData} favourites={favourites ?? []} onAnother={() => setSkipped((n) => n + 1)} />
             ) : (
               <p role="status">{message}</p>
             )}
@@ -261,6 +277,32 @@ function QuoteBubble({ quote, data, favourites, onAnother }: { quote: Quote; dat
               {q.findShort}
             </Link>
           )}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/** One of the reader's own saved quotes in the speech bubble: the line, the book and page, and a way to another quote or the book. */
+function SavedQuoteBubble({ quote, onAnother }: { quote: SavedQuote; onAnother: () => void }) {
+  const q = b.quotes
+  return (
+    <div data-testid="buddy-quote" data-quote={quote.id} data-saved>
+      <figure role="status" className="m-0">
+        <p className="mb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">{q.savedLabel}</p>
+        <blockquote className="font-display text-[0.95rem] leading-snug font-normal whitespace-pre-line italic">{quote.text}</blockquote>
+        <figcaption className="mt-1.5 text-xs font-medium text-muted-foreground">— {q.savedBy(quote.title, quote.author, quote.page)}</figcaption>
+      </figure>
+      <div className="mt-1.5 -mb-1 -ml-2 flex flex-wrap">
+        <Button type="button" variant="ghost" size="sm" className="h-9 px-2" aria-label={q.another} onClick={onAnother}>
+          <Shuffle aria-hidden />
+          {q.anotherShort}
+        </Button>
+        <Button asChild variant="ghost" size="sm" className="h-9 px-2">
+          <Link to={`/book/${quote.entryId}`} aria-label={q.openBook(quote.title)}>
+            <BookOpen aria-hidden />
+            {q.openBookShort}
+          </Link>
         </Button>
       </div>
     </div>
