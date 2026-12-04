@@ -64,7 +64,7 @@ export const landing = {
       id: 'quotes',
       title: 'Snap a page, keep the quote',
       body: 'Found a line you love? Take a photo of the page, draw a box around the passage and I’ll turn it into text for you. Fix a word if you need to, and the quote is saved with the book. It all happens on your phone, so your photos never go anywhere.',
-      points: ['Photo to text in seconds', 'English and Danish', 'Read right on your device, even offline', 'All your quotes and notes with the book'],
+      points: ['Photo to text in seconds', 'English and Danish', 'Read right on your device, even offline', 'I read your saved quotes back to you'],
     },
     {
       id: 'goal',
