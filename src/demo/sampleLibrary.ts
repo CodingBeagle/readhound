@@ -158,6 +158,8 @@ const BOOKS: SampleBook[] = [
   { title: 'The Girl with the Dragon Tattoo', author: 'Stieg Larsson', year: 2005, pages: 465, lang: 'eng', orig: 'swe', genre: 'crime', plan: 'to_read', lists: ['summer'], series: ['millennium', 1] },
   { title: 'A Short History of Nearly Everything', author: 'Bill Bryson', year: 2003, pages: 544, lang: 'eng', genre: 'science', plan: 'to_read' },
   { title: 'Braiding Sweetgrass', author: 'Robin Wall Kimmerer', year: 2013, pages: 391, lang: 'eng', genre: 'science', plan: 'to_read', lists: ['club'] },
+  // Holds a full quote library, to try browsing and searching it.
+  { title: 'Pride and Prejudice', author: 'Jane Austen', year: 1813, pages: 432, lang: 'eng', genre: 'classic', plan: 'old', lists: ['classics'], favourite: true },
 ]
 
 const NOTES = [
@@ -177,6 +179,24 @@ const SAVED_QUOTES: [string, string, number][] = [
   ['Station Eleven', 'Survival is insufficient.', 58],
   ['Nineteen Eighty-Four', 'Who controls the past controls the future: who controls the present controls the past.', 44],
 ]
+
+/** A quote library for one book: [quote, page], from the public-domain text. */
+const QUOTE_LIBRARY: { title: string; quotes: [string, number][] } = {
+  title: 'Pride and Prejudice',
+  quotes: [
+    ['It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.', 1],
+    ['Vanity and pride are different things, though the words are often used synonymously. A person may be proud without being vain.', 18],
+    ['I could easily forgive his pride, if he had not mortified mine.', 19],
+    ['Happiness in marriage is entirely a matter of chance.', 21],
+    ['I declare after all there is no enjoyment like reading! How much sooner one tires of anything than of a book!', 55],
+    ['In vain I have struggled. It will not do. My feelings will not be repressed. You must allow me to tell you how ardently I admire and love you.', 189],
+    ['Till this moment I never knew myself.', 208],
+    ['There is a stubbornness about me that never can bear to be frightened at the will of others. My courage always rises at every attempt to intimidate me.', 174],
+    ['For what do we live, but to make sport for our neighbours, and laugh at them in our turn?', 364],
+    ['Think only of the past as its remembrance gives you pleasure.', 369],
+    ['I cannot fix on the hour, or the spot, or the look, or the words, which laid the foundation. It is too long ago. I was in the middle before I knew that I had begun.', 380],
+  ],
+}
 
 /** Small, fast, seedable random number generator (mulberry32). */
 function random(seed: number) {
@@ -443,6 +463,13 @@ function simulate(options: SampleOptions, pace: number): { data: BackupData; ran
     if (!found) continue
     const at = addDays(today, -(i * 9 + 2)) + 'T20:00:00.000Z'
     notes.push({ id: id('note'), entryId: found.entry.id, kind: 'quote', text, page, createdAt: at, updatedAt: at })
+  }
+  const quoted = books.find((b) => b.book.title === QUOTE_LIBRARY.title)
+  for (const [i, [text, page]] of QUOTE_LIBRARY.quotes.entries()) {
+    if (!quoted) break
+    // Saved over a few weeks, a couple of days apart and not in page order.
+    const at = addDays(today, -(((i * 7) % 11) * 3 + 4)) + 'T21:00:00.000Z'
+    notes.push({ id: id('note'), entryId: quoted.entry.id, kind: 'quote', text, page, createdAt: at, updatedAt: at })
   }
 
   const year = Number(today.slice(0, 4))

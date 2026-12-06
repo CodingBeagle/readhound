@@ -19,9 +19,17 @@ export function PageQuotePicker({
   language,
   page,
   pageCount,
+  compact = false,
+  buttonSize,
+  children,
   onSave,
 }: {
   language: OcrLanguage
+  /** Just the buttons, without the card, title and hint. */
+  compact?: boolean
+  buttonSize?: 'sm'
+  /** More buttons for the same row. */
+  children?: React.ReactNode
   page?: number
   pageCount?: number
   onSave: (quote: PageQuoteInput) => Promise<void> | void
@@ -37,20 +45,25 @@ export function PageQuotePicker({
   }
 
   return (
-    <div className="flex flex-col gap-2 surface p-3">
-      <p className="text-sm font-medium">{q.title}</p>
-      <p className="text-xs text-muted-foreground">{q.hint}</p>
+    <div className={compact ? 'contents' : 'flex flex-col gap-2 surface p-3'}>
+      {!compact && (
+        <>
+          <p className="text-sm font-medium">{q.title}</p>
+          <p className="text-xs text-muted-foreground">{q.hint}</p>
+        </>
+      )}
       <div className="flex flex-wrap gap-2">
         <input ref={camera} type="file" accept="image/*" capture="environment" aria-label={q.takePhotoLabel} className="hidden" onChange={picked} />
         <input ref={library} type="file" accept="image/*" aria-label={q.chooseImageLabel} className="hidden" onChange={picked} />
-        <Button type="button" variant="outline" onClick={() => camera.current?.click()}>
+        <Button type="button" size={buttonSize} variant="outline" onClick={() => camera.current?.click()}>
           <Camera />
           {q.takePhoto}
         </Button>
-        <Button type="button" variant="outline" onClick={() => library.current?.click()}>
+        <Button type="button" size={buttonSize} variant="outline" onClick={() => library.current?.click()}>
           <ImageUp />
           {t.covers.chooseImage}
         </Button>
+        {children}
       </div>
       {/* A portal, because themed surfaces (backdrop blur) would otherwise trap the fixed dialog inside this card. */}
       {file &&

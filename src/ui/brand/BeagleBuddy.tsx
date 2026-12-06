@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Search, Shirt, Shuffle } from 'lucide-react'
+import { BookOpen, Quote as QuoteIcon, Search, Shirt, Shuffle } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -37,6 +37,7 @@ import { useAsleep, useLook } from '@/ui/season/season'
 import { buddyMessage } from './buddyMessages'
 import { HOUND_VIEWBOX, houndColors as c, houndShapes as s, SANTA_HAT_ON_HEAD } from './houndArt'
 import { GlassesFront, Hat, OutfitFront } from './WardrobeArt'
+import { quoteLibraryPath } from '@/ui/quotes/paths'
 import { findBookLink } from '@/ui/search/links'
 
 const b = t.buddy
@@ -299,8 +300,8 @@ function SavedQuoteBubble({ quote, onAnother }: { quote: SavedQuote; onAnother: 
           {q.anotherShort}
         </Button>
         <Button asChild variant="ghost" size="sm" className="h-9 px-2">
-          <Link to={`/book/${quote.entryId}`} aria-label={q.openBook(quote.title)}>
-            <BookOpen aria-hidden />
+          <Link to={quoteLibraryPath(quote.entryId, quote.noteId)} aria-label={q.openBook(quote.title)}>
+            <QuoteIcon aria-hidden />
             {q.openBookShort}
           </Link>
         </Button>

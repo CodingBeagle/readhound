@@ -416,8 +416,25 @@ describe('profile: lists, categories and notes', () => {
     await user.selectOptions(screen.getByLabelText(t.screens.book.noteKind), 'quote')
     await user.type(screen.getByLabelText(t.screens.book.notePage), '12')
     await user.click(screen.getByRole('button', { name: t.screens.book.addNote }))
-    expect(await screen.findByText('En linje jeg vil huske')).toBeInTheDocument()
-    expect(screen.getByText('Quote · p. 12')).toBeInTheDocument()
+    // Quotes go to the quote library; the book page peeks at the latest one.
+    expect(await screen.findByText(t.quoteLibrary.savedHere, { exact: false })).toBeInTheDocument()
+    const card = await screen.findByRole('link', { name: t.quoteLibrary.open(1) })
+    await waitFor(() => expect(card).toHaveTextContent('En linje jeg vil huske'))
+    expect(card).toHaveAttribute('href', `/book/${id}/quotes`)
+    expect(screen.getByText(t.screens.book.noNotes)).toBeInTheDocument()
+  })
+
+  it('keeps plain notes on the book page, away from the quote library', async () => {
+    const id = await addManual('Det', 'Inger Christensen', 'reading', 240)
+    const user = userEvent.setup()
+    renderAt(`/book/${id}`)
+    expect(await screen.findByRole('link', { name: t.quoteLibrary.open(0) })).toHaveTextContent(t.quoteLibrary.emptyPeek)
+    await user.type(screen.getByLabelText(t.screens.book.noteText), 'Lån den til Mette')
+    await user.type(screen.getByLabelText(t.screens.book.notePage), '3')
+    await user.click(screen.getByRole('button', { name: t.screens.book.addNote }))
+    expect(await screen.findByText('Lån den til Mette')).toBeInTheDocument()
+    expect(screen.getByText('p. 3')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: t.quoteLibrary.open(0) })).toBeInTheDocument()
   })
 
   it('saves a reading goal', async () => {
@@ -432,6 +449,99 @@ describe('profile: lists, categories and notes', () => {
     // it, so query afresh inside waitFor rather than holding on to the first element found.
     await waitFor(() => expect(screen.getByText(t.screens.profile.goal.saved)).toBeInTheDocument(), { timeout: 4000 })
     expect(await services.db.goals.get(year)).toEqual({ year, targetBooks: 24 })
+  })
+})
+
+describe('quote library', () => {
+  async function seedQuotes() {
+    const id = await addManual('Klit', 'Anna Sørensen', 'reading', 300)
+    const ids = {
+      tide: await services.collections.addNote(id, { kind: 'quote', text: 'Havet tager altid det, det vil have.', page: 40 }),
+      honest: await services.collections.addNote(id, { kind: 'quote', text: 'Ærlighed varer længst, sagde hun.', page: 12 }),
+      wind: await services.collections.addNote(id, { kind: 'quote', text: 'The wind remembers every dune.' }),
+    }
+    await services.collections.addNote(id, { kind: 'note', text: 'Lent from the library' })
+    // Saved on three different days, the wind quote last.
+    await services.db.notes.update(ids.honest, { createdAt: '2026-02-01T20:00:00.000Z' })
+    await services.db.notes.update(ids.tide, { createdAt: '2026-02-02T20:00:00.000Z' })
+    await services.db.notes.update(ids.wind, { createdAt: '2026-02-03T20:00:00.000Z' })
+    return { id, ids }
+  }
+  const shownQuotes = () => screen.getAllByTestId('library-quote').map((li) => li.querySelector('blockquote')!.textContent)
+
+  it('lists the book’s quotes in book order or newest first, without its notes', async () => {
+    const { id } = await seedQuotes()
+    const user = userEvent.setup()
+    renderAt(`/book/${id}/quotes`)
+    expect(await screen.findByRole('heading', { name: 'Klit' })).toBeInTheDocument()
+    expect(screen.getByTestId('quote-count')).toHaveTextContent('3 quotes')
+    expect(shownQuotes()).toEqual(['Ærlighed varer længst, sagde hun.', 'Havet tager altid det, det vil have.', 'The wind remembers every dune.'])
+    expect(screen.queryByText('Lent from the library')).not.toBeInTheDocument()
+    expect(screen.getAllByTestId('library-quote')[0]).toHaveTextContent('Page 12')
+    await user.click(screen.getByRole('button', { name: t.quoteLibrary.orders.newest }))
+    expect(shownQuotes()[0]).toBe('The wind remembers every dune.')
+  })
+
+  it('searches the quotes, accents and case aside, and marks the words found', async () => {
+    const { id } = await seedQuotes()
+    const user = userEvent.setup()
+    renderAt(`/book/${id}/quotes`)
+    await user.type(await screen.findByRole('searchbox', { name: t.quoteLibrary.search }), 'aerlighed')
+    expect(shownQuotes()).toEqual(['Ærlighed varer længst, sagde hun.'])
+    expect(screen.getByTestId('quote-count')).toHaveTextContent('1 of 3 quotes')
+    expect(screen.getByText('Ærlighed', { selector: 'mark' })).toBeInTheDocument()
+    await user.clear(screen.getByRole('searchbox'))
+    await user.type(screen.getByRole('searchbox'), 'p. 40')
+    expect(shownQuotes()).toEqual(['Havet tager altid det, det vil have.'])
+    await user.clear(screen.getByRole('searchbox'))
+    await user.type(screen.getByRole('searchbox'), 'unicorn')
+    expect(screen.getByText(t.quoteLibrary.noMatch('unicorn'))).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: t.quoteLibrary.clearSearch }))
+    expect(shownQuotes()).toHaveLength(3)
+  })
+
+  it('types, edits and deletes quotes', async () => {
+    const { id } = await seedQuotes()
+    const user = userEvent.setup()
+    renderAt(`/book/${id}/quotes`)
+    await user.click(await screen.findByRole('button', { name: t.quoteLibrary.typeQuote }))
+    await user.type(screen.getByLabelText(t.pageQuotes.text), 'Sandet husker alt.')
+    await user.type(screen.getByLabelText(t.screens.book.notePage), '2')
+    await user.click(screen.getByRole('button', { name: t.pageQuotes.save }))
+    await waitFor(() => expect(shownQuotes()[0]).toBe('Sandet husker alt.'))
+    expect(screen.getAllByTestId('library-quote')[0]).toHaveTextContent('Page 2')
+    expect(await services.db.notes.where('entryId').equals(id).filter((n) => n.text === 'Sandet husker alt.').first()).toMatchObject({ kind: 'quote', page: 2 })
+
+    const first = () => screen.getAllByTestId('library-quote')[0]!
+    await user.click(within(first()).getByRole('button', { name: t.quoteLibrary.edit }))
+    const text = within(first()).getByLabelText(t.pageQuotes.text)
+    await user.clear(text)
+    await user.type(text, 'Sandet husker næsten alt.')
+    await user.click(within(first()).getByRole('button', { name: t.common.save }))
+    await waitFor(() => expect(shownQuotes()[0]).toBe('Sandet husker næsten alt.'))
+
+    await user.click(within(first()).getByRole('button', { name: t.quoteLibrary.delete }))
+    await user.click(within(first()).getByRole('button', { name: t.quoteLibrary.keep }))
+    expect(shownQuotes()).toHaveLength(4)
+    await user.click(within(first()).getByRole('button', { name: t.quoteLibrary.delete }))
+    await user.click(within(first()).getByRole('button', { name: t.common.delete }))
+    await waitFor(() => expect(shownQuotes()).toHaveLength(3))
+    expect(screen.getByText(t.quoteLibrary.deleted)).toBeInTheDocument()
+  })
+
+  it('lights up the quote it was opened on', async () => {
+    const { id, ids } = await seedQuotes()
+    renderAt(`/book/${id}/quotes?quote=${ids.wind}`)
+    await screen.findByRole('heading', { name: 'Klit' })
+    const focused = screen.getAllByTestId('library-quote').filter((li) => li.hasAttribute('data-focused'))
+    expect(focused.map((li) => li.textContent)).toEqual([expect.stringContaining('The wind remembers')])
+  })
+
+  it('says how to add quotes when there are none', async () => {
+    const id = await addManual('Tom', 'Nobody')
+    renderAt(`/book/${id}/quotes`)
+    expect(await screen.findByText(t.quoteLibrary.empty)).toBeInTheDocument()
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
   })
 })
 

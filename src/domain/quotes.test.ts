@@ -159,8 +159,8 @@ describe('saved quotes', () => {
       note('nnnnn', 'gone', 'From a deleted book.'),
     ]
     expect(savedQuotes(notes, library)).toEqual([
-      { id: 'saved:nn', entryId: 'e2', text: 'Second.', page: undefined, title: 'Untitled notes', author: undefined },
-      { id: 'saved:n', entryId: 'e1', text: 'Fear is the mind-killer.', page: 8, title: 'Dune', author: 'Frank Herbert' },
+      { id: 'saved:nn', noteId: 'nn', entryId: 'e2', text: 'Second.', page: undefined, title: 'Untitled notes', author: undefined },
+      { id: 'saved:n', noteId: 'n', entryId: 'e1', text: 'Fear is the mind-killer.', page: 8, title: 'Dune', author: 'Frank Herbert' },
     ])
   })
 

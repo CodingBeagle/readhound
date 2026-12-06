@@ -1716,3 +1716,14 @@
 @media (prefers-reduced-motion: reduce) {
   .wrapped-card::after { animation: none; display: none; }
 }
+
+/* Search hits in the quote library. The bullet journal uses its highlighter. */
+mark.quote-hit {
+  background: rgb(250 204 21 / 40%);
+  color: inherit;
+  border-radius: 0.2em;
+  padding: 0 0.05em;
+}
+:root[data-theme='journal'] mark.quote-hit {
+  background: var(--marker);
+}

@@ -84,6 +84,7 @@ export function pickQuote<Q extends { id: string }>(pool: readonly Q[], history:
 export interface SavedQuote {
   /** `saved:<note id>`, so it shares the shown-quotes history with the classic quotes without clashing. */
   id: string
+  noteId: string
   entryId: string
   text: string
   page?: number
@@ -104,7 +105,7 @@ export function savedQuotes(notes: readonly Note[], books: readonly StatBook[]):
     const book = byEntry.get(note.entryId)
     const text = note.kind === 'quote' ? savedQuoteText(note.text) : ''
     if (!book || !text) continue
-    quotes.push({ id: SAVED_QUOTE_PREFIX + note.id, entryId: note.entryId, text, page: note.page, title: book.title, author: book.authors[0]?.name })
+    quotes.push({ id: SAVED_QUOTE_PREFIX + note.id, noteId: note.id, entryId: note.entryId, text, page: note.page, title: book.title, author: book.authors[0]?.name })
   }
   return quotes
 }

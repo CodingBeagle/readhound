@@ -20,6 +20,7 @@ import { ManualEntryScreen } from '@/ui/screens/ManualEntryScreen'
 import { NewChallengeScreen } from '@/ui/screens/NewChallengeScreen'
 import { NotFoundScreen } from '@/ui/screens/NotFoundScreen'
 import { ProfileScreen } from '@/ui/screens/ProfileScreen'
+import { QuoteLibraryScreen } from '@/ui/screens/QuoteLibraryScreen'
 import { SearchScreen, SearchWorkRedirect } from '@/ui/screens/SearchScreen'
 import { SeriesListScreen } from '@/ui/screens/SeriesListScreen'
 import { SeriesScreen } from '@/ui/screens/SeriesScreen'
@@ -43,6 +44,7 @@ export const routes: RouteObject[] = [
       { path: 'add/manual', element: <ManualEntryScreen /> },
       { path: 'add/isbn/:isbn', element: <IsbnLookupScreen /> },
       { path: 'book/:entryId', element: <BookScreen /> },
+      { path: 'book/:entryId/quotes', element: <QuoteLibraryScreen /> },
       { path: 'library', element: <LibraryScreen /> },
       { path: 'library/work/:workId', element: <WorkScreen /> },
       { path: 'series', element: <SeriesListScreen /> },
