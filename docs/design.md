@@ -179,6 +179,7 @@ interface Read {                      // one attempt at reading the book
   endedOn?: string;                   // date, set when finished or DNF
   outcome?: "finished" | "dnf";       // absent while in progress
   stoppedAtPage?: number;             // for DNF
+  startUnknown?: boolean;             // startedOn is a stand-in (Goodreads import); time-to-finish stats skip it
   startPage?: number;                 // page already reached when the read was added (read before); counted on no date
 }
 
@@ -186,6 +187,7 @@ interface ReadingSession {
   id: string;
   readId: string;
   startedAt: string;                  // timestamp
+  timeZone: string;                   // IANA zone the session was logged in, so its local date never moves
   durationMinutes?: number;
   fromPage: number;                   // page reached before the session
   toPage: number;                     // page reached after the session
@@ -207,6 +209,8 @@ interface Note {
 }
 
 interface Goal { year: number; targetBooks?: number; targetPages?: number }
+
+interface Setting { key: string; value: unknown }   // keys: src/domain/settings.ts (see Storage)
 
 interface Series {
   id: string;
@@ -307,7 +311,7 @@ At most one open Read per entry. The **DNF pile** is the view of entries with `s
 
 ## Goodreads import
 
-Profile → Backup → **Import from Goodreads** (`/import/goodreads`, `GoodreadsImportScreen`) reads the standard Goodreads export, `goodreads_library_export.csv` (goodreads.com → My Books → Import and export → Export Library). It adds to the library; nothing is replaced. Code: `src/domain/goodreads.ts` (parsing and mapping, pure), `src/db/goodreadsImport.ts` (duplicates, Open Library matching, writing), `parseCsv` in `src/domain/csv.ts`. Sample file: `src/domain/__fixtures__/goodreads_library_export.csv`.
+Profile › Data › Import › **Import from Goodreads** (`/import/goodreads`, `GoodreadsImportScreen`) reads the standard Goodreads export, `goodreads_library_export.csv` (goodreads.com → My Books → Import and export → Export Library). It adds to the library; nothing is replaced. Code: `src/domain/goodreads.ts` (parsing and mapping, pure), `src/db/goodreadsImport.ts` (duplicates, Open Library matching, writing), `parseCsv` in `src/domain/csv.ts`. Sample file: `src/domain/__fixtures__/goodreads_library_export.csv`.
 
 **File.** RFC 4180 CSV with a header row; `Title`, `Author` and `Exclusive Shelf` are required, otherwise the file is refused with how-to-export help. Rows without a title are skipped and counted.
 
@@ -697,7 +701,7 @@ The votes are stored in the setting `genreLearning`, which keeps up to 3,000 ter
 
 - **Adding a book:** "Suggested genres" chips appear above the list and category chips and are switched on by default. The reader can switch any off. On save, chosen genres without a category get one created, and the difference between what was suggested and what was chosen is learned.
 - **Book screen:** a book with no genre shows the suggestions to tap.
-- **Profile → Categories → Suggest genres for my library** (`/genres/suggest`): checks every book without a genre, one at a time, with progress. The reader can keep or drop each chip, then Apply or Skip per book, or Apply to all.
+- **Profile › Books › Categories › Suggest genres for my library** (`/genres/suggest`): checks every book without a genre, one at a time, with progress. The reader can keep or drop each chip, then Apply or Skip per book, or Apply to all.
 
 **Network.**
 
@@ -712,7 +716,7 @@ The votes are stored in the setting `genreLearning`, which keeps up to 3,000 ter
 
 ## Danger zone
 
-The last section of Profile deletes everything Readhound stores on this device. That covers every table in the personal database: books, editions and authors, reads, sessions, notes, lists, categories, goals, settings (including the last-backup time) and the Open Library cache.
+The last section of Profile › Data (`src/ui/profile/DangerZone.tsx`) deletes everything Readhound stores on this device. `clearEverything()` in `src/db/backup.ts` clears every table in the personal database: books, editions and authors, reads, sessions, notes, lists, categories, goals, series, cover photos, challenges, settings (including the last-backup time) and the Open Library and Wikidata cache.
 
 It is deliberately hard to trigger:
 1. Tap **Delete all my data…**.
@@ -725,7 +729,7 @@ It is deliberately hard to trigger:
 
 ## Themes and animation
 
-The user picks one of six themes in **Profile → Theme**. The choice is a per-device preference stored in `localStorage` (`readhound.theme`). An inline script in `index.html` applies it before the first paint, so there is no flash. It is not part of the backup.
+The user picks one of six themes in **Profile › Look**. The choice is a per-device preference stored in `localStorage` (`readhound.theme`). An inline script in `index.html` applies it before the first paint, so there is no flash. It is not part of the backup.
 
 | Theme | Look | Light and dark |
 | --- | --- | --- |
@@ -776,7 +780,7 @@ An Easter egg for the whole of December, by the device's local date (`src/domain
 - Every 3 to 6 minutes a gentle snow shower drifts over the app, the first one 2.5 s after opening. A shower lasts about 14 s, eases in and tapers off, and is drawn on one canvas that takes no taps. Flakes are dots and a few six-armed crystals with parallax and wind. Colours come from the theme tokens `--snow` and `--snow-glow`: white with a glow in the theme's colour on dark pages, a pale tint with a white halo on light pages.
 - With reduced motion the hat stays (still) and there is no snow.
 - The app re-checks the date around midnight, so the hat goes on by itself on 1 December.
-- Demo mode only: Profile > Demo mode has a "December mode" switch (setting `demoDecember`, stored in the demo database so the real library never sees it) and a "Make it snow" button.
+- Demo mode only: Profile › About › Demo mode has a "December mode" switch (setting `demoDecember`, stored in the demo database so the real library never sees it) and a "Make it snow" button.
 - The landing page (`/welcome/`) dresses up too, all of December by the visitor's local date (`src/landing/festive.ts`): Zico and the logos wear the Santa hat (`FestiveScope` in `src/ui/season/season.tsx`, since the landing page has no settings), a string of twinkling lights hangs under the top bar, a steady light snowfall (`<Snowfall steady />`, 40 % of a shower's peak, endless) falls behind the top bar, the background glows get red, green and gold tints, the hero shows a greeting pill and the footer a holiday line. `?december=1` previews it in any month and `?december=0` hides it. It is decided in the browser only, so the prerendered SEO HTML is always the everyday page. With reduced motion the lights stand still and no snow falls.
 
 ### Seasonal: bedtime pyjamas
@@ -787,7 +791,7 @@ By the device's local clock (`bedtimePhase` in `src/domain/season.ts`): from 18:
 - The switch is live: the app checks again just after the next 06:00, 18:00 or midnight (at most an hour away) and whenever it comes back to the screen.
 - In December the Santa hat replaces the nightcap and the pyjamas turn Christmas red with cream stripes and green trim.
 - The nightcap's pom-pom sways gently, faster when he trots or is tapped; still with reduced motion.
-- Demo mode only: Profile > Demo mode has "Pyjama time" and "Fast asleep" switches (setting `demoPyjamas` in the demo database: `'evening'` or `'night'`; an older `true` means evening).
+- Demo mode only: Profile › About › Demo mode has "Pyjama time" and "Fast asleep" switches (setting `demoPyjamas` in the demo database: `'evening'` or `'night'`; an older `true` means evening).
 
 ### Wardrobe
 
@@ -796,8 +800,12 @@ The reader dresses Zico in one hat, one pair of glasses and one outfit, each wit
 - He wears them everywhere he appears: the logo, the Home buddy and the barking beagle (side-on versions of the glasses, jumper and bow tie). The Home buddy takes his glasses off while snoozing.
 - The choice is the setting `zicoWardrobe` (`{ hat, glasses, outfit }`, each an item id or null), so it goes into backups with the other settings. Unknown ids are dropped when read.
 - Seasons win over the reader's pick (`resolveLook`): in December the Santa hat replaces any hat, all day; from 18:00 the pyjamas replace the outfit and the nightcap the hat (unless the Santa hat is on, then the pyjamas are the Christmas ones); asleep (midnight to 06:00) the glasses come off too. Reading glasses stay on in the evening. During December days his own outfit stays on, as there is no Christmas day outfit. The wardrobe screen says when a seasonal outfit is covering the picks.
-- Where it lives: a shirt button on the Home buddy card, and a "Zico's wardrobe" section in Profile. The screen shows a big preview (front and side on) and one row per slot of tiles (None plus each item, a radio group); a pick saves straight away, and "Take it all off" resets.
+- Where it lives: a shirt button on the Home buddy card, and a "Zico's wardrobe" section in Profile › Look. The screen shows a big preview (front and side on) and one row per slot of tiles (None plus each item, a radio group); a pick saves straight away, and "Take it all off" resets.
 - Unlocks (later): every item has a `lock`, today always `{ kind: 'free' }`. An item can later name the achievement that unlocks it (`{ kind: 'achievement', achievement }`), and `isAvailable(item, unlocked)` decides whether the picker offers it. Nothing is tied to achievements yet.
+## Landing page
+
+A second Vite entry (`welcome/index.html` → `src/landing/`, copy in `src/landing/copy.ts`, styles in `src/landing/landing.css`) served at `/welcome/`. The app itself stays at the site root so installed PWAs, the service worker fallback and deep links keep working; the service worker never serves the app shell for `/welcome/`.
+
 - The landing page leads with features: Zico’s introduction, a pitch, six feature tiles that jump to their chapters (barcode scan, photo quotes, weekly goals and streaks, stats, Goodreads import, bookshelf), the Open the app button and a quiet "Free · No account · Works offline · Stays on your device" row, then a three-step "How it works". Chapters: find, quotes from photos (New), weekly goal + streak ladder (New), stats, sort, shelf + series, cheer, simple, and a single looks chapter "Make it yours, and dress me up!" (themes, the interactive wardrobe where Zico models looks every 2.6 s until the visitor taps, plus evening pyjamas and the December Santa hat). Copy lives in `src/landing/copy.ts`.
 - Try the demo: the landing page sends visitors straight into demo mode. "Try the demo" is an outlined button next to Open the app in the hero and the finale (and in the top bar from 30rem up), each with the note "Play with two years of sample books. No sign-up, and nothing you do there touches your own library." Chapters with something to see end in a "See it in the demo" pill that opens that part of the app: find and sort → `/library`, goal → Home, stats → `/stats`, shelf → `/library?view=shelf`, cheer → `/achievements`, looks → `/wardrobe` (quotes and simple have none). The top bar also has a GitHub mark (inline SVG, label and tooltip "View source on GitHub") linking to the public repository. The links are `/demo?start=1&to=<path>`: `DemoScreen` starts demo mode by itself (showing "Making sample data…") and replaces the URL with `to`, which `demoTarget()` in `src/lib/demoLink.ts` limits to app paths (anything else lands on Home). The path is `/demo`, so the page load is never counted as a visit.
 - A note from the maker: a thought bubble above Zico in the hero (cream cloud in Caveat handwriting, "A note from my human", pops in after the intro and bobs gently; still with reduced motion) opens a personal note from the maker, the same words as the README intro. The note is a cream ruled sheet with a strip of tape, tilted slightly, over a dimmed page. It is a native modal `<dialog>` rendered through a portal on `document.body` (page inert, focus starts on the close button and stays in the note), and closes on Escape, the close button or a tap anywhere around the paper; focus then returns to the bubble. Only the bubble is in the prerendered HTML. Code in `src/landing/StoryNote.tsx`, words in `landing.story` in `src/landing/copy.ts`.
@@ -816,21 +824,26 @@ The reader dresses Zico in one hat, one pair of glasses and one outfit, each wit
 | Styling | Tailwind CSS |
 | Components | shadcn/ui (Radix primitives) |
 | Animation | Motion (formerly Framer Motion) |
-| Charts | Visx / D3 for custom charts (heatmap, author map, year in review); Recharts for standard bar, donut and line charts |
+| Charts | Recharts for standard bar, donut and line charts; the heatmap and author map are plain SVG, the map projected with d3-geo (`world-atlas` + `topojson-client`) |
 | Local database | Dexie on IndexedDB, with `useLiveQuery` for reactive screens |
 | Server state and caching of Open Library calls | TanStack Query |
 | Text recognition (quotes from page photos) | Tesseract.js, on the device, with self-hosted English and Danish models |
 | Testing | Vitest and React Testing Library for units; Playwright for end-to-end |
 | Hosting | Static files only, no backend. Live at https://readhound.app (GitHub Pages with a custom domain, apex primary, www redirects; HTTPS required for .app). Built with base `/`, landing at `/welcome/` |
 
-The TypeScript types in this document are meant to be used directly. Code is organised by layer: `sources/` (adapters and registry), `db/` (Dexie schema and repositories), `domain/` (status transitions, session logic, stat calculations as pure functions), `ui/` (screens and components).
+The TypeScript types in this document are meant to be used directly (they live in `src/domain/types.ts`). Code is organised by layer: `sources/` (adapters and registry), `db/` (Dexie schema and repositories), `domain/` (status transitions, session logic, stat calculations as pure functions), `ui/` (screens and components). `CLAUDE.md` at the repository root has a file-by-file map and the working rules for the codebase.
 
 ## Storage
 
-- **Local only:** all user data lives on the device. There is no backend and no account in version 1. The only network calls go to Open Library and, for series detection, Wikidata's query service.
+- **Local only:** all user data lives on the device. There is no backend and no account in version 1. The only network calls go to Open Library and, for series and genre detection, Wikidata's query service (plus the anonymous visit count, see Non-functional requirements).
 - In the browser, data is stored in IndexedDB. The app requests persistent storage (`navigator.storage.persist()`) so the browser doesn't evict it.
 - Browser data can still be lost (cleared site data, a new phone), so **export and import are essential**. The app reminds the user to export a backup if the last one is more than 30 days old.
 - All storage access goes through a repository layer, so sync or a server can be added later without touching screens or stats.
+- **Dexie versions** (`src/db/schema.ts`): 1 the core tables, 2 `series` and `seriesMembers`, 3 `covers`, 4 `challenges`. A new table or index is a new `this.version(n)` call; earlier versions are never edited.
+- **Backup format versions** (`BACKUP_VERSION` in `src/db/backup.ts`): 1 core tables, 2 adds series, 3 cover photos, 4 challenges. Every version up to the current one still imports. A new optional field on an existing record needs no bump; a new table does.
+- **Settings:** the `settings` table holds key/value preferences that belong to the library and go into backups. Every key is a constant in `src/domain/settings.ts` and must never be renamed (old backups use it). Read and write them with `getSetting` / `putSetting` / `deleteSetting` (`src/db/settings.ts`) or the live `useSetting` hook (`src/ui/hooks/useSetting.ts`).
+- **Per-device preferences** live in `localStorage`, not in the database or backups: `readhound.theme` (theme), `readhound.demo` (demo mode on) and `readhound.barkSound` (the bark sound).
+- **Demo database:** demo mode opens a second IndexedDB database, `readhound-demo`, seeded from `src/demo/sampleLibrary.ts` through the backup restore path. `seedDemo()` refuses any other database name, so sample data can never reach the real library.
 
 ## Non-functional requirements
 
@@ -907,3 +920,4 @@ The TypeScript types in this document are meant to be used directly. Code is org
 | 2026-12-04 | Reading challenges: goals with a time window made of books tasks (finished books matching rules such as genre, language, pages, author country, list or reread, or counting different authors/genres/languages/countries) and checklist items; ten ready-made ones plus fully custom ones; a badge when complete, celebrated once. Stored in a `challenges` table, backup format version 4 |
 | 2026-12-04 | Zico reads out the reader's own saved quotes alongside the classic-book quotes, on by default with its own switch. Saved quotes get a share of quote turns that grows with their number (up to half), and share the no-repeat history with the classic quotes |
 | 2026-12-04 | Year in review became Zico's Wrapped: a themed story of slides hosted by Zico, with reader type, busiest month, a saved quote and a share card with Zico on it; a Wrapped card on Home all December |
+| 2026-12-06 | Each book's quotes get their own quote library screen with search and ordering; settings keys live in one module (`src/domain/settings.ts`) read through shared helpers, and display formatting in `src/ui/format.ts`; agent and contributor rules live in `CLAUDE.md` |
