@@ -16,14 +16,14 @@ import { Button } from '@/ui/components/ui/button'
 import { useStatsModel } from '@/ui/hooks/useStats'
 import { CountUp } from '@/ui/motion/CountUp'
 import { celebrateBookAdded } from '@/ui/motion/bookAddedConfetti'
-import { formatNumber } from '@/ui/stats/format'
+import { dayLabel, formatNumber, monthLabel } from '@/ui/format'
 
 import { renderWrappedImage, shareOrDownload } from './shareImage'
 
 const w = t.wrapped
 const r = t.review
-const dateLabel = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en', { day: 'numeric', month: 'long', timeZone: 'UTC' })
-const monthName = (month: string) => new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en', { month: 'long', timeZone: 'UTC' })
+const dateLabel = (date: string) => dayLabel(date, { day: 'numeric', month: 'long' })
+const monthName = (month: string) => monthLabel(month, { month: 'long' })
 const monthInitial = (month: string) => monthName(month).slice(0, 1)
 /** "a giraffe", "the Round Tower": common nouns take "a", names take "the". */
 const withArticle = (name: string) => (/^[a-z]/.test(name) ? `a ${name}` : `the ${name}`)

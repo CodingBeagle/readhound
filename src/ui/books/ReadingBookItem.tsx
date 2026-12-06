@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { BookCover } from '@/ui/books/BookCover'
 import { LogPageForm } from '@/ui/books/LogPageForm'
 import { ProgressBar } from '@/ui/books/ProgressBar'
+import { dayLabel } from '@/ui/format'
 
 /**
  * A book being read: cover, page, progress, finish forecast and the
@@ -48,6 +49,6 @@ export function ReadingBookItem({ book, forecast, compact = false }: { book: Boo
 
 function ForecastLine({ forecast }: { forecast?: { date: string } }) {
   if (!forecast) return null
-  const label = new Date(`${forecast.date}T12:00:00Z`).toLocaleDateString('en', { day: 'numeric', month: 'short' })
+  const label = dayLabel(forecast.date, { day: 'numeric', month: 'short' })
   return <span className="text-xs text-muted-foreground">{t.screens.stats.finishAround(label)}</span>
 }

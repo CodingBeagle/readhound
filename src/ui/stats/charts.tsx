@@ -6,9 +6,7 @@
  */
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
 
-import { formatNumber } from './format'
-
-export { formatNumber }
+import { formatNumber } from '@/ui/format'
 
 export const SERIES = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)', 'var(--chart-7)', 'var(--chart-8)']
 export const OTHER = 'var(--chart-other)'

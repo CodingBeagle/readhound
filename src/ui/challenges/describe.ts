@@ -5,27 +5,9 @@ import { effectiveAuthorName } from '@/domain/effective'
 import type { BooksTask, Challenge, ChallengeCriteria, ChallengeProgress, ChallengeTask } from '@/domain/challenges'
 import type { Category, List } from '@/domain/types'
 import { t } from '@/i18n'
+import { countryName, dayLabel, languageName } from '@/ui/format'
 
 const c = t.challenges
-
-const languageNames = new Intl.DisplayNames(['en'], { type: 'language' })
-const regionNames = new Intl.DisplayNames(['en'], { type: 'region' })
-
-export function languageName(code: string): string {
-  try {
-    return languageNames.of(code) ?? code
-  } catch {
-    return code
-  }
-}
-
-export function countryName(code: string): string {
-  try {
-    return regionNames.of(code) ?? code
-  } catch {
-    return code
-  }
-}
 
 /** Names the rules refer to by id. */
 export interface Lookups {
@@ -97,21 +79,19 @@ export function taskTitle(task: ChallengeTask): string {
   return task.kind === 'manual' ? task.label : booksTaskTitle(task)
 }
 
-export const dateLabel = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-
 /** "1 Jan 2026 – 31 Dec 2026", "No time limit" and so on. */
 export function windowLabel(challenge: Pick<Challenge, 'from' | 'to'>): string {
-  if (challenge.from && challenge.to) return c.window.range(dateLabel(challenge.from), dateLabel(challenge.to))
-  if (challenge.from) return c.window.since(dateLabel(challenge.from))
-  if (challenge.to) return c.window.until(dateLabel(challenge.to))
+  if (challenge.from && challenge.to) return c.window.range(dayLabel(challenge.from), dayLabel(challenge.to))
+  if (challenge.from) return c.window.since(dayLabel(challenge.from))
+  if (challenge.to) return c.window.until(dayLabel(challenge.to))
   return c.window.always
 }
 
 /** The line under a challenge's name: days left, start date, completion or end. */
 export function stateLine(p: ChallengeProgress): string {
-  if (p.state === 'complete') return c.completedOn(dateLabel(p.completedOn!))
-  if (p.state === 'upcoming') return c.startsOn(dateLabel(p.challenge.from!))
-  if (p.state === 'ended') return c.endedOn(dateLabel(p.challenge.to!))
+  if (p.state === 'complete') return c.completedOn(dayLabel(p.completedOn!))
+  if (p.state === 'upcoming') return c.startsOn(dayLabel(p.challenge.from!))
+  if (p.state === 'ended') return c.endedOn(dayLabel(p.challenge.to!))
   return p.daysLeft !== undefined ? c.daysLeft(p.daysLeft) : windowLabel(p.challenge)
 }
 

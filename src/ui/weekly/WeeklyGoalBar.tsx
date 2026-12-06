@@ -1,7 +1,7 @@
 import type { WeeklyProgress } from '@/domain/weeklyGoal'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
-import { formatNumber } from '@/ui/stats/format'
+import { formatNumber } from '@/ui/format'
 
 const w = t.screens.weekly
 

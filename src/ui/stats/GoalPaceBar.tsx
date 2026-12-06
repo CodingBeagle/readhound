@@ -1,7 +1,7 @@
 import type { GoalPace } from '@/domain/stats'
 import { t } from '@/i18n'
 
-import { formatNumber } from './format'
+import { formatNumber } from '@/ui/format'
 
 const s = t.screens.stats
 
