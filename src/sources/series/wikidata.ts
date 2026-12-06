@@ -16,7 +16,7 @@ export const WIKIDATA_TTL_MS = 30 * DAY
 /** Labels in this order of preference. */
 const LANGUAGES = 'da,en,mul'
 
-export interface WikidataSeriesMember {
+interface WikidataSeriesMember {
   wikidataId: string
   title: string
   position?: number

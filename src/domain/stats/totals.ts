@@ -29,7 +29,7 @@ export function dataRange(model: StatsModel): { first?: string; last?: string } 
   return { first: dates[0], last: dates.at(-1) }
 }
 
-export interface MonthPoint {
+interface MonthPoint {
   month: string
   books: number
   pages: number

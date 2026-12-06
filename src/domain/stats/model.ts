@@ -7,7 +7,7 @@ import { effectiveAuthorName, effectiveEdition } from '../effective'
 import type { Author, Category, Edition, LibraryEntry, Read, ReadingSession, Work } from '../types'
 import { localParts } from './calendar'
 
-export interface StatsInput {
+interface StatsInput {
   entries: readonly LibraryEntry[]
   editions: readonly Edition[]
   works: readonly Work[]
@@ -17,7 +17,7 @@ export interface StatsInput {
   categories: readonly Category[]
 }
 
-export interface StatAuthor {
+interface StatAuthor {
   id: string
   name: string
   country?: string
@@ -42,7 +42,7 @@ export interface StatBook {
 }
 
 /** A session with its local date and hour resolved once. */
-export interface StatSession extends ReadingSession {
+interface StatSession extends ReadingSession {
   date: string
   hour: number
   book: StatBook

@@ -16,9 +16,9 @@ export type Tier = (typeof TIERS)[number]
 export type AchievementGroup = 'reading' | 'habits' | 'variety' | 'collection' | 'special'
 
 /** Points per tier; a one-off special is worth as much as silver. */
-export const TIER_POINTS: Record<Tier | 'special', number> = { bronze: 10, silver: 25, gold: 50, platinum: 100, special: 25 }
+const TIER_POINTS: Record<Tier | 'special', number> = { bronze: 10, silver: 25, gold: 50, platinum: 100, special: 25 }
 
-export const FAMILIES = [
+const FAMILIES = [
   'bookworm',
   'pageTurner',
   'marathoner',
@@ -37,7 +37,7 @@ export const FAMILIES = [
 ] as const
 export type Family = (typeof FAMILIES)[number]
 
-export const SPECIALS = [
+const SPECIALS = [
   'firstChapter',
   'bigDay',
   'weekendBinge',
@@ -63,8 +63,8 @@ export type Special = (typeof SPECIALS)[number]
  * starts the run again, earned steps stay.
  */
 export const WEEKLY_STREAK = 'weeklyStreak' as const
-export type Ladder = typeof WEEKLY_STREAK
-export const WEEKLY_STREAK_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
+type Ladder = typeof WEEKLY_STREAK
+const WEEKLY_STREAK_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
 /** Any achievement: a tiered family, a one-off special or the weekly streak ladder. */
 export type AchievementId = Family | Special | Ladder
 
@@ -96,18 +96,18 @@ export const FAMILY_RULES: Record<Family, { group: AchievementGroup; thresholds:
 }
 
 /** A long book has at least this many pages (Marathoner); Doorstopper and Short and sweet use their own. */
-export const LONG_BOOK = 500
-export const DOORSTOPPER = 800
-export const SHORT_BOOK = 150
-export const FAST_READ_DAYS = 7
-export const BIG_DAY_PAGES = 100
-export const WEEKEND_PAGES = 250
-export const CLASSIC_BEFORE = 1900
-export const CRITIC_RATINGS = 10
+const LONG_BOOK = 500
+const DOORSTOPPER = 800
+const SHORT_BOOK = 150
+const FAST_READ_DAYS = 7
+const BIG_DAY_PAGES = 100
+const WEEKEND_PAGES = 250
+const CLASSIC_BEFORE = 1900
+const CRITIC_RATINGS = 10
 /** Trilogy: complete a series of at least this many books. */
-export const TRILOGY_BOOKS = 3
+const TRILOGY_BOOKS = 3
 
-export interface TierState {
+interface TierState {
   tier: Tier
   threshold: number
   unlockedOn?: string
@@ -138,7 +138,7 @@ export interface SpecialAchievement {
   progress?: { value: number; target: number }
 }
 
-export interface LadderStep {
+interface LadderStep {
   /** Weeks in a row; 1 is the first week the goal was reached. */
   weeks: number
   tier: Tier
@@ -177,7 +177,7 @@ export interface Unlock {
   step?: number
 }
 
-export interface AchievementsInput {
+interface AchievementsInput {
   model: StatsModel
   goals: readonly Goal[]
   /** Series and their members, for the series achievements. */
@@ -200,7 +200,7 @@ export interface AchievementSummary {
 // ---------- Levels ----------
 
 export const LEVELS = ['puppy', 'fetcher', 'sniffer', 'tracker', 'bloodhound', 'readhound'] as const
-export type LevelName = (typeof LEVELS)[number]
+type LevelName = (typeof LEVELS)[number]
 const LEVEL_POINTS = [0, 100, 300, 700, 1300, 2100]
 
 export interface Level {

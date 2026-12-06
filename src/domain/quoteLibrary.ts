@@ -19,7 +19,7 @@ export function latestQuote(quotes: readonly Note[]): Note | undefined {
 }
 
 /** The words of a search, folded like the text they are matched against. */
-export function searchTerms(query: string): string[] {
+function searchTerms(query: string): string[] {
   return foldText(query)
     .split(/[\s"“”‘’'.,;:!?()]+/)
     .filter(Boolean)

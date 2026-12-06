@@ -76,10 +76,10 @@ export function publicationDecades(model: StatsModel, period: Period, includeDnf
   ).sort((a, b) => (a.key === UNKNOWN ? 1 : b.key === UNKNOWN ? -1 : (a.key as number) - (b.key as number)))
 }
 
-export const LENGTH_BUCKETS = ['<200', '200–349', '350–499', '500–749', '750+'] as const
-export type LengthBucket = (typeof LENGTH_BUCKETS)[number]
+const LENGTH_BUCKETS = ['<200', '200–349', '350–499', '500–749', '750+'] as const
+type LengthBucket = (typeof LENGTH_BUCKETS)[number]
 
-export function lengthBucket(pages: number): LengthBucket {
+function lengthBucket(pages: number): LengthBucket {
   return pages < 200 ? '<200' : pages < 350 ? '200–349' : pages < 500 ? '350–499' : pages < 750 ? '500–749' : '750+'
 }
 

@@ -9,8 +9,9 @@ import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { BackLink } from '@/ui/books/BackLink'
 import { ChallengeBadge } from '@/ui/challenges/ChallengeBadge'
-import { dateLabel, progressLine, ruleChips, stateLine, taskTitle, useLookups, windowLabel, type Lookups } from '@/ui/challenges/describe'
+import { progressLine, ruleChips, stateLine, taskTitle, useLookups, windowLabel, type Lookups } from '@/ui/challenges/describe'
 import { useChallenges } from '@/ui/challenges/useChallenges'
+import { dayLabel } from '@/ui/format'
 import { Button } from '@/ui/components/ui/button'
 import { EmptyState } from '@/ui/layout/EmptyState'
 
@@ -140,7 +141,7 @@ function TaskItem({ progress: p, lookups, disabled, onToggle }: { progress: Task
           </span>
           <span className="flex min-w-0 flex-col">
             <span className={cn('font-medium', p.done && 'text-muted-foreground line-through decoration-2')}>{title}</span>
-            <span className="text-xs text-muted-foreground">{p.doneOn ? c.doneOn(dateLabel(p.doneOn)) : c.checklist}</span>
+            <span className="text-xs text-muted-foreground">{p.doneOn ? c.doneOn(dayLabel(p.doneOn)) : c.checklist}</span>
           </span>
         </button>
       </li>

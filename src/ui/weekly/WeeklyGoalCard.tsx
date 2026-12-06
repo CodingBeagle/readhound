@@ -15,7 +15,7 @@ import { Input } from '@/ui/components/ui/input'
 import { useSetWeeklyGoal, useWeeklyGoal } from '@/ui/hooks/useWeeklyGoal'
 import { useStatsModel } from '@/ui/hooks/useStats'
 import { CountUp } from '@/ui/motion/CountUp'
-import { formatNumber } from '@/ui/stats/format'
+import { formatNumber } from '@/ui/format'
 
 import { WeeklyGoalBar } from './WeeklyGoalBar'
 

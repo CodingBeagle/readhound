@@ -10,13 +10,11 @@ import { BackLink } from '@/ui/books/BackLink'
 import { ChallengeBadgesSummary } from '@/ui/challenges/HomeChallenges'
 import { ChipToggle } from '@/ui/components/ChipToggle'
 import { ScreenHeader } from '@/ui/layout/ScreenHeader'
-import { formatNumber } from '@/ui/stats/format'
+import { dayLabel, formatNumber } from '@/ui/format'
 
 const a = t.achievements
 const GROUPS: Exclude<AchievementGroup, 'special'>[] = ['reading', 'habits', 'variety', 'collection']
 type Filter = 'all' | 'unlocked' | 'locked'
-
-const dateLabel = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })
 
 /** Every achievement: level and points on top, then tiered families by group and the one-off specials (design doc, Achievements). */
 export function AchievementsScreen() {
@@ -109,7 +107,7 @@ function FamilyCard({ family: f }: { family: FamilyAchievement }) {
         </ol>
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>{target !== undefined ? a.progress(formatNumber(f.value), formatNumber(target)) : formatNumber(f.value)}</span>
-          {latest?.unlockedOn && <span>{a.unlockedOn(dateLabel(latest.unlockedOn))}</span>}
+          {latest?.unlockedOn && <span>{a.unlockedOn(dayLabel(latest.unlockedOn))}</span>}
         </div>
         {target !== undefined && (
           <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -129,7 +127,7 @@ function SpecialCard({ special: s }: { special: SpecialAchievement }) {
       <h3 className="card-title text-sm font-semibold">{copy.name}</h3>
       <p className="text-xs text-muted-foreground">{copy.description}</p>
       <p className="mt-auto text-xs font-medium">
-        {s.unlocked ? (s.unlockedOn ? a.unlockedOn(dateLabel(s.unlockedOn)) : a.unlocked) : s.progress ? a.progress(String(s.progress.value), String(s.progress.target)) : a.locked}
+        {s.unlocked ? (s.unlockedOn ? a.unlockedOn(dayLabel(s.unlockedOn)) : a.unlocked) : s.progress ? a.progress(String(s.progress.value), String(s.progress.target)) : a.locked}
       </p>
     </li>
   )
@@ -168,7 +166,7 @@ function WeeklyStreakCard({ weekly: w }: { weekly: WeeklyStreakAchievement }) {
           <span className="whitespace-nowrap">
             {copy.current(w.current)} · {copy.best(w.best)}
           </span>
-          {latest?.unlockedOn && <span className="whitespace-nowrap">{a.unlockedOn(dateLabel(latest.unlockedOn))}</span>}
+          {latest?.unlockedOn && <span className="whitespace-nowrap">{a.unlockedOn(dayLabel(latest.unlockedOn))}</span>}
         </div>
         {target !== undefined && w.goalSet && (
           <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>

@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 
 import { useServices } from '@/app/services'
-import { SETTING_SERIES_DISMISSED } from '@/db'
 import type { BookView } from '@/domain/bookView'
 import { formatPosition } from '@/domain/series'
+import { SETTING_SERIES_DISMISSED } from '@/domain/settings'
 import { t } from '@/i18n'
 import { Button } from '@/ui/components/ui/button'
+import { useSetting } from '@/ui/hooks/useSetting'
 
 const s = t.series
 
@@ -18,11 +18,12 @@ const s = t.series
  * Quiet when nothing is found or the lookup fails.
  */
 export function SeriesSuggestion({ book }: { book: BookView }) {
-  const { db, series, seriesDetector } = useServices()
+  const { series, seriesDetector } = useServices()
   const workId = book.edition.workId
   const work = book.work?.sourceRef
   const edition = book.edition.sourceRef
-  const dismissed = useLiveQuery(async () => ((await db.settings.get(SETTING_SERIES_DISMISSED))?.value as string[] | undefined)?.includes(workId) ?? false, [db, workId])
+  const dismissedWorks = useSetting(SETTING_SERIES_DISMISSED, (v) => (v as string[] | undefined) ?? [])
+  const dismissed = dismissedWorks?.includes(workId)
   const [busy, setBusy] = useState(false)
   const enabled = dismissed === false && book.series.length === 0 && (work?.source === 'openlibrary' || edition?.source === 'openlibrary')
   const { data } = useQuery({

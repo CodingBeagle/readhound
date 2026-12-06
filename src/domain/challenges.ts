@@ -106,7 +106,7 @@ export interface BooksTask {
   criteria: ChallengeCriteria
 }
 
-export interface ManualTask {
+interface ManualTask {
   id: string
   kind: 'manual'
   label: string
@@ -161,7 +161,7 @@ export interface ChallengeProgress {
   daysLeft?: number
 }
 
-export interface ChallengeContext {
+interface ChallengeContext {
   /** Entry ids on each list, for the list rule. */
   listEntries?: ReadonlyMap<string, ReadonlySet<string>>
 }
@@ -185,7 +185,7 @@ export function rereadIds(model: StatsModel): Set<string> {
 const byEnded = (a: FinishedRead, b: FinishedRead) => a.endedOn.localeCompare(b.endedOn) || a.startedOn.localeCompare(b.startedOn) || a.id.localeCompare(b.id)
 
 /** Whether a finished read meets every rule. */
-export function matchesCriteria(read: StatRead, criteria: ChallengeCriteria, rereads: ReadonlySet<string>, context: ChallengeContext = {}): boolean {
+function matchesCriteria(read: StatRead, criteria: ChallengeCriteria, rereads: ReadonlySet<string>, context: ChallengeContext = {}): boolean {
   const book = read.book
   const c = criteria
   if (c.genres?.length && !book.genres.some((g) => c.genres!.includes(g.id))) return false
@@ -285,7 +285,7 @@ export function allChallengeProgress(challenges: readonly Challenge[], model: St
 export const WINDOW_KINDS = ['year', 'season', 'month', 'custom', 'open'] as const
 export type WindowKind = (typeof WINDOW_KINDS)[number]
 
-export type Season = 'winter' | 'spring' | 'summer' | 'autumn'
+type Season = 'winter' | 'spring' | 'summer' | 'autumn'
 
 /** Meteorological seasons: winter is December to February, and so on. */
 export function seasonOf(date: string): { season: Season; from: string; to: string } {
@@ -298,7 +298,7 @@ export function seasonOf(date: string): { season: Season; from: string; to: stri
   return { season: 'autumn', from: `${year}-09-01`, to: `${year}-11-30` }
 }
 
-export function lastDayOfMonth(year: number, month: number): string {
+function lastDayOfMonth(year: number, month: number): string {
   const day = new Date(Date.UTC(year, month, 0)).getUTCDate()
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }

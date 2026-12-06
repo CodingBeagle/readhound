@@ -38,7 +38,7 @@ const searches: Record<string, unknown> = {
 }
 
 /** The lookup key for a search URL: the `q` text, or `author:<name>` for author searches. */
-export function fixtureSearchKey(url: URL): string {
+function fixtureSearchKey(url: URL): string {
   const author = url.searchParams.get('author')
   return (author ? `author:${author}` : (url.searchParams.get('q') ?? '')).toLowerCase()
 }

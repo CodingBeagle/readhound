@@ -6,7 +6,7 @@
  */
 import type { OcrLanguage } from '@/domain/ocr'
 
-export type OcrStage = 'loading' | 'reading'
+type OcrStage = 'loading' | 'reading'
 
 export interface OcrProgress {
   stage: OcrStage
@@ -14,7 +14,7 @@ export interface OcrProgress {
   progress: number
 }
 
-export interface OcrResult {
+interface OcrResult {
   text: string
   /** Mean word confidence, 0–100. */
   confidence: number

@@ -6,6 +6,7 @@ import type { Category, Goal, List, Note } from '@/domain/types'
 
 import { newId, systemClock, type Clock } from './clock'
 import type { ReadhoundDB } from './schema'
+import { putSetting } from './settings'
 
 export interface NoteInput {
   kind: Note['kind']
@@ -169,6 +170,6 @@ export class CollectionsRepository {
   }
 
   async setSetting(key: string, value: unknown): Promise<void> {
-    await this.db.settings.put({ key, value })
+    await putSetting(this.db, key, value)
   }
 }

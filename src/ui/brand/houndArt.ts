@@ -50,7 +50,7 @@ export const houndShapes = {
 /** Where the December Santa hat sits on the head (see `SantaHat.tsx`). Never part of the icons. */
 export const SANTA_HAT_ON_HEAD = 'translate(258 138) rotate(-9) scale(0.95)'
 
-export type HoundBackground = 'rounded' | 'square' | 'none'
+type HoundBackground = 'rounded' | 'square' | 'none'
 
 /**
  * The logo as a standalone SVG document.

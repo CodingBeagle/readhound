@@ -17,7 +17,7 @@ export class GoodreadsError extends Error {
 }
 
 /** One finished, DNF or in-progress read made from a row. */
-export interface GoodreadsRead {
+interface GoodreadsRead {
   startedOn: string
   endedOn?: string
   outcome?: 'finished' | 'dnf'
@@ -63,7 +63,7 @@ export interface GoodreadsBook {
   privateNotes?: string
 }
 
-export interface GoodreadsFile {
+interface GoodreadsFile {
   books: GoodreadsBook[]
   /** Rows that couldn't be used (no title), with the reason. */
   skippedRows: { row: number; reason: string }[]
@@ -300,7 +300,7 @@ export function titleAuthorKey(title: string, authors: readonly string[]): strin
   return `${main}|${surname}`
 }
 
-export interface ImportCounts {
+interface ImportCounts {
   books: number
   byStatus: Record<Status, number>
   finishedReads: number

@@ -8,12 +8,12 @@ import { houndShapes as s } from './houndArt'
  * Santa hat, which stands in for his nightcap.
  */
 // oxlint-disable-next-line react/only-export-components
-export const PYJAMAS = {
+const PYJAMAS = {
   everyday: { base: '#5b7fd1', shade: '#4665ad', stripe: '#dfe8fb', trim: '#2f4a8a', pom: '#fffdf8' },
   christmas: { base: '#c62828', shade: '#9f1f1f', stripe: '#fff3ea', trim: '#15803d', pom: '#fffdf8' },
 } as const
 
-export type PyjamaColors = (typeof PYJAMAS)[keyof typeof PYJAMAS]
+type PyjamaColors = (typeof PYJAMAS)[keyof typeof PYJAMAS]
 
 // oxlint-disable-next-line react/only-export-components
 export const pyjamaColors = (festive: boolean): PyjamaColors => (festive ? PYJAMAS.christmas : PYJAMAS.everyday)

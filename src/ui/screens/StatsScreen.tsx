@@ -55,34 +55,17 @@ import { AuthorMap } from '@/ui/stats/AuthorMap'
 import { LevelCard } from '@/ui/achievements/LevelCard'
 import { useAchievements } from '@/ui/achievements/useAchievements'
 import { ChartCard, StatTile } from '@/ui/stats/ChartCard'
-import { DonutChart, formatNumber, OTHER, RatingScatter, SERIES, SimpleBarChart, SplitBar, StackedBarChart } from '@/ui/stats/charts'
+import { DonutChart, OTHER, RatingScatter, SERIES, SimpleBarChart, SplitBar, StackedBarChart } from '@/ui/stats/charts'
 import { GoalPaceBar } from '@/ui/stats/GoalPaceBar'
 import { Heatmap } from '@/ui/stats/Heatmap'
 import { profileLink } from '@/ui/profile/ProfileTabs'
+import { countryName, dayLabel, formatNumber, languageName, monthLabel } from '@/ui/format'
 
 const s = t.screens.stats
 
-const languageNames = new Intl.DisplayNames(['en'], { type: 'language' })
-const regionNames = new Intl.DisplayNames(['en'], { type: 'region' })
-const languageName = (code: string) => {
-  if (code === 'unknown') return s.unknown
-  try {
-    return languageNames.of(code) ?? code
-  } catch {
-    return code
-  }
-}
-const countryName = (code: string) => {
-  if (code === 'unknown') return s.noCountry
-  try {
-    return regionNames.of(code) ?? code
-  } catch {
-    return code
-  }
-}
-const monthLabel = (month: string, style: 'short' | 'long' = 'short') =>
-  new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en', { month: style, ...(style === 'long' && { year: 'numeric' }) })
-const dateLabel = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })
+const languageLabel = (code: string) => (code === 'unknown' ? s.unknown : languageName(code))
+const countryLabel = (code: string) => (code === 'unknown' ? s.noCountry : countryName(code))
+const longMonthLabel = (month: string) => monthLabel(month, { month: 'long', year: 'numeric' })
 
 /** All stats from the design doc's definitions table, filtered by period. */
 export function StatsScreen() {
@@ -226,15 +209,15 @@ function Overview({ model, period, preset, today }: { model: StatsModel; period:
       </ChartCard>
       <ChartCard
         title={s.booksPerMonth}
-        table={{ headers: [s.month, s.books], rows: months.map((m) => [monthLabel(m.month, 'long'), m.books]) }}
+        table={{ headers: [s.month, s.books], rows: months.map((m) => [longMonthLabel(m.month), m.books]) }}
       >
-        <SimpleBarChart data={months} x="month" y="books" name={s.books} tickFormatter={tick} labelFormatter={(m) => monthLabel(m, 'long')} />
+        <SimpleBarChart data={months} x="month" y="books" name={s.books} tickFormatter={tick} labelFormatter={longMonthLabel} />
       </ChartCard>
       <ChartCard
         title={s.pagesPerMonth}
-        table={{ headers: [s.month, s.pages], rows: months.map((m) => [monthLabel(m.month, 'long'), formatNumber(m.pages)]) }}
+        table={{ headers: [s.month, s.pages], rows: months.map((m) => [longMonthLabel(m.month), formatNumber(m.pages)]) }}
       >
-        <SimpleBarChart data={months} x="month" y="pages" name={s.pages} tickFormatter={tick} labelFormatter={(m) => monthLabel(m, 'long')} />
+        <SimpleBarChart data={months} x="month" y="pages" name={s.pages} tickFormatter={tick} labelFormatter={longMonthLabel} />
       </ChartCard>
     </Group>
   )
@@ -273,7 +256,7 @@ function Habits({ model, period, today }: { model: StatsModel; period: Period; t
     <Group title={s.sections.habits}>
       <ChartCard
         title={s.heatmap}
-        summary={longest.length ? `${s.longestStreak}: ${s.days(longest.length)} (${dateLabel(longest.from!)} – ${dateLabel(longest.to!)})` : undefined}
+        summary={longest.length ? `${s.longestStreak}: ${s.days(longest.length)} (${dayLabel(longest.from!)} – ${dayLabel(longest.to!)})` : undefined}
         className="md:col-span-2"
         table={{ headers: [s.date, s.pages], rows: heat.filter((d) => d.pages > 0).map((d) => [d.date, d.pages]) }}
       >
@@ -316,7 +299,7 @@ function Habits({ model, period, today }: { model: StatsModel; period: Period; t
                   <Link to={`/book/${read.book.entry.id}`} className="font-medium underline-offset-4 hover:underline">
                     {read.book.title}
                   </Link>
-                  <span className="block text-muted-foreground">{forecast ? s.finishAround(dateLabel(forecast.date)) : s.noForecast}</span>
+                  <span className="block text-muted-foreground">{forecast ? s.finishAround(dayLabel(forecast.date)) : s.noForecast}</span>
                 </span>
               </li>
             )
@@ -380,7 +363,7 @@ function WhatIRead({ model, period, includeDnf }: { model: StatsModel; period: P
   const authorSplit = newVsReturningAuthors(model, period, includeDnf)
   const langs = languages(model, period, includeDnf)
   const langData = [
-    ...langs.slice(0, 3).map((l, i) => ({ name: languageName(l.key), value: l.count, color: SERIES[i]! })),
+    ...langs.slice(0, 3).map((l, i) => ({ name: languageLabel(l.key), value: l.count, color: SERIES[i]! })),
     ...(langs.length > 3 ? [{ name: s.other, value: langs.slice(3).reduce((sum, l) => sum + l.count, 0), color: OTHER }] : []),
   ]
   const translations = originalsVsTranslations(model, period, includeDnf)
@@ -417,7 +400,7 @@ function WhatIRead({ model, period, includeDnf }: { model: StatsModel; period: P
           ))}
         </ol>
       </ChartCard>
-      <ChartCard title={s.languages} table={{ headers: [s.language, s.books], rows: langs.map((l) => [languageName(l.key), l.count]) }}>
+      <ChartCard title={s.languages} table={{ headers: [s.language, s.books], rows: langs.map((l) => [languageLabel(l.key), l.count]) }}>
         <DonutChart data={langData} />
       </ChartCard>
       <ChartCard title={s.translations}>
@@ -582,12 +565,12 @@ function FunExtras({ model, period, includeDnf }: { model: StatsModel; period: P
           )}
         </p>
       </ChartCard>
-      <ChartCard title={s.authorMap} className="md:col-span-2" table={{ headers: [s.country, s.books], rows: countries.map((c) => [countryName(c.key), c.count]) }}>
+      <ChartCard title={s.authorMap} className="md:col-span-2" table={{ headers: [s.country, s.books], rows: countries.map((c) => [countryLabel(c.key), c.count]) }}>
         <AuthorMap counts={new Map(countries.filter((c) => c.key !== 'unknown').map((c) => [c.key, c.count]))} label={s.authorMap} />
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
           {countries.slice(0, 6).map((c) => (
             <li key={c.key}>
-              <span className="text-foreground">{countryName(c.key)}</span> {c.count}
+              <span className="text-foreground">{countryLabel(c.key)}</span> {c.count}
             </li>
           ))}
         </ul>

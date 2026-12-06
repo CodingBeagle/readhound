@@ -15,7 +15,7 @@ interface ExtraCapabilities {
   pointsOfInterest?: unknown
 }
 
-export interface ZoomRange {
+interface ZoomRange {
   min: number
   max: number
   step: number

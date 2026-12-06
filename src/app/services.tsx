@@ -19,7 +19,7 @@ export interface Services {
 }
 
 /** Demo mode swaps in a separate database full of sample data (see `demo/`). */
-export interface DemoControl {
+interface DemoControl {
   active: boolean
   /** Switches to the demo database, filling it with sample data the first time. */
   enter(): Promise<void>

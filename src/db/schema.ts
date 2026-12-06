@@ -20,7 +20,7 @@ import type {
 } from '@/domain/types'
 import type { CacheEntry } from '@/sources/http'
 
-export interface HttpCacheRow extends CacheEntry {
+interface HttpCacheRow extends CacheEntry {
   key: string
 }
 

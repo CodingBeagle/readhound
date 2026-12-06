@@ -10,14 +10,7 @@ import { yearBook, yearInReview, type YearBook, type YearInReview } from './year
 /** When in the day most pages were read, by the hour each session started. */
 export type ReaderType = 'earlyBird' | 'daytime' | 'evening' | 'nightOwl'
 
-/** The hours of each reader type, as [from, to) on the local clock; night owls wrap past midnight. */
-export const READER_TYPE_HOURS: Record<ReaderType, [number, number]> = {
-  earlyBird: [5, 11],
-  daytime: [11, 17],
-  evening: [17, 22],
-  nightOwl: [22, 5],
-}
-
+/** The reader type for the hour of day most pages were read: 05–11, 11–17, 17–22, else night owl. */
 export function readerTypeOf(hour: number): ReaderType {
   if (hour >= 5 && hour < 11) return 'earlyBird'
   if (hour >= 11 && hour < 17) return 'daytime'
@@ -25,7 +18,7 @@ export function readerTypeOf(hour: number): ReaderType {
   return 'nightOwl'
 }
 
-export interface WrappedQuote {
+interface WrappedQuote {
   noteId: string
   text: string
   page?: number

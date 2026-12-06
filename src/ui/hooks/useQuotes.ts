@@ -3,19 +3,21 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 
 import { useServices } from '@/app/services'
-import { loadQuotes, parseQuoteSettings, savedQuotes, SETTING_BUDDY_QUOTES, type QuoteData, type QuoteSettings, type SavedQuote } from '@/domain/quotes'
+import { putSetting } from '@/db/settings'
+import { loadQuotes, parseQuoteSettings, savedQuotes, type QuoteData, type QuoteSettings, type SavedQuote } from '@/domain/quotes'
+import { SETTING_BUDDY_QUOTES } from '@/domain/settings'
+import { useSetting } from '@/ui/hooks/useSetting'
 import { useStatsModel } from '@/ui/hooks/useStats'
 
 /** The buddy's quote settings; undefined while loading. */
 export function useQuoteSettings(): QuoteSettings | undefined {
-  const { db } = useServices()
-  return useLiveQuery(async () => parseQuoteSettings((await db.settings.get(SETTING_BUDDY_QUOTES))?.value), [db])
+  return useSetting(SETTING_BUDDY_QUOTES, parseQuoteSettings)
 }
 
 /** Saves the buddy's quote settings. */
 export function useSaveQuoteSettings() {
   const { db } = useServices()
-  return (settings: QuoteSettings) => db.settings.put({ key: SETTING_BUDDY_QUOTES, value: settings })
+  return (settings: QuoteSettings) => putSetting(db, SETTING_BUDDY_QUOTES, settings)
 }
 
 /** The bundled quote book, loaded on first use; undefined until it is loaded or while `enabled` is false. */

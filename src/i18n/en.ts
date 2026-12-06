@@ -63,14 +63,12 @@ export const en = {
     save: 'Save',
     cancel: 'Cancel',
     delete: 'Delete',
-    edit: 'Edit',
     back: 'Back',
     pages: (n: number) => `${n} pages`,
     pageOf: (page: number, total?: number) => (total ? `Page ${page} of ${total}` : `Page ${page}`),
     unknownAuthor: 'Unknown author',
     borrowed: 'Borrowed from another edition; tap Edit to correct it.',
     noCover: 'No cover',
-    loading: 'Loading…',
   },
   screens: {
     home: {
@@ -136,7 +134,6 @@ export const en = {
       startPagePlaceholder: 'Just starting',
       startPageHint: 'Pages you read before adding the book save your place but don’t count toward this week or your stats.',
       submit: 'Add to library',
-      added: 'Added to your library.',
     },
     manual: {
       title: 'Add a book manually',

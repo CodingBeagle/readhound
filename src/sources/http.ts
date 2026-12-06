@@ -36,7 +36,7 @@ export class HttpError extends Error {
   }
 }
 
-export interface HttpClientOptions {
+interface HttpClientOptions {
   fetch?: typeof fetch
   cache?: ResponseCache
   /** At most this many request starts per second. */
@@ -49,7 +49,7 @@ export interface HttpClientOptions {
   sleep?: (ms: number) => Promise<void>
 }
 
-export interface GetJsonOptions {
+interface GetJsonOptions {
   /** How long a cached response stays fresh. Omit to skip the cache. */
   cacheTtlMs?: number
   signal?: AbortSignal

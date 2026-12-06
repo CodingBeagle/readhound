@@ -10,15 +10,15 @@ import type { BedtimePhase } from './season'
 export const WARDROBE_SLOTS = ['hat', 'glasses', 'outfit'] as const
 export type WardrobeSlot = (typeof WARDROBE_SLOTS)[number]
 
-export const HAT_ITEMS = ['wizard', 'beret'] as const
-export const GLASSES_ITEMS = ['reading', 'shades'] as const
-export const OUTFIT_ITEMS = ['jumper', 'bowtie'] as const
+const HAT_ITEMS = ['wizard', 'beret'] as const
+const GLASSES_ITEMS = ['reading', 'shades'] as const
+const OUTFIT_ITEMS = ['jumper', 'bowtie'] as const
 
-export type HatItem = (typeof HAT_ITEMS)[number]
+type HatItem = (typeof HAT_ITEMS)[number]
 export type GlassesItem = (typeof GLASSES_ITEMS)[number]
-export type OutfitItem = (typeof OUTFIT_ITEMS)[number]
+type OutfitItem = (typeof OUTFIT_ITEMS)[number]
 
-export interface SlotItems {
+interface SlotItems {
   hat: HatItem
   glasses: GlassesItem
   outfit: OutfitItem
@@ -29,9 +29,9 @@ export interface SlotItems {
  * can name the achievement (or tier) that unlocks it, and `isAvailable`
  * checks it against the reader's unlocks.
  */
-export type ItemLock = { kind: 'free' } | { kind: 'achievement'; achievement: string }
+type ItemLock = { kind: 'free' } | { kind: 'achievement'; achievement: string }
 
-export interface WardrobeItem<S extends WardrobeSlot = WardrobeSlot> {
+interface WardrobeItem<S extends WardrobeSlot = WardrobeSlot> {
   id: SlotItems[S]
   slot: S
   lock: ItemLock
@@ -54,7 +54,6 @@ export function isAvailable(item: WardrobeItem, unlocked: ReadonlySet<string> = 
 /** What the reader picked: an item id per slot, or null for none. */
 export type WardrobeChoice = { [S in WardrobeSlot]: SlotItems[S] | null }
 
-export const SETTING_WARDROBE = 'zicoWardrobe'
 export const NO_CLOTHES: WardrobeChoice = { hat: null, glasses: null, outfit: null }
 
 /** Reads the stored choice, dropping anything unknown (an item removed in a later version, say). */

@@ -30,8 +30,8 @@ const SEARCH_FIELDS =
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 /** Search responses stay fresh for 24 hours, edition, work and author responses for 30 days. */
-export const SEARCH_TTL_MS = DAY
-export const RECORD_TTL_MS = 30 * DAY
+const SEARCH_TTL_MS = DAY
+const RECORD_TTL_MS = 30 * DAY
 
 export class OpenLibrarySource implements BookSource {
   readonly id = 'openlibrary' as const
@@ -140,7 +140,7 @@ export class OpenLibrarySource implements BookSource {
 }
 
 /** Open Library's subject key: lower case, words joined by underscores ("Science fiction" → "science_fiction"). */
-export function subjectKey(subject: string): string {
+function subjectKey(subject: string): string {
   return subject
     .trim()
     .toLowerCase()

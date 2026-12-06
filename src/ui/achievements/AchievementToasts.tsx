@@ -1,14 +1,16 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { useServices } from '@/app/services'
+import { putSetting } from '@/db/settings'
 import { WEEKLY_STREAK, type AchievementId, type Tier, type Unlock } from '@/domain/achievements'
 import type { ChallengeColour, ChallengeIcon } from '@/domain/challenges'
+import { SETTING_ACHIEVEMENTS_SEEN, SETTING_CHALLENGES_CELEBRATED } from '@/domain/settings'
 import { t } from '@/i18n'
 import { ChallengeBadge } from '@/ui/challenges/ChallengeBadge'
 import { useChallenges } from '@/ui/challenges/useChallenges'
+import { useSetting } from '@/ui/hooks/useSetting'
 import { ConfettiBurst } from '@/ui/motion/Celebration'
 
 import { Medal } from './Medal'
@@ -18,14 +20,11 @@ import { useAchievements } from './useAchievements'
 
 const a = t.achievements
 
-/** Settings key for what has already been celebrated, so each unlock is announced once. */
-export const SETTING_ACHIEVEMENTS_SEEN = 'achievementsSeen'
+/** What has already been celebrated, so each unlock is announced once. */
 interface Seen {
   ids: string[]
   level: number
 }
-/** Settings key for the challenges whose completion has been celebrated. */
-export const SETTING_CHALLENGES_CELEBRATED = 'challengesCelebrated'
 
 type Toast =
   | { kind: 'unlock'; key: string; achievement: AchievementId; tier: Tier | 'special'; step?: number }
@@ -48,7 +47,7 @@ const BATCH_OVER = 3
 export function AchievementToasts() {
   const { db } = useServices()
   const summary = useAchievements()
-  const seen = useLiveQuery(async () => ((await db.settings.get(SETTING_ACHIEVEMENTS_SEEN))?.value as Seen | undefined) ?? null, [db])
+  const seen = useSetting(SETTING_ACHIEVEMENTS_SEEN, (v) => (v as Seen | undefined) ?? null)
   const celebrated = useRef<Set<string> | null>(null)
   const level = useRef(0)
   const [queue, setQueue] = useState<Toast[]>([])
@@ -56,7 +55,7 @@ export function AchievementToasts() {
   const navigate = useNavigate()
   const quiet = useAchievementsQuiet()
   const challenges = useChallenges()
-  const challengesSeen = useLiveQuery(async () => ((await db.settings.get(SETTING_CHALLENGES_CELEBRATED))?.value as string[] | undefined) ?? null, [db])
+  const challengesSeen = useSetting(SETTING_CHALLENGES_CELEBRATED, (v) => (v as string[] | undefined) ?? null)
   const challengesCelebrated = useRef<Set<string> | null>(null)
 
   // A challenge completed: one toast each (or one for many after an import). The first run marks what is already complete as seen.
@@ -66,7 +65,7 @@ export function AchievementToasts() {
     if (challengesCelebrated.current === null) {
       if (challengesSeen === null) {
         challengesCelebrated.current = new Set(complete.map((p) => p.challenge.id))
-        void db.settings.put({ key: SETTING_CHALLENGES_CELEBRATED, value: [...challengesCelebrated.current] })
+        void putSetting(db, SETTING_CHALLENGES_CELEBRATED, [...challengesCelebrated.current])
         return
       }
       challengesCelebrated.current = new Set(challengesSeen)
@@ -75,7 +74,7 @@ export function AchievementToasts() {
     const fresh = complete.filter((p) => !known.has(p.challenge.id))
     if (fresh.length === 0) return
     for (const p of fresh) known.add(p.challenge.id)
-    void db.settings.put({ key: SETTING_CHALLENGES_CELEBRATED, value: [...known] })
+    void putSetting(db, SETTING_CHALLENGES_CELEBRATED, [...known])
     setQueue((q) => [
       ...q,
       ...(fresh.length > BATCH_OVER
@@ -93,7 +92,7 @@ export function AchievementToasts() {
       if (seen === null) {
         celebrated.current = new Set(ids)
         level.current = summary.level.index
-        void db.settings.put({ key: SETTING_ACHIEVEMENTS_SEEN, value: { ids, level: summary.level.index } satisfies Seen })
+        void putSetting(db, SETTING_ACHIEVEMENTS_SEEN, { ids, level: summary.level.index } satisfies Seen)
         if (ids.length > 0) setQueue((q) => [...q, { kind: 'welcome', key: 'welcome', count: ids.length }])
         return
       }
@@ -106,7 +105,7 @@ export function AchievementToasts() {
     if (fresh.length === 0 && !levelUp) return
     for (const u of fresh) known.add(u.id)
     level.current = Math.max(level.current, summary.level.index)
-    void db.settings.put({ key: SETTING_ACHIEVEMENTS_SEEN, value: { ids: [...known], level: level.current } satisfies Seen })
+    void putSetting(db, SETTING_ACHIEVEMENTS_SEEN, { ids: [...known], level: level.current } satisfies Seen)
     setQueue((q) => [
       ...q,
       ...(fresh.length > BATCH_OVER

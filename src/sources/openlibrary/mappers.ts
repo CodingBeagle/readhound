@@ -8,16 +8,16 @@ import type { AuthorRef, EditionDetails, SearchResult, SeriesHint, SourceRef } f
 
 // --- Raw Open Library shapes (only the fields we read) ---
 
-export interface OlKeyRef {
+interface OlKeyRef {
   key: string
 }
 
-export interface OlText {
+interface OlText {
   type?: string
   value: string
 }
 
-export interface OlSearchDoc {
+interface OlSearchDoc {
   key: string
   title?: string
   author_name?: string[]
@@ -77,7 +77,7 @@ export interface OlEditionsResponse {
 
 // --- Helpers ---
 
-export type CoverSize = 'S' | 'M' | 'L'
+type CoverSize = 'S' | 'M' | 'L'
 
 /** Covers are always loaded by cover ID; loading by ISBN is heavily rate limited. */
 export function coverUrl(coverId: number, size: CoverSize = 'M'): string {
@@ -184,7 +184,7 @@ export function mapEdition(edition: OlEdition, authors: AuthorRef[]): EditionDet
 }
 
 /** Parses Open Library's series labels, dropping duplicates. Undefined when there are none. */
-export function editionSeries(labels: string[] | undefined): SeriesHint[] | undefined {
+function editionSeries(labels: string[] | undefined): SeriesHint[] | undefined {
   const hints: SeriesHint[] = []
   for (const label of labels ?? []) {
     const hint = parseSeriesLabel(label)

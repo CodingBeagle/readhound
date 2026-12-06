@@ -12,7 +12,7 @@
 
 export const FEEDBACK_REPO = 'https://github.com/CodingBeagle/readhound'
 
-export interface FeedbackContext {
+interface FeedbackContext {
   /** Where the link was opened from. */
   from: 'app' | 'landing'
   version: string

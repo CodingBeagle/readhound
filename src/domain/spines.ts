@@ -21,7 +21,7 @@ export function spineWidth(pageCount: number | undefined): number {
 }
 
 /** Small stable hash, so the same book always gets the same height and fallback colour. */
-export function hashString(value: string): number {
+function hashString(value: string): number {
   let h = 2166136261
   for (let i = 0; i < value.length; i++) {
     h ^= value.charCodeAt(i)
@@ -36,7 +36,7 @@ export function spineHeightRatio(key: string): number {
 }
 
 /** Book-cloth colours for books without a usable cover. */
-export const CLOTH_COLOURS: readonly Rgb[] = [
+const CLOTH_COLOURS: readonly Rgb[] = [
   { r: 140, g: 47, b: 57 }, // oxblood
   { r: 35, g: 57, b: 91 }, // navy
   { r: 47, g: 93, b: 80 }, // forest
@@ -95,7 +95,7 @@ export function dominantColour(pixels: ArrayLike<number>): Rgb | undefined {
 }
 
 /** Relative luminance (WCAG). */
-export function luminance({ r, g, b }: Rgb): number {
+function luminance({ r, g, b }: Rgb): number {
   const channel = (c: number) => {
     const v = c / 255
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4

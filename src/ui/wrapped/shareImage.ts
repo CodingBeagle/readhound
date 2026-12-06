@@ -1,7 +1,7 @@
 import type { Wrapped } from '@/domain/stats'
 import { t } from '@/i18n'
 import { themeConfettiColors } from '@/ui/motion/bookAddedConfetti'
-import { formatNumber } from '@/ui/stats/format'
+import { formatNumber } from '@/ui/format'
 
 const w = t.wrapped
 const W = 1080

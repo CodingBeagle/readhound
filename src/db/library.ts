@@ -86,7 +86,7 @@ export type LogResult =
   | { ok: true; session: ReadingSession; reachedEnd: boolean }
   | { ok: false; error: SessionError | { code: 'no_open_read'; message: string } }
 
-export type StartPageResult =
+type StartPageResult =
   | { ok: true; startPage: number; reachedEnd: boolean }
   | {
       ok: false

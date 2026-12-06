@@ -16,16 +16,22 @@ type Notice = { kind: 'added'; entryId: string; title: string } | { kind: 'dismi
 export function PickList({ picks, compact = false }: { picks: Recommendation[]; compact?: boolean }) {
   const actions = usePickActions()
   const [notice, setNotice] = useState<Notice>()
+  // A pick leaves as soon as it is added, together with the notice, rather than
+  // a moment later when the library's live query catches up.
+  const [addedWorks, setAddedWorks] = useState<ReadonlySet<string>>(new Set())
 
   return (
     <>
       <ul className="stagger flex flex-col gap-3">
-        {picks.map((pick) => (
+        {picks.filter((pick) => !addedWorks.has(pick.result.work.id)).map((pick) => (
           <PickCard
             key={pick.result.work.id}
             pick={pick}
             compact={compact}
-            onAdded={(entryId, title) => setNotice({ kind: 'added', entryId, title })}
+            onAdded={(entryId, title) => {
+              setAddedWorks((works) => new Set(works).add(pick.result.work.id))
+              setNotice({ kind: 'added', entryId, title })
+            }}
             onDismiss={(workId, title) => {
               setNotice({ kind: 'dismissed', workId, title })
               void actions.dismiss(workId)
