@@ -15,12 +15,6 @@ export function useFestive(): boolean {
   return useContext(FestiveContext)
 }
 
-/** True while Zico is in his pyjamas (18:00 to 06:00). Outside the provider he never is. */
-// oxlint-disable-next-line react/only-export-components
-export function useBedtime(): boolean {
-  return useContext(BedtimeContext) !== 'day'
-}
-
 /** True while Zico is fast asleep (midnight to 06:00). Outside the provider he never is. */
 // oxlint-disable-next-line react/only-export-components
 export function useAsleep(): boolean {

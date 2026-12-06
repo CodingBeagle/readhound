@@ -83,12 +83,6 @@ export async function loadSeriesView(db: ReadhoundDB, seriesId: string): Promise
   return buildSeriesViews([series], members, books)[0]!
 }
 
-/** The library entry for a source edition, if it is already in the library. */
-export async function findEntryBySourceEdition(db: ReadhoundDB, source: string, id: string) {
-  const edition = await db.editions.where('[sourceRef.source+sourceRef.id]').equals([source, id]).first()
-  return edition ? db.entries.where('editionId').equals(edition.id).first() : undefined
-}
-
 export async function getSetting<T>(db: ReadhoundDB, key: string, fallback: T): Promise<T> {
   return ((await db.settings.get(key))?.value as T | undefined) ?? fallback
 }
