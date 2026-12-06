@@ -69,7 +69,7 @@ export function ruleChips(criteria: ChallengeCriteria, lookups?: Lookups): strin
 }
 
 /** A books task's title: its own label, or "3 books" / "5 author countries". */
-export function booksTaskTitle(task: BooksTask): string {
+function booksTaskTitle(task: BooksTask): string {
   if (task.label?.trim()) return task.label.trim()
   const distinct = task.distinct ?? 'book'
   return c.taskTitle(task.count, distinct === 'book' ? 'book' : c.distinctShort[distinct])

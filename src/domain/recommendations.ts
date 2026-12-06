@@ -17,7 +17,7 @@ import { GENRE_BY_ID, genreForCategory, genresOfSubject, type GenreId } from './
 import type { StatBook, StatsModel } from './stats/model'
 import { normalizeTerm, usefulSubject } from './terms'
 
-export type LengthBand = 'short' | 'medium' | 'long' | 'epic'
+type LengthBand = 'short' | 'medium' | 'long' | 'epic'
 
 export interface ProfileEntry {
   /** As first seen, for display. */
@@ -68,7 +68,7 @@ export interface Recommendation {
 
 export { normalizeTerm, usefulSubject } from './terms'
 
-export function lengthBand(pages: number | undefined): LengthBand | undefined {
+function lengthBand(pages: number | undefined): LengthBand | undefined {
   if (!pages) return undefined
   return pages < 200 ? 'short' : pages < 400 ? 'medium' : pages < 600 ? 'long' : 'epic'
 }

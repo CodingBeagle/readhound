@@ -18,9 +18,9 @@ export const WEEKLY_GOAL_PRESETS = [100, 200, 350, 500] as const
  * close (< 90 %), almost (< 100 %), done (≥ 100 %), beyond (≥ 150 %).
  */
 export const WEEKLY_BANDS = ['none', 'started', 'going', 'halfway', 'close', 'almost', 'done', 'beyond'] as const
-export type WeeklyBand = (typeof WEEKLY_BANDS)[number]
+type WeeklyBand = (typeof WEEKLY_BANDS)[number]
 
-export interface WeekDay {
+interface WeekDay {
   date: string
   pages: number
 }
@@ -161,7 +161,7 @@ export function weeklyGoalFor(monday: string, history: readonly WeeklyGoalChange
   return applied.target ?? undefined
 }
 
-export interface ReachedWeek {
+interface ReachedWeek {
   /** Monday of the week. */
   from: string
   target: number

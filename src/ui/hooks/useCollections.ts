@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useServices } from '@/app/services'
 import type { Category, List, ListItem } from '@/domain/types'
 
-export interface Collections {
+interface Collections {
   /** In the user's order. */
   lists: List[]
   /** Alphabetical. */

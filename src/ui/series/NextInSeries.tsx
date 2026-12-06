@@ -16,7 +16,7 @@ import { MemberCover } from './SeriesBits'
 
 const s = t.series
 /** Series continued within this many days show up on Home. */
-export const NEXT_IN_SERIES_DAYS = 120
+const NEXT_IN_SERIES_DAYS = 120
 const SHOWN = 3
 
 /** Home: the next book in series you are reading through, with one tap to start, open or find it. */

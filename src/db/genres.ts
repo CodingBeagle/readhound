@@ -38,7 +38,7 @@ export interface GenreBook {
   firstPublishYear?: number
 }
 
-export interface GenreNetwork {
+interface GenreNetwork {
   sources: SourceRegistry
   genreLookup: WikidataGenreLookup
 }
@@ -115,7 +115,7 @@ export async function localGenreEvidence(db: ReadhoundDB, book: GenreBook): Prom
 }
 
 /** Adds the network evidence: subjects of every edition (Open Library) and the work's genres on Wikidata. Failures are skipped. */
-export async function networkGenreEvidence(network: GenreNetwork, book: GenreBook, signal?: AbortSignal): Promise<Pick<GenreEvidence, 'editionSubjects' | 'wikidataGenres'>> {
+async function networkGenreEvidence(network: GenreNetwork, book: GenreBook, signal?: AbortSignal): Promise<Pick<GenreEvidence, 'editionSubjects' | 'wikidataGenres'>> {
   const result: Pick<GenreEvidence, 'editionSubjects' | 'wikidataGenres'> = {}
   if (book.olWorkId) {
     try {

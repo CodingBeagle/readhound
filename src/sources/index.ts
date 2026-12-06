@@ -17,7 +17,7 @@ export { WikidataGenreLookup } from './genres/wikidataGenres'
  * so the request would fail), so it is only sent outside the browser, e.g.
  * from tests or a future native (Capacitor) HTTP layer.
  */
-export function openLibraryUserAgent(): string {
+function openLibraryUserAgent(): string {
   const contact = import.meta.env.VITE_OPENLIBRARY_CONTACT_EMAIL
   return `Readhound/${__APP_VERSION__}${contact ? ` (${contact})` : ''}`
 }

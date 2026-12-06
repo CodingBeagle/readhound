@@ -93,7 +93,7 @@ export function QuoteSavedStatus({ entryId }: { entryId: string }) {
   )
 }
 
-export interface NoteDraft {
+interface NoteDraft {
   kind: Note['kind']
   text: string
   page?: number

@@ -9,7 +9,7 @@
  * blocked or the device is offline, nothing happens and the app works as usual.
  */
 
-export type VisitPage = 'landing' | 'app'
+type VisitPage = 'landing' | 'app'
 
 const SCRIPT_SRC = 'https://gc.zgo.at/count.js'
 const DEMO_FLAG = 'readhound.demo'

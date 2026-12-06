@@ -25,7 +25,7 @@ export function renderForOcr(source: ImageSource, selection: Rect): HTMLCanvasEl
 }
 
 /** Greyscale, then maps the 2nd–98th percentile of brightness to black–white. Exported for tests. */
-export function stretchGreys(data: Uint8ClampedArray) {
+function stretchGreys(data: Uint8ClampedArray) {
   const histogram = new Uint32Array(256)
   for (let i = 0; i < data.length; i += 4) {
     const grey = Math.round(0.299 * data[i]! + 0.587 * data[i + 1]! + 0.114 * data[i + 2]!)

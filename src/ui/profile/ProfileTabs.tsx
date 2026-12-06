@@ -5,7 +5,7 @@ import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 /** Profile's sub-tabs, in display order. The first is the default and has no `?tab=` in the URL. */
-export const PROFILE_TABS = ['goals', 'books', 'look', 'data', 'about'] as const
+const PROFILE_TABS = ['goals', 'books', 'look', 'data', 'about'] as const
 export type ProfileTab = (typeof PROFILE_TABS)[number]
 export const DEFAULT_PROFILE_TAB: ProfileTab = 'goals'
 

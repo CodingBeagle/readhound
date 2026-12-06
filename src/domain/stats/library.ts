@@ -38,7 +38,7 @@ export function ownedShelf(model: StatsModel, today: string) {
   }
 }
 
-export const WAIT_BUCKETS = ['Under a week', '1–4 weeks', '1–6 months', '6–12 months', 'Over a year'] as const
+const WAIT_BUCKETS = ['Under a week', '1–4 weeks', '1–6 months', '6–12 months', 'Over a year'] as const
 
 /**
  * Days between adding a book and first starting it, for books that waited on
@@ -89,7 +89,7 @@ export interface Landmark {
 }
 
 /** Heights to compare the stack with, smallest first. */
-export const LANDMARKS: Landmark[] = [
+const LANDMARKS: Landmark[] = [
   { name: 'Little Mermaid statue', metres: 1.25 },
   { name: 'giraffe', metres: 5.5 },
   { name: 'Round Tower', metres: 34.8 },

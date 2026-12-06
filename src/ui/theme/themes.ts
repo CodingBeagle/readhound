@@ -47,7 +47,7 @@ export interface Swatch {
   accent2: string
 }
 
-export const isThemeId = (value: unknown): value is ThemeId => typeof value === 'string' && (THEMES as readonly string[]).includes(value)
+const isThemeId = (value: unknown): value is ThemeId => typeof value === 'string' && (THEMES as readonly string[]).includes(value)
 
 export function readStoredTheme(): ThemeId {
   try {

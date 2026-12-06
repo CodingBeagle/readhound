@@ -67,7 +67,7 @@ export function SimpleBarChart({
   )
 }
 
-export interface StackSeries {
+interface StackSeries {
   key: string
   name: string
   color: string

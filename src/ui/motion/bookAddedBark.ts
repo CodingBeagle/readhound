@@ -12,7 +12,7 @@
  */
 import { celebrateBookAdded } from './bookAddedConfetti'
 
-export const BOOK_ADDED_EVENT = 'readhound:book-added'
+const BOOK_ADDED_EVENT = 'readhound:book-added'
 
 /** Confetti plus the barking beagle, for one book the reader just added. */
 export function celebrateNewBook(): void {
@@ -35,7 +35,7 @@ export function onBookAdded(listener: () => void): () => void {
 export const BARK_SOUND_KEY = 'readhound.barkSound'
 
 /** On unless the reader turned it off on this device. */
-export function readBarkSound(): boolean {
+function readBarkSound(): boolean {
   try {
     return localStorage.getItem(BARK_SOUND_KEY) !== 'off'
   } catch {

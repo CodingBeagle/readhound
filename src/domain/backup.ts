@@ -1,5 +1,5 @@
 /** Backup reminder rule (design doc, Storage): remind when the last export is more than 30 days old. */
-export const BACKUP_REMINDER_DAYS = 30
+const BACKUP_REMINDER_DAYS = 30
 /** "Remind me later" hides the reminder for this many days. */
 export const BACKUP_SNOOZE_DAYS = 7
 

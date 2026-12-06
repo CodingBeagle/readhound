@@ -10,17 +10,17 @@ import type { StatsModel } from './stats/model'
 import type { Goal } from './types'
 import { weeklyProgress, type WeeklyProgress } from './weeklyGoal'
 
-export const BUDDY_MOODS = ['excited', 'happy', 'curious', 'sleepy', 'snoozing'] as const
+const BUDDY_MOODS = ['excited', 'happy', 'curious', 'sleepy', 'snoozing'] as const
 
 export type BuddyMood = (typeof BUDDY_MOODS)[number]
 
 /** A milestone counts as fresh, and keeps the buddy excited, for this many days after it happened. */
-export const MILESTONE_FRESH_DAYS = 2
+const MILESTONE_FRESH_DAYS = 2
 /** Days without a reading session before the buddy gets sleepy, and before it falls asleep. */
-export const SLEEPY_AFTER_DAYS = 4
-export const SNOOZE_AFTER_DAYS = 14
+const SLEEPY_AFTER_DAYS = 4
+const SNOOZE_AFTER_DAYS = 14
 /** Streak lengths worth a cheer. */
-export const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365] as const
+const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365] as const
 
 export type Milestone =
   | { kind: 'goal'; key: string; on: string; unit: 'books' | 'pages'; target: number }
@@ -44,7 +44,7 @@ export interface BuddyState {
   weekly?: WeeklyProgress
 }
 
-export interface BuddyInput {
+interface BuddyInput {
   model: StatsModel
   goals: readonly Goal[]
   unlocks: readonly Unlock[]

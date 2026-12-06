@@ -18,7 +18,7 @@ export function readerTypeOf(hour: number): ReaderType {
   return 'nightOwl'
 }
 
-export interface WrappedQuote {
+interface WrappedQuote {
   noteId: string
   text: string
   page?: number

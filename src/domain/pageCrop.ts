@@ -13,7 +13,7 @@ export const PAGE_MAX_ZOOM = 6
 /** The selection is never smaller than this many screen pixels on either side. */
 export const MIN_SELECTION_PX = 32
 /** How close (screen pixels) a finger or pointer must be to grab a corner or edge. */
-export const HANDLE_REACH_PX = 22
+const HANDLE_REACH_PX = 22
 
 /** How the photo sits in the view: zoom ≥ 1 and the image point shown in the view's centre. */
 export interface PageView {
@@ -22,7 +22,7 @@ export interface PageView {
   centerY: number
 }
 
-export type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
+type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
 /** What a drag does: resize from a handle, move the selection, or pan the photo. */
 export type DragTarget = Handle | 'move' | 'pan'
 
@@ -142,10 +142,10 @@ export function clampSelection(image: Size, selection: Rect): Rect {
 }
 
 /** Text reads best at this width or more; smaller crops are scaled up (at most OCR_MAX_UPSCALE times). */
-export const OCR_TARGET_WIDTH = 1600
-export const OCR_MAX_UPSCALE = 2.5
+const OCR_TARGET_WIDTH = 1600
+const OCR_MAX_UPSCALE = 2.5
 /** Larger crops are scaled down to this many pixels on the long side, to keep reading fast. */
-export const OCR_MAX_SIDE = 3000
+const OCR_MAX_SIDE = 3000
 
 /** The size the selection is drawn at for text recognition. */
 export function ocrOutputSize(selection: Size): Size {

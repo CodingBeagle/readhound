@@ -27,14 +27,14 @@ export interface TransitionInput {
   startPage?: number
 }
 
-export type ReadChange =
+type ReadChange =
   | { kind: 'createRead'; read: Omit<Read, 'id' | 'entryId'> }
   | { kind: 'closeRead'; readId: string; patch: Pick<Read, 'outcome'> & Partial<Read> }
   | { kind: 'deleteRead'; readId: string }
   /** Tops up progress to the last page when a book is finished early. */
   | { kind: 'addFinalSession'; readId: string; fromPage: number; toPage: number }
 
-export type TransitionPlan =
+type TransitionPlan =
   | { ok: true; status: Status; changes: ReadChange[] }
   /** reading → to_read with logged sessions: the user should mark it DNF instead. */
   | { ok: false; reason: 'has_sessions_mark_dnf' }

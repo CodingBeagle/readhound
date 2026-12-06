@@ -26,12 +26,12 @@ import { landing } from '../src/landing/copy.ts'
 const SITE_ORIGIN = 'https://readhound.app'
 const MOUNT = '<div id="landing"></div>'
 
-export function siteUrl(base: string): string {
+function siteUrl(base: string): string {
   const url = process.env.SITE_URL ?? `${SITE_ORIGIN}${base}`
   return url.endsWith('/') ? url : `${url}/`
 }
 
-export function sitemap(site: string, lastmod: string): string {
+function sitemap(site: string, lastmod: string): string {
   // Only the landing page: the app shell at the root is marked noindex (index.html).
   const pages = [`${site}welcome/`]
   const urls = pages.map((loc) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`).join('\n')
@@ -44,7 +44,7 @@ export function robots(site: string): string {
 }
 
 /** FAQPage structured data for the questions shown on the landing page, as a `<script>` tag. */
-export function faqJsonLd(items: readonly { q: string; a: string }[]): string {
+function faqJsonLd(items: readonly { q: string; a: string }[]): string {
   const data = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

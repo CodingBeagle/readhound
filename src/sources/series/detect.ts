@@ -35,7 +35,7 @@ export interface DetectInput {
   authors?: readonly string[]
 }
 
-export interface SeriesDetectorDeps {
+interface SeriesDetectorDeps {
   wikidata: WikidataSeriesLookup
   getEdition: (edition: SourceRef) => Promise<EditionDetails | null>
   /** Other editions of the work, whose series labels fill in when this edition has none. */

@@ -71,7 +71,7 @@ export function foldText(text: string): string {
 
 export type LibrarySort = 'added' | 'title' | 'author' | 'finished' | 'rating'
 
-export interface LibraryFilter {
+interface LibraryFilter {
   status?: Status
   text?: string
   language?: string

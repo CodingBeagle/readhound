@@ -13,7 +13,7 @@ import { SantaHat } from './SantaHat'
  * about 210 units wide), so every hat goes on with the same transforms.
  */
 // oxlint-disable-next-line react/only-export-components
-export const WARDROBE_COLORS = {
+const WARDROBE_COLORS = {
   wizard: { base: '#6d28d9', shade: '#4c1d95', band: '#f59e0b', star: '#fde047' },
   beret: { base: '#0f766e', shade: '#115e59', shine: '#2dd4bf' },
   reading: { frame: '#7c3f16', glass: '#e0f2fe' },
@@ -26,7 +26,7 @@ const star = (x: number, y: number, r: number) =>
   `M${x} ${y - r}l${r * 0.3} ${r * 0.7} ${r * 0.7} ${r * 0.3}-${r * 0.7} ${r * 0.3}-${r * 0.3} ${r * 0.7}-${r * 0.3}-${r * 0.7}-${r * 0.7}-${r * 0.3} ${r * 0.7}-${r * 0.3}z`
 
 /** A squat wizard hat with a crooked tip, a gold band and stars: for the fantasy reader. */
-export function WizardHat({ transform }: { transform: string }) {
+function WizardHat({ transform }: { transform: string }) {
   const w = WARDROBE_COLORS.wizard
   return (
     <g className="wizard-hat" transform={transform} data-testid="hat-wizard">

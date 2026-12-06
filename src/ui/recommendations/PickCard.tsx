@@ -13,7 +13,7 @@ import { usePickActions } from './useRecommendations'
 
 const r = t.recommendations
 
-export interface PickHandlers {
+interface PickHandlers {
   onDismiss: (workId: string, title: string) => void
   /** Called once the book is in the library; the pick then drops out of the list. */
   onAdded: (entryId: string, title: string) => void

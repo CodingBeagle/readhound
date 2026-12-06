@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { CountUp } from '@/ui/motion/CountUp'
 import { motionSkipped, useRevealed } from '@/ui/motion/useRevealed'
 
-export interface TableData {
+interface TableData {
   headers: string[]
   rows: (string | number)[][]
 }

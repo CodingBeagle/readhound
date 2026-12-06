@@ -22,7 +22,7 @@ export interface QuoteSettings {
   saved: boolean
 }
 
-export const DEFAULT_QUOTE_SETTINGS: QuoteSettings = { enabled: true, themes: [], saved: true }
+const DEFAULT_QUOTE_SETTINGS: QuoteSettings = { enabled: true, themes: [], saved: true }
 
 const isTheme = (t: unknown): t is QuoteTheme => (QUOTE_THEMES as readonly unknown[]).includes(t)
 
@@ -55,7 +55,7 @@ export function quoteTheme(quote: Quote, favourites: readonly QuoteTheme[]): Quo
 }
 
 /** How many shown quotes to remember: more than the whole quote book, so every quote gets its turn. */
-export const QUOTE_HISTORY_SIZE = 500
+const QUOTE_HISTORY_SIZE = 500
 
 /** Reads the stored history, dropping anything that is not a list of ids. */
 export function parseQuoteHistory(value: unknown): string[] {
@@ -90,9 +90,9 @@ export interface SavedQuote {
 }
 
 /** Saved quotes get ids with this prefix in the shown-quotes history. */
-export const SAVED_QUOTE_PREFIX = 'saved:'
+const SAVED_QUOTE_PREFIX = 'saved:'
 /** Longer saved quotes are cut at a word near this many characters, so the bubble stays readable. */
-export const SAVED_QUOTE_MAX = 280
+const SAVED_QUOTE_MAX = 280
 
 /** The reader's saved quotes on books still in the library, newest first. Empty quotes are skipped. */
 export function savedQuotes(notes: readonly Note[], books: readonly StatBook[]): SavedQuote[] {

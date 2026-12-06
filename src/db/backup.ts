@@ -63,7 +63,7 @@ export interface Backup {
 }
 
 /** Tables in the backup, in import order. The Open Library response cache is left out: it is only a cache. */
-export const BACKUP_TABLES = [
+const BACKUP_TABLES = [
   'works',
   'editions',
   'authors',
@@ -146,7 +146,7 @@ export function parseBackup(text: string): Backup {
   return backup as Backup
 }
 
-export type BackupCounts = Record<'books' | 'reads' | 'sessions' | 'notes' | 'lists', number>
+type BackupCounts = Record<'books' | 'reads' | 'sessions' | 'notes' | 'lists', number>
 
 export function backupCounts(backup: Backup): BackupCounts {
   const d = backup.data

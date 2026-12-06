@@ -23,7 +23,7 @@ import type { ReadhoundDB } from './schema'
 import type { SeriesRepository } from './series'
 import { scanLibraryForSeries } from './seriesScan'
 
-export interface ImportDuplicate {
+interface ImportDuplicate {
   book: GoodreadsBook
   /** The library entry it matches, or undefined when it repeats an earlier row of the file. */
   entryId?: string
@@ -78,7 +78,7 @@ export async function planGoodreadsImport(db: ReadhoundDB, books: readonly Goodr
   return plan
 }
 
-export interface ImportDeps {
+interface ImportDeps {
   db: ReadhoundDB
   library: LibraryRepository
   collections: CollectionsRepository
@@ -95,7 +95,7 @@ export interface ImportProgress {
   current?: string
 }
 
-export interface ImportedBook {
+interface ImportedBook {
   entryId: string
   workId: string
   /** The Goodreads series label, used when detection finds nothing. */
@@ -191,7 +191,7 @@ async function ensureLists(deps: ImportDeps, books: readonly GoodreadsBook[]): P
 }
 
 /** ISBN-13, then ISBN-10, then a title and author search checked against the row. */
-export async function findEdition(
+async function findEdition(
   sources: SourceRegistry,
   book: GoodreadsBook,
   preferred: readonly string[],

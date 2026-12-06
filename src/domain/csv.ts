@@ -1,5 +1,5 @@
 /** Minimal RFC 4180 CSV writer. */
-export type CsvValue = string | number | boolean | undefined | null
+type CsvValue = string | number | boolean | undefined | null
 
 function cell(value: CsvValue): string {
   if (value === undefined || value === null) return ''

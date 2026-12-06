@@ -7,9 +7,9 @@
  */
 
 /** Width ÷ height of a book cover. */
-export const COVER_ASPECT = 2 / 3
+const COVER_ASPECT = 2 / 3
 /** Stored covers are at most this many pixels wide (and 1.5 times that tall). */
-export const COVER_MAX_WIDTH = 600
+const COVER_MAX_WIDTH = 600
 /** Zoom range of the crop step, relative to the largest crop that fits. */
 export const MAX_ZOOM = 4
 

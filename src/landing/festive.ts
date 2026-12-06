@@ -1,7 +1,7 @@
 import { isDecember } from '@/domain/season'
 
 /** The query parameter that previews the landing page's December look (`?december=1`) or hides it (`?december=0`). */
-export const DECEMBER_PARAM = 'december'
+const DECEMBER_PARAM = 'december'
 
 /**
  * Whether the landing page wears its Christmas look: all of December by the

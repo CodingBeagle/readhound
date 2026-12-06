@@ -130,7 +130,7 @@ async function bookText(gutenberg: number): Promise<string> {
 }
 
 /** True when the quote is in the text, with its ‘…’ parts in order and at most 800 characters apart. */
-export function quoteIsIn(quote: string, text: string): boolean {
+function quoteIsIn(quote: string, text: string): boolean {
   const parts = fold(quote)
     .split('…')
     .map((p) => p.trim().replace(/^[,.;]\s*/, '').replace(/[.!?,;:]+$/, ''))

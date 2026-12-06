@@ -301,7 +301,7 @@ const FICTION_WORDS = [' fiction ', ' novel ', ' novels ', ' stories ', ' roman 
 const NOT_GENRE = ['history and criticism', 'criticism and interpretation', 'study and teaching', 'in literature', 'translations into']
 
 /** Whether a subject says the book is fiction ("Fiction", "Detective and mystery stories", "Roman"). */
-export function isAboutFiction(subject: string): boolean {
+function isAboutFiction(subject: string): boolean {
   const p = padded(normalizeTerm(subject.replace(/['’]/g, ' ')))
   return p === ' fiction ' || FICTION_WORDS.some((w) => p.includes(w))
 }
@@ -372,7 +372,7 @@ const WEIGHTS = {
 } as const
 
 /** Suggestions need this much evidence, and at least this share of the best genre's score. */
-export const MIN_SCORE = 1.5
+const MIN_SCORE = 1.5
 const MIN_SHARE = 0.55
 const MAX_SUGGESTIONS = 3
 

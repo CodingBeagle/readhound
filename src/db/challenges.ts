@@ -47,7 +47,7 @@ export async function deleteChallenge(db: ReadhoundDB, id: string): Promise<void
   await db.challenges.delete(id)
 }
 
-export interface ChallengeData {
+interface ChallengeData {
   challenges: Challenge[]
   listEntries: Map<string, Set<string>>
 }

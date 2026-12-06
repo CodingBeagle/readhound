@@ -56,7 +56,7 @@ const easeInOut = (x: number) => (1 - Math.cos(Math.PI * x)) / 2
  */
 export type BedtimePhase = 'day' | 'evening' | 'night'
 
-export const BEDTIME = { startHour: 18, endHour: 6 } as const
+const BEDTIME = { startHour: 18, endHour: 6 } as const
 
 /** The phase a stored demo setting forces, or undefined for the real clock. */
 export function demoBedtimePhase(value: unknown): Exclude<BedtimePhase, 'day'> | undefined {

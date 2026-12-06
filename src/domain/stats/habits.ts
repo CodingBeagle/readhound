@@ -76,7 +76,7 @@ export function pagesByWeekdayAndHour(model: StatsModel, period: Period): { week
 }
 
 /** Pages per hour over sessions with a duration; undefined when there are none. */
-export function readingSpeed(sessions: readonly { pagesRead: number; durationMinutes?: number }[]): number | undefined {
+function readingSpeed(sessions: readonly { pagesRead: number; durationMinutes?: number }[]): number | undefined {
   let pages = 0
   let minutes = 0
   for (const s of sessions) {

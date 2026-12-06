@@ -233,7 +233,7 @@ let counter = 0
 /** Readable, unique IDs so the demo data is easy to recognise in a backup file. */
 const id = (prefix: string) => `demo-${prefix}-${(++counter).toString(36)}`
 
-export interface SampleOptions {
+interface SampleOptions {
   /** Today's local date, `YYYY-MM-DD`. */
   today: string
   /** How many days of history to make. Default about two years. */
@@ -512,7 +512,7 @@ function simulate(options: SampleOptions, pace: number): { data: BackupData; ran
 }
 
 /** A round weekly target about 80 % reached by this week's sample sessions (at least 50). */
-export function demoWeeklyGoal(sessions: readonly ReadingSession[], today: string, timeZone: string): number {
+function demoWeeklyGoal(sessions: readonly ReadingSession[], today: string, timeZone: string): number {
   const from = weekStartOf(today)
   const pages = sessions.reduce((sum, s) => {
     const { date } = localParts(s.startedAt, s.timeZone || timeZone)
@@ -526,7 +526,7 @@ export function demoWeeklyGoal(sessions: readonly ReadingSession[], today: strin
  * and before that the highest round goal whose longest run of weeks in a row
  * is 4 to 7, so the streak ladder shows some steps reached and some to go.
  */
-export function demoWeeklyGoalHistory(sessions: readonly ReadingSession[], today: string, timeZone: string): WeeklyGoalChange[] {
+function demoWeeklyGoalHistory(sessions: readonly ReadingSession[], today: string, timeZone: string): WeeklyGoalChange[] {
   const thisWeek = weekStartOf(today)
   const pagesByDate = new Map<string, number>()
   for (const s of sessions) {
@@ -560,7 +560,7 @@ export function demoWeeklyGoalHistory(sessions: readonly ReadingSession[], today
  * one going on, last summer's challenge complete (so a badge shows), and a
  * custom book club challenge with a list rule and a checklist.
  */
-export function demoChallenges(today: string): Challenge[] {
+function demoChallenges(today: string): Challenge[] {
   const year = Number(today.slice(0, 4))
   const c = t.challenges
   const at = (date: string) => `${date}T09:00:00.000Z`
