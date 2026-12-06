@@ -37,6 +37,13 @@ describe.each(['2026-11-25', '2026-12-24', '2027-01-01', '2027-08-15'])('sample 
     expect(new Set(data.editions.map((e) => e.language))).toEqual(new Set(['dan', 'eng']))
   })
 
+  it('has one book with a quote library big enough to search, saved no later than today', () => {
+    const perEntry = new Map<string, number>()
+    for (const n of data.notes) if (n.kind === 'quote') perEntry.set(n.entryId, (perEntry.get(n.entryId) ?? 0) + 1)
+    expect(Math.max(...perEntry.values())).toBeGreaterThanOrEqual(10)
+    expect(data.notes.every((n) => n.createdAt.slice(0, 10) <= today)).toBe(true)
+  })
+
   it('keeps reads and sessions consistent with the app’s own rules', () => {
     for (const entry of data.entries) {
       const reads = data.reads.filter((r) => r.entryId === entry.id).sort((a, b) => a.startedOn.localeCompare(b.startedOn))

@@ -104,10 +104,15 @@ test('save a quote from a photo of a page, after framing and correcting it', asy
   await review.getByLabel('Page').fill('1')
   await review.getByRole('button', { name: 'Save quote' }).click()
   await expect(review).toBeHidden()
-  await expect(page.getByText('Quote saved.')).toBeVisible()
-  const saved = page.getByRole('listitem').filter({ hasText: 'truth universally acknowledged' })
+  await expect(page.getByText('Quote saved to your quote library.')).toBeVisible()
+  // The book page peeks at it; the quote library holds it.
+  const card = page.getByRole('link', { name: 'Open the quote library, 1 quote' })
+  await expect(card).toContainText('truth universally acknowledged')
+  await card.click()
+  await expect(page).toHaveURL(/\/book\/[^/]+\/quotes$/)
+  const saved = page.getByTestId('library-quote').filter({ hasText: 'truth universally acknowledged' })
   await expect(saved).toContainText('(Chapter 1)')
-  await expect(saved).toContainText('Quote · p. 1')
+  await expect(saved).toContainText('Page 1')
 })
 
 test('Danish books are read with the Danish model, æ, ø and å included', async ({ page, browser }) => {
@@ -126,7 +131,7 @@ test('Danish books are read with the Danish model, æ, ø and å included', asyn
   await expect(text).toHaveValue(/røde ben og snakkede ægyptisk/)
   // The running header and page number came along with the whole-page frame; the reader can trim them.
   await review.getByRole('button', { name: 'Save quote' }).click()
-  await expect(page.getByRole('listitem').filter({ hasText: 'Der var så dejligt' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open the quote library, 1 quote' })).toContainText('Der var så dejligt')
 })
 
 test('cancelling leaves no quote behind', async ({ page, browser }) => {
@@ -136,5 +141,5 @@ test('cancelling leaves no quote behind', async ({ page, browser }) => {
   const dialog = page.getByRole('dialog', { name: 'Frame the quote' })
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByText('No notes yet.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open the quote library, 0 quotes' })).toBeVisible()
 })

@@ -28,6 +28,7 @@ import { Field, Input, Select } from '@/ui/components/ui/input'
 import { EmptyState } from '@/ui/layout/EmptyState'
 import { FinishCelebration } from '@/ui/motion/Celebration'
 import { Section } from '@/ui/layout/Section'
+import { BookQuotes } from '@/ui/quotes/BookQuotes'
 
 const b = t.screens.book
 
@@ -98,13 +99,17 @@ export function BookScreen() {
         </SeriesSection>
       </Section>
 
-      <Section title={b.notes}>
-        <Notes
+      <Section title={t.quoteLibrary.section}>
+        <BookQuotes
           entryId={book.entry.id}
           pageCount={book.edition.pageCount}
           language={book.edition.language}
           currentPage={book.entry.status === 'reading' ? book.currentPage : undefined}
         />
+      </Section>
+
+      <Section title={b.notes}>
+        <Notes entryId={book.entry.id} pageCount={book.edition.pageCount} />
       </Section>
 
       <Section title={b.details}>

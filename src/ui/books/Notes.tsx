@@ -1,28 +1,29 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Pencil, Quote, Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 
 import { useServices } from '@/app/services'
-import { ocrLanguageFor } from '@/domain/ocr'
 import type { Note } from '@/domain/types'
 import { t } from '@/i18n'
 import { Button } from '@/ui/components/ui/button'
 import { Field, Input, Select, Textarea } from '@/ui/components/ui/input'
-import { PageQuotePicker } from '@/ui/quotes/PageQuotePicker'
+import { quoteLibraryPath } from '@/ui/quotes/paths'
 
 const b = t.screens.book
 
 /**
- * Notes and quotes for a book, optionally tied to a page, sorted by page.
- * Quotes can be typed or read from a photo of the page.
+ * The book's own notes, optionally tied to a page, sorted by page. Quotes live
+ * in the book's quote library; one typed here with the type set to Quote goes
+ * there too.
  */
-export function Notes({ entryId, pageCount, language, currentPage }: { entryId: string; pageCount?: number; language?: string; currentPage?: number }) {
+export function Notes({ entryId, pageCount }: { entryId: string; pageCount?: number }) {
   const { db, collections } = useServices()
   const notes = useLiveQuery(
     async () =>
-      (await db.notes.where('entryId').equals(entryId).toArray()).sort(
-        (a, b) => (a.page ?? Infinity) - (b.page ?? Infinity) || a.createdAt.localeCompare(b.createdAt),
-      ),
+      (await db.notes.where('entryId').equals(entryId).toArray())
+        .filter((n) => n.kind === 'note')
+        .sort((a, b) => (a.page ?? Infinity) - (b.page ?? Infinity) || a.createdAt.localeCompare(b.createdAt)),
     [db, entryId],
   )
   const [editing, setEditing] = useState<string>()
@@ -50,12 +51,9 @@ export function Notes({ entryId, pageCount, language, currentPage }: { entryId: 
               </li>
             ) : (
               <li key={note.id} className="flex gap-2 surface p-3">
-                {note.kind === 'quote' && <Quote aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground" />}
                 <div className="min-w-0 flex-1">
-                  <p className={note.kind === 'quote' ? 'text-sm whitespace-pre-wrap italic' : 'text-sm whitespace-pre-wrap'}>{note.text}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {[b.noteKinds[note.kind], note.page !== undefined && b.notePageShort(note.page)].filter(Boolean).join(' · ')}
-                  </p>
+                  <p className="text-sm whitespace-pre-wrap">{note.text}</p>
+                  {note.page !== undefined && <p className="mt-1 text-xs text-muted-foreground">{b.notePageShort(note.page)}</p>}
                 </div>
                 <Button variant="ghost" size="icon" aria-label={b.editNote} onClick={() => setEditing(note.id)}>
                   <Pencil />
@@ -68,20 +66,6 @@ export function Notes({ entryId, pageCount, language, currentPage }: { entryId: 
           )}
         </ul>
       )}
-      <PageQuotePicker
-        language={ocrLanguageFor(language)}
-        page={currentPage || undefined}
-        pageCount={pageCount}
-        onSave={async ({ text, page }) => {
-          await collections.addNote(entryId, { kind: 'quote', text, page })
-          setQuoteSaved(true)
-        }}
-      />
-      {quoteSaved && (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t.pageQuotes.saved}
-        </p>
-      )}
       <NoteForm
         key={formKey}
         pageCount={pageCount}
@@ -89,32 +73,51 @@ export function Notes({ entryId, pageCount, language, currentPage }: { entryId: 
         onSubmit={async (input) => {
           await collections.addNote(entryId, input)
           setFormKey((k) => k + 1)
+          setQuoteSaved(input.kind === 'quote')
         }}
       />
+      {quoteSaved && <QuoteSavedStatus entryId={entryId} />}
     </div>
   )
 }
 
-interface NoteDraft {
+/** "Quote saved to your quote library", with a link there. */
+export function QuoteSavedStatus({ entryId }: { entryId: string }) {
+  return (
+    <p role="status" className="text-sm text-muted-foreground">
+      {t.quoteLibrary.savedHere}{' '}
+      <Link to={quoteLibraryPath(entryId)} className="font-medium text-foreground underline underline-offset-4">
+        {t.quoteLibrary.openLibrary}
+      </Link>
+    </p>
+  )
+}
+
+export interface NoteDraft {
   kind: Note['kind']
   text: string
   page?: number
 }
 
-function NoteForm({
+/** A note's text, type and page. With `kind` set the type is fixed and not asked for. */
+export function NoteForm({
   initial,
+  kind: fixedKind,
+  textLabel = b.noteText,
   pageCount,
   submitLabel,
   onSubmit,
   onCancel,
 }: {
   initial?: NoteDraft
+  kind?: Note['kind']
+  textLabel?: string
   pageCount?: number
   submitLabel: string
   onSubmit: (input: NoteDraft) => Promise<void>
   onCancel?: () => void
 }) {
-  const [kind, setKind] = useState<Note['kind']>(initial?.kind ?? 'note')
+  const [kind, setKind] = useState<Note['kind']>(fixedKind ?? initial?.kind ?? 'note')
   const [text, setText] = useState(initial?.text ?? '')
   const [page, setPage] = useState(initial?.page?.toString() ?? '')
 
@@ -127,16 +130,18 @@ function NoteForm({
         void onSubmit({ kind, text, page: page ? Number(page) : undefined })
       }}
     >
-      <Field label={b.noteText}>
+      <Field label={textLabel}>
         <Textarea value={text} rows={3} onChange={(e) => setText(e.target.value)} />
       </Field>
-      <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
-        <Field label={b.noteKind}>
-          <Select value={kind} onChange={(e) => setKind(e.target.value as Note['kind'])}>
-            <option value="note">{b.noteKinds.note}</option>
-            <option value="quote">{b.noteKinds.quote}</option>
-          </Select>
-        </Field>
+      <div className={fixedKind ? 'grid grid-cols-[1fr_auto] items-end gap-2' : 'grid grid-cols-[1fr_1fr_auto] items-end gap-2'}>
+        {!fixedKind && (
+          <Field label={b.noteKind}>
+            <Select value={kind} onChange={(e) => setKind(e.target.value as Note['kind'])}>
+              <option value="note">{b.noteKinds.note}</option>
+              <option value="quote">{b.noteKinds.quote}</option>
+            </Select>
+          </Field>
+        )}
         <Field label={b.notePage}>
           <Input inputMode="numeric" value={page} max={pageCount} onChange={(e) => setPage(e.target.value.replace(/\D/g, ''))} />
         </Field>

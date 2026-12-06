@@ -26,7 +26,7 @@ test('Zico reads out a quote I saved, and takes me to its book', async ({ page }
   await page.getByLabel('Type').selectOption('quote')
   await page.getByLabel('Page', { exact: true }).fill('8')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
-  await expect(page.getByRole('paragraph').filter({ hasText: 'I must not fear. Fear is the mind-killer.' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open the quote library, 1 quote' })).toContainText('I must not fear. Fear is the mind-killer.')
 
   await page.goto('/profile?tab=look')
   await expect(section.getByTestId('saved-quote-count')).toHaveText('1 saved quote')
@@ -41,8 +41,10 @@ test('Zico reads out a quote I saved, and takes me to its book', async ({ page }
   await expect(quote).toContainText('From your saved quotes')
   await expect(quote).toContainText('I must not fear. Fear is the mind-killer.')
   await expect(quote).toContainText('Frank Herbert, Dune · page 8')
-  await buddy.getByRole('link', { name: 'Open Dune' }).click()
-  await expect(page).toHaveURL(bookUrl)
+  // The link opens the book's quote library on that quote.
+  await buddy.getByRole('link', { name: 'Open your quotes from Dune' }).click()
+  await expect(page).toHaveURL(new RegExp(`^${bookUrl}/quotes\\?quote=`))
+  await expect(page.getByTestId('library-quote').filter({ hasText: 'I must not fear' })).toHaveAttribute('data-focused', 'true')
 
   // With saved quotes off too, he keeps to his own lines.
   await page.goto('/profile?tab=look')
