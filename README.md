@@ -55,7 +55,7 @@ npm run dev        # dev server at http://localhost:5173
 
 To serve from a sub-path, build with `BASE_PATH=/some-path/ npm run build`.
 
-To try the stats without entering your own books, open **Profile → Demo mode** (or `/demo`). It switches to a separate `readhound-demo` database filled with about two years of generated reading from `src/demo/sampleLibrary.ts`. Leaving demo mode returns to your own library untouched.
+To try the stats without entering your own books, open **Profile › About › Demo mode** (or `/demo`). It switches to a separate `readhound-demo` database filled with about two years of generated reading from `src/demo/sampleLibrary.ts`. Leaving demo mode returns to your own library untouched.
 
 ## Tech stack
 
@@ -66,7 +66,7 @@ React 19, TypeScript (strict), Vite, Tailwind CSS 4 with shadcn/ui, React Router
 ```
 src/
   app/        router, app root and the services provider (database, repositories, book sources)
-  db/         Dexie schema, repositories, imports and backup export/import: the only way screens touch stored data
+  db/         Dexie schema, repositories, read models, imports and backup export/import: every write to stored data goes through here
   demo/       sample data generator for demo mode
   domain/     record types and pure logic: status transitions, sessions, stats, achievements, genres, series
   i18n/       UI strings (English; kept in one file so more languages can be added)
@@ -74,12 +74,14 @@ src/
   lib/        small shared helpers
   sources/    book source adapters and registry (Open Library, Wikidata lookups)
   ui/         screens, layout, components and hooks (shadcn/ui lives in ui/components/ui)
+welcome/      HTML entry of the landing page (second Vite entry)
+public/       static files: logo, app icons, link preview image
 scripts/      build helpers: icons, preview image, landing page prerendering, OCR models, quote checks
 e2e/          Playwright end-to-end tests
 docs/         design document
 ```
 
-The full specification, covering the data model, the Open Library adapter, status transitions, reading sessions, stat formulas and screens, is in [`docs/design.md`](docs/design.md). Keep it up to date when behaviour changes.
+The full specification, covering the data model, the Open Library adapter, status transitions, reading sessions, stat formulas and screens, is in [`docs/design.md`](docs/design.md). Keep it up to date when behaviour changes. [`CLAUDE.md`](CLAUDE.md) has a file-by-file map of the code, the key concepts and the rules for working on it (also read by coding agents; [`AGENTS.md`](AGENTS.md) points to it).
 
 ## Book sources
 
