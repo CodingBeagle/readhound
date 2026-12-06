@@ -5,9 +5,6 @@ import { localDate } from './dates'
  * the device's local time, Zico wears a Santa hat and snow falls now and then.
  */
 
-/** Demo-database-only setting that forces December mode on, for trying it out. */
-export const SETTING_DEMO_DECEMBER = 'demoDecember'
-
 /** True when the instant falls in December in the given time zone. */
 export function isDecember(instant: Date, timeZone?: string): boolean {
   return localDate(instant, timeZone).slice(5, 7) === '12'
@@ -60,12 +57,6 @@ const easeInOut = (x: number) => (1 - Math.cos(Math.PI * x)) / 2
 export type BedtimePhase = 'day' | 'evening' | 'night'
 
 export const BEDTIME = { startHour: 18, endHour: 6 } as const
-
-/**
- * Demo-database-only setting that forces a bedtime phase, for trying it out:
- * `'evening'` or `'night'` (older demo databases may hold `true`, meaning evening).
- */
-export const SETTING_DEMO_PYJAMAS = 'demoPyjamas'
 
 /** The phase a stored demo setting forces, or undefined for the real clock. */
 export function demoBedtimePhase(value: unknown): Exclude<BedtimePhase, 'day'> | undefined {

@@ -11,8 +11,6 @@ import type { Goal } from './types'
 import { weeklyProgress, type WeeklyProgress } from './weeklyGoal'
 
 export const BUDDY_MOODS = ['excited', 'happy', 'curious', 'sleepy', 'snoozing'] as const
-/** Settings key set once Zico has introduced himself, so his greeting shows only the first time. */
-export const SETTING_BUDDY_INTRODUCED = 'buddyIntroduced'
 
 export type BuddyMood = (typeof BUDDY_MOODS)[number]
 

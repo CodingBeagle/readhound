@@ -4,7 +4,6 @@ import { useMemo } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 
 import { useServices } from '@/app/services'
-import { getSetting } from '@/db/queries'
 import { DEFAULT_PREFERRED_LANGUAGES, orderEditions } from '@/domain/editions'
 import { t } from '@/i18n'
 import type { SearchResult } from '@/sources/types'
@@ -12,6 +11,7 @@ import { BackLink } from '@/ui/books/BackLink'
 import { BookCover } from '@/ui/books/BookCover'
 import { Button } from '@/ui/components/ui/button'
 import { useOnline } from '@/ui/hooks/useDebounced'
+import { usePreferredLanguages } from '@/ui/hooks/useSetting'
 import { EmptyState } from '@/ui/layout/EmptyState'
 
 /** Work detail with the edition picker. */
@@ -26,7 +26,7 @@ export function WorkScreen() {
     queryFn: () => sources.get('openlibrary')!.listEditions({ source: 'openlibrary', id: workId }),
     enabled: online,
   })
-  const preferred = useLiveQuery(() => getSetting(db, 'preferredLanguages', DEFAULT_PREFERRED_LANGUAGES), [db])
+  const preferred = usePreferredLanguages()
   const owned = useLiveQuery(
     async () => new Set((await db.editions.toArray()).flatMap((e) => (e.sourceRef ? [e.sourceRef.id] : []))),
     [db],

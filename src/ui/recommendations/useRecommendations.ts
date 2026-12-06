@@ -1,20 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 
 import { useServices } from '@/app/services'
-import { getSetting } from '@/db/queries'
+import { getSetting } from '@/db/settings'
 import { DEFAULT_PREFERRED_LANGUAGES, pickEdition } from '@/domain/editions'
 import { rankCandidates, seedsFor, tasteProfile, type Candidate, type Recommendation, type SeriesNext, type TasteProfile } from '@/domain/recommendations'
 import { nextInSeries } from '@/domain/series'
+import { SETTING_DISMISSED_PICKS, SETTING_PREFERRED_LANGUAGES } from '@/domain/settings'
 import type { SearchResult } from '@/sources/types'
 import { useOnline } from '@/ui/hooks/useDebounced'
+import { useSetting } from '@/ui/hooks/useSetting'
 import { useSeriesViews } from '@/ui/hooks/useSeries'
 import { useStatsModel } from '@/ui/hooks/useStats'
 import { celebrateNewBook } from '@/ui/motion/bookAddedBark'
-
-/** Work ids of picks the reader said "not for me" to. Part of the backup like every setting. */
-export const SETTING_DISMISSED_PICKS = 'recommendationsDismissed'
 
 export type RecommendationsState =
   | { status: 'loading' }
@@ -32,7 +30,7 @@ export function useRecommendations(limit = 12): RecommendationsState {
   const { db, sources } = useServices()
   const model = useStatsModel()
   const online = useOnline()
-  const dismissed = useLiveQuery(() => getSetting<string[]>(db, SETTING_DISMISSED_PICKS, []), [db])
+  const dismissed = useSetting(SETTING_DISMISSED_PICKS, (v) => (v as string[] | undefined) ?? [])
   const profile = useMemo(() => (model ? tasteProfile(model) : undefined), [model])
   const seeds = useMemo(() => (profile ? seedsFor(profile) : []), [profile])
   const seriesViews = useSeriesViews()
@@ -91,7 +89,7 @@ export function usePickActions() {
     async addToRead(result: SearchResult): Promise<string | undefined> {
       const source = sources.get('openlibrary')
       if (!source) return undefined
-      const [editions, preferred] = await Promise.all([source.listEditions(result.work, { limit: 20 }), getSetting(db, 'preferredLanguages', DEFAULT_PREFERRED_LANGUAGES)])
+      const [editions, preferred] = await Promise.all([source.listEditions(result.work, { limit: 20 }), getSetting(db, SETTING_PREFERRED_LANGUAGES, DEFAULT_PREFERRED_LANGUAGES)])
       const edition = pickEdition(editions, preferred)
       if (!edition) return undefined
       const { entryId, existing } = await library.addFromSource(

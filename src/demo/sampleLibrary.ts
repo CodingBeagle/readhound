@@ -7,14 +7,18 @@
  * sessions, notes and lists are invented.
  */
 import type { BackupData } from '@/db/backup'
-import { SETTING_BUDDY_INTRODUCED } from '@/domain/buddy'
 import { seasonOf, templateDraft, type Challenge, type ChallengeDraft, type ChallengeTask } from '@/domain/challenges'
 import { t } from '@/i18n'
+import {
+  SETTING_BUDDY_INTRODUCED,
+  SETTING_LAST_BACKUP,
+  SETTING_PREFERRED_LANGUAGES,
+  SETTING_WEEKLY_GOAL_HISTORY,
+  SETTING_WEEKLY_PAGES_GOAL,
+} from '@/domain/settings'
 import { localParts } from '@/domain/stats/calendar'
 import {
   reachedWeeks,
-  SETTING_WEEKLY_GOAL_HISTORY,
-  SETTING_WEEKLY_PAGES_GOAL,
   weeklyGoalFor,
   weekStartOf,
   type WeeklyGoalChange,
@@ -489,9 +493,9 @@ function simulate(options: SampleOptions, pace: number): { data: BackupData; ran
       { year, targetBooks: 18 },
     ],
     settings: [
-      { key: 'preferredLanguages', value: ['dan', 'eng'] },
+      { key: SETTING_PREFERRED_LANGUAGES, value: ['dan', 'eng'] },
       // Counts as backed up today, so the backup reminder doesn't greet the demo.
-      { key: 'lastBackupAt', value: now },
+      { key: SETTING_LAST_BACKUP, value: now },
       // Zico has met the sample reader already, so Home opens with his usual lines.
       { key: SETTING_BUDDY_INTRODUCED, value: true },
       // A weekly goal the sample reader is most of the way to, so the bar shows off.

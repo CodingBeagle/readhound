@@ -5,11 +5,11 @@ import { Link, useSearchParams } from 'react-router'
 
 import { useDemo, useServices } from '@/app/services'
 import { currentFeedbackUrl } from '@/lib/feedback'
-import { backupCounts, BackupError, parseBackup, restoreBackup, SETTING_PREFERRED_LANGUAGES, type Backup } from '@/db/backup'
+import { backupCounts, BackupError, parseBackup, restoreBackup, type Backup } from '@/db/backup'
 import { entriesWithoutGenre } from '@/db/genres'
-import { getSetting } from '@/db/queries'
 import { DEFAULT_PREFERRED_LANGUAGES } from '@/domain/editions'
 import { QUOTE_THEMES, quotesFor, type QuoteTheme } from '@/domain/quotes'
+import { SETTING_PREFERRED_LANGUAGES } from '@/domain/settings'
 import type { Category } from '@/domain/types'
 import { t } from '@/i18n'
 import { ChipToggle } from '@/ui/components/ChipToggle'
@@ -17,6 +17,7 @@ import { Button } from '@/ui/components/ui/button'
 import { Field, Input, Select } from '@/ui/components/ui/input'
 import { useBackup } from '@/ui/hooks/useBackup'
 import { useCollections } from '@/ui/hooks/useCollections'
+import { usePreferredLanguages } from '@/ui/hooks/useSetting'
 import { ScreenHeader } from '@/ui/layout/ScreenHeader'
 import { DangerZone } from '@/ui/profile/DangerZone'
 import { DEFAULT_PROFILE_TAB, profilePanelId, profileTabFrom, profileTabId, ProfileTabs, type ProfileTab } from '@/ui/profile/ProfileTabs'
@@ -759,8 +760,7 @@ function CategoryForm({
 // ---------- Preferred languages ----------
 
 function LanguagesSection() {
-  const { db } = useServices()
-  const languages = useLiveQuery(() => getSetting(db, SETTING_PREFERRED_LANGUAGES, DEFAULT_PREFERRED_LANGUAGES), [db])
+  const languages = usePreferredLanguages()
   const [message, setMessage] = useState<string>()
   if (!languages) return null
   return <LanguagesForm key={languages.join()} initial={languages} message={message} setMessage={setMessage} />

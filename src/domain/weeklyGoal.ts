@@ -6,8 +6,8 @@
 import { addDays, daysBetween, weekdayOf } from './stats/calendar'
 import type { StatsModel } from './stats/model'
 
-/** Settings key holding the weekly target as a whole number of pages. */
-export const SETTING_WEEKLY_PAGES_GOAL = 'weeklyPagesGoal'
+export { SETTING_WEEKLY_GOAL_HISTORY, SETTING_WEEKLY_PAGES_GOAL } from './settings'
+
 export const WEEKLY_GOAL_MAX = 10_000
 /** One-tap targets offered when no goal is set yet. */
 export const WEEKLY_GOAL_PRESETS = [100, 200, 350, 500] as const
@@ -115,12 +115,6 @@ export function weeklyProgress(model: Pick<StatsModel, 'pagesByDate'>, target: n
 
 // ---------- Goal history and streaks ----------
 
-/**
- * Settings key holding when the weekly target changed, so every past week is
- * judged by the goal that applied to it (raising the goal never takes back a
- * streak). Each entry starts on a Monday; `null` means the goal was removed.
- */
-export const SETTING_WEEKLY_GOAL_HISTORY = 'weeklyPagesGoalHistory'
 
 export interface WeeklyGoalChange {
   /** Monday of the first week the target applied to. */

@@ -54,7 +54,6 @@ export function isAvailable(item: WardrobeItem, unlocked: ReadonlySet<string> = 
 /** What the reader picked: an item id per slot, or null for none. */
 export type WardrobeChoice = { [S in WardrobeSlot]: SlotItems[S] | null }
 
-export const SETTING_WARDROBE = 'zicoWardrobe'
 export const NO_CLOTHES: WardrobeChoice = { hat: null, glasses: null, outfit: null }
 
 /** Reads the stored choice, dropping anything unknown (an item removed in a later version, say). */

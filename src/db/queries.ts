@@ -83,6 +83,3 @@ export async function loadSeriesView(db: ReadhoundDB, seriesId: string): Promise
   return buildSeriesViews([series], members, books)[0]!
 }
 
-export async function getSetting<T>(db: ReadhoundDB, key: string, fallback: T): Promise<T> {
-  return ((await db.settings.get(key))?.value as T | undefined) ?? fallback
-}

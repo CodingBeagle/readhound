@@ -4,14 +4,13 @@
  * counts toward its series.
  */
 import { compareMembers, seriesKey } from '@/domain/series'
+import { SETTING_SERIES_DISMISSED } from '@/domain/settings'
 import type { Series, SeriesMember, SeriesOrigin, Work } from '@/domain/types'
 import type { SeriesCandidate } from '@/sources/series'
 
 import { newId, systemClock, type Clock } from './clock'
 import type { ReadhoundDB } from './schema'
-
-/** Works whose series suggestions the user dismissed. */
-export const SETTING_SERIES_DISMISSED = 'seriesSuggestionsDismissed'
+import { getSetting, putSetting } from './settings'
 
 export interface MemberInput {
   position?: number
@@ -241,13 +240,13 @@ export class SeriesRepository {
   /** Remembers that the user turned down series suggestions for a work. */
   async dismissSuggestions(workId: string): Promise<void> {
     await this.db.transaction('rw', this.db.settings, async () => {
-      const current = ((await this.db.settings.get(SETTING_SERIES_DISMISSED))?.value as string[] | undefined) ?? []
-      if (!current.includes(workId)) await this.db.settings.put({ key: SETTING_SERIES_DISMISSED, value: [...current, workId] })
+      const current = await getSetting<string[]>(this.db, SETTING_SERIES_DISMISSED, [])
+      if (!current.includes(workId)) await putSetting(this.db, SETTING_SERIES_DISMISSED, [...current, workId])
     })
   }
 
   async dismissedWorks(): Promise<Set<string>> {
-    return new Set(((await this.db.settings.get(SETTING_SERIES_DISMISSED))?.value as string[] | undefined) ?? [])
+    return new Set(await getSetting<string[]>(this.db, SETTING_SERIES_DISMISSED, []))
   }
 
   /** Members of a series in series order. */

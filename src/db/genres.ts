@@ -15,15 +15,15 @@ import {
   type GenreSuggestion,
 } from '@/domain/genres'
 import { normalizeTerm } from '@/domain/recommendations'
+import { SETTING_GENRE_LEARNING } from '@/domain/settings'
 import type { Category } from '@/domain/types'
 import type { SourceRegistry, WikidataGenreLookup } from '@/sources'
 
 import type { CollectionsRepository } from './collections'
-import { getSetting } from './queries'
 import type { ReadhoundDB } from './schema'
+import { getSetting, putSetting } from './settings'
 
-/** What the reader taught the app by correcting genres (see `GenreLearning`). Part of the backup like every setting. */
-export const SETTING_GENRE_LEARNING = 'genreLearning'
+export { SETTING_GENRE_LEARNING }
 
 /** A book to suggest genres for: one in the library, or one about to be added. */
 export interface GenreBook {
@@ -210,7 +210,7 @@ export async function applyGenres(db: ReadhoundDB, collections: CollectionsRepos
 export async function recordGenreChoice(db: ReadhoundDB, book: Pick<GenreBook, 'subjects' | 'authors'>, suggested: Iterable<GenreId>, chosen: Iterable<GenreId>): Promise<void> {
   const learned = await getSetting<GenreLearning>(db, SETTING_GENRE_LEARNING, {})
   const next = learnFromChoice(learned, learningTerms(book.subjects, book.authors), suggested, chosen)
-  if (next !== learned) await db.settings.put({ key: SETTING_GENRE_LEARNING, value: next })
+  if (next !== learned) await putSetting(db, SETTING_GENRE_LEARNING, next)
 }
 
 /** Library entries with no genre category, oldest first. */

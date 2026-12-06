@@ -6,7 +6,8 @@ import { Link } from 'react-router'
 
 import { useServices } from '@/app/services'
 import { today as todayOf } from '@/db/clock'
-import { buddyState, hashOf, SETTING_BUDDY_INTRODUCED, type BuddyMood } from '@/domain/buddy'
+import { putSetting } from '@/db/settings'
+import { buddyState, hashOf, type BuddyMood } from '@/domain/buddy'
 import {
   bookInLibrary,
   isQuoteTurn,
@@ -16,17 +17,18 @@ import {
   quotesFor,
   quoteTheme,
   rememberQuote,
-  SETTING_QUOTE_HISTORY,
   type BuddyQuote,
   type Quote,
   type QuoteData,
   type QuoteTheme,
   type SavedQuote,
 } from '@/domain/quotes'
+import { SETTING_BUDDY_CELEBRATED, SETTING_BUDDY_INTRODUCED, SETTING_QUOTE_HISTORY } from '@/domain/settings'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/ui/components/ui/button'
 import { useAchievements } from '@/ui/achievements/useAchievements'
+import { useSetting } from '@/ui/hooks/useSetting'
 import { useWeeklyGoal } from '@/ui/hooks/useWeeklyGoal'
 import { useQuoteData, useQuoteSettings, useSavedQuotes } from '@/ui/hooks/useQuotes'
 import { useStatsModel } from '@/ui/hooks/useStats'
@@ -43,9 +45,8 @@ import { findBookLink } from '@/ui/search/links'
 const b = t.buddy
 const NO_SAVED_QUOTES: SavedQuote[] = []
 
-/** Settings key for the milestones the buddy has already cheered, so each one gets confetti once. */
-export const SETTING_BUDDY_CELEBRATED = 'buddyCelebrated'
 export { SETTING_BUDDY_INTRODUCED }
+/** How many cheered milestones are remembered, so each one gets confetti once. */
 const KEEP_CELEBRATED = 60
 /** How long a tapped sleepy buddy stays awake. */
 const AWAKE_MS = 4000
@@ -69,8 +70,8 @@ export function BeagleBuddy({ className }: { className?: string }) {
   const model = useStatsModel()
   const summary = useAchievements()
   const goals = useLiveQuery(() => db.goals.toArray(), [db])
-  const celebrated = useLiveQuery(async () => ((await db.settings.get(SETTING_BUDDY_CELEBRATED))?.value as string[] | undefined) ?? [], [db])
-  const introduced = useLiveQuery(async () => Boolean((await db.settings.get(SETTING_BUDDY_INTRODUCED))?.value), [db])
+  const celebrated = useSetting(SETTING_BUDDY_CELEBRATED, (v) => (v as string[] | undefined) ?? [])
+  const introduced = useSetting(SETTING_BUDDY_INTRODUCED, Boolean)
   /** Set while this visit is the one where Zico says hello; stays on after the setting is saved. */
   const [introducing, setIntroducing] = useState(false)
   /** Midnight to 06:00 Zico sleeps: no quotes, no cheering (milestones wait for the morning). */
@@ -79,7 +80,7 @@ export function BeagleBuddy({ className }: { className?: string }) {
     // He says hello when he is awake, not in his sleep.
     if (introduced !== false || asleep) return
     setIntroducing(true)
-    void db.settings.put({ key: SETTING_BUDDY_INTRODUCED, value: true })
+    void putSetting(db, SETTING_BUDDY_INTRODUCED, true)
   }, [introduced, db, asleep])
   const weeklyTarget = useWeeklyGoal()
   const today = todayOf(clock)
@@ -99,7 +100,7 @@ export function BeagleBuddy({ className }: { className?: string }) {
   const quotes = useMemo(() => (quoteData && favourites ? quotesFor(quoteData, favourites) : []), [quoteData, favourites])
   const saved = useSavedQuotes(Boolean(quoteSettings?.saved)) ?? NO_SAVED_QUOTES
   const hasQuotes = quotes.length > 0 || saved.length > 0
-  const quoteHistory = useLiveQuery(async () => parseQuoteHistory((await db.settings.get(SETTING_QUOTE_HISTORY))?.value), [db])
+  const quoteHistory = useSetting(SETTING_QUOTE_HISTORY, parseQuoteHistory)
 
   const [chatter, setChatter] = useState(0)
   /** Quotes skipped with a tap or the Another button. */
@@ -117,7 +118,7 @@ export function BeagleBuddy({ className }: { className?: string }) {
     const next = pickBuddyQuote(quotes, saved, quoteHistory)
     if (!next) return
     setCurrent(next)
-    void db.settings.put({ key: SETTING_QUOTE_HISTORY, value: rememberQuote(quoteHistory, next.quote.id) })
+    void putSetting(db, SETTING_QUOTE_HISTORY, rememberQuote(quoteHistory, next.quote.id))
   }, [pickKey, quoteHistory, quotes, saved, db])
   // The quote still on offer (a saved quote may have been edited or deleted meanwhile, so it is looked up again).
   const quote: BuddyQuote | undefined = !quoting || !current
@@ -159,7 +160,7 @@ export function BeagleBuddy({ className }: { className?: string }) {
   useEffect(() => {
     if (asleep || !milestoneKey || !celebrated || cheered.current === milestoneKey || celebrated.includes(milestoneKey)) return
     cheered.current = milestoneKey
-    void db.settings.put({ key: SETTING_BUDDY_CELEBRATED, value: [...celebrated, milestoneKey].slice(-KEEP_CELEBRATED) })
+    void putSetting(db, SETTING_BUDDY_CELEBRATED, [...celebrated, milestoneKey].slice(-KEEP_CELEBRATED))
     setCheer(true)
     // Achievements already get their own toast with confetti; the buddy just jumps for those.
     if (state?.milestone?.kind !== 'achievement') void celebrateBookAdded()

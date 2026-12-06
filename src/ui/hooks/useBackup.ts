@@ -1,10 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 
 import { useServices } from '@/app/services'
-import { createBackup, libraryCsv, markBackedUp, readsCsv, SETTING_BACKUP_SNOOZE, SETTING_LAST_BACKUP } from '@/db/backup'
-import { getSetting, loadLibrary } from '@/db/queries'
+import { createBackup, libraryCsv, markBackedUp, readsCsv } from '@/db/backup'
+import { loadLibrary } from '@/db/queries'
+import { getSetting } from '@/db/settings'
 import { addDays, BACKUP_SNOOZE_DAYS, isBackupDue } from '@/domain/backup'
 import { localDate } from '@/domain/dates'
+import { SETTING_BACKUP_SNOOZE, SETTING_LAST_BACKUP } from '@/domain/settings'
 import { downloadText } from '@/ui/lib/download'
 
 /** Backup state (last export, whether the reminder is due) and the export actions. */

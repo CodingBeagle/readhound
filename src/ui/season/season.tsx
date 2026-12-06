@@ -2,8 +2,11 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { useDemo, useServices } from '@/app/services'
-import { bedtimePhase, demoBedtimePhase, isDecember, msUntilBedtimeChange, msUntilRecheck, SETTING_DEMO_DECEMBER, SETTING_DEMO_PYJAMAS, type BedtimePhase } from '@/domain/season'
-import { NO_CLOTHES, parseWardrobe, resolveLook, SETTING_WARDROBE, type Look, type WardrobeChoice } from '@/domain/wardrobe'
+import { deleteSetting, putSetting } from '@/db/settings'
+import { bedtimePhase, demoBedtimePhase, isDecember, msUntilBedtimeChange, msUntilRecheck, type BedtimePhase } from '@/domain/season'
+import { SETTING_DEMO_DECEMBER, SETTING_DEMO_PYJAMAS, SETTING_WARDROBE } from '@/domain/settings'
+import { NO_CLOTHES, parseWardrobe, resolveLook, type Look, type WardrobeChoice } from '@/domain/wardrobe'
+import { useSetting } from '@/ui/hooks/useSetting'
 
 const FestiveContext = createContext(false)
 const BedtimeContext = createContext<BedtimePhase>('day')
@@ -119,8 +122,7 @@ export function FestiveScope({ festive, children }: { festive: boolean; children
 
 /** The wardrobe setting, kept as one object until it changes so Zico's artwork does not redraw for nothing. */
 function useStoredWardrobe(): WardrobeChoice {
-  const { db } = useServices()
-  const stored = useLiveQuery(async () => JSON.stringify(parseWardrobe((await db.settings.get(SETTING_WARDROBE))?.value)), [db])
+  const stored = useSetting(SETTING_WARDROBE, (v) => JSON.stringify(parseWardrobe(v)))
   return useMemo(() => (stored ? (JSON.parse(stored) as WardrobeChoice) : NO_CLOTHES), [stored])
 }
 
@@ -128,7 +130,7 @@ function useStoredWardrobe(): WardrobeChoice {
 // oxlint-disable-next-line react/only-export-components
 export function useSaveWardrobe() {
   const { db } = useServices()
-  return (choice: WardrobeChoice) => db.settings.put({ key: SETTING_WARDROBE, value: choice })
+  return (choice: WardrobeChoice) => putSetting(db, SETTING_WARDROBE, choice)
 }
 
 /** A demo-only switch's value (always false outside demo mode), undefined while loading. */
@@ -144,8 +146,8 @@ function useSetDemoSwitch(key: string) {
   const demo = useDemo()
   return async (on: boolean) => {
     if (!demo.active) return
-    if (on) await db.settings.put({ key, value: true })
-    else await db.settings.delete(key)
+    if (on) await putSetting(db, key, true)
+    else await deleteSetting(db, key)
   }
 }
 
@@ -172,8 +174,8 @@ export function useSetDemoPyjamas() {
   const demo = useDemo()
   return async (phase: 'evening' | 'night' | null) => {
     if (!demo.active) return
-    if (phase) await db.settings.put({ key: SETTING_DEMO_PYJAMAS, value: phase })
-    else await db.settings.delete(SETTING_DEMO_PYJAMAS)
+    if (phase) await putSetting(db, SETTING_DEMO_PYJAMAS, phase)
+    else await deleteSetting(db, SETTING_DEMO_PYJAMAS)
   }
 }
 

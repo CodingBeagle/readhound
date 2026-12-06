@@ -9,10 +9,9 @@ import { QUOTE_THEMES, type QuoteData, type QuoteTheme, type Quote, type QuoteBo
 import type { StatBook } from './stats/model'
 import type { Note } from './types'
 
+export { SETTING_BUDDY_QUOTES, SETTING_QUOTE_HISTORY } from './settings'
 export { QUOTE_THEMES, type Quote, type QuoteBook, type QuoteData, type QuoteTheme } from './quoteTypes'
 
-/** Settings key for the buddy's quotes: on or off, and the favourite themes. */
-export const SETTING_BUDDY_QUOTES = 'buddyQuotes'
 
 export interface QuoteSettings {
   /** Quotes from the classic books that ship with the app. */
@@ -55,8 +54,6 @@ export function quoteTheme(quote: Quote, favourites: readonly QuoteTheme[]): Quo
   return quote.themes.find((t) => favourites.includes(t)) ?? quote.themes[0]!
 }
 
-/** Settings key for the ids of the quotes shown most recently, oldest first, kept across visits. */
-export const SETTING_QUOTE_HISTORY = 'buddyQuoteHistory'
 /** How many shown quotes to remember: more than the whole quote book, so every quote gets its turn. */
 export const QUOTE_HISTORY_SIZE = 500
 

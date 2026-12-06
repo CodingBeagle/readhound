@@ -6,6 +6,7 @@
 import type { BookView } from '@/domain/bookView'
 import type { Challenge } from '@/domain/challenges'
 import { toCsv } from '@/domain/csv'
+import { SETTING_BACKUP_SNOOZE, SETTING_LAST_BACKUP } from '@/domain/settings'
 import type {
   Author,
   Category,
@@ -33,10 +34,6 @@ export const BACKUP_FORMAT = 'readhound-backup'
  * challenges. Older files still import (they simply have none of those).
  */
 export const BACKUP_VERSION = 4
-
-export const SETTING_LAST_BACKUP = 'lastBackupAt'
-export const SETTING_BACKUP_SNOOZE = 'backupReminderSnoozedUntil'
-export const SETTING_PREFERRED_LANGUAGES = 'preferredLanguages'
 
 export interface BackupData {
   works: Work[]
