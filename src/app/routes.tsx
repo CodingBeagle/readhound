@@ -57,6 +57,8 @@ export const routes: RouteObject[] = [
           </Suspense>
         ),
       },
+      // Pages read draws its charts with the same chart library as Stats, so it loads on first visit only.
+      { path: 'stats/pages', lazy: async () => ({ Component: (await import('@/ui/screens/PagesReadScreen')).PagesReadScreen }) },
       {
         path: 'stats',
         element: (

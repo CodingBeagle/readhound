@@ -445,6 +445,7 @@ Statistics are the heart of the app. All of the following are in scope.
 **Totals and goals**
 
 - Books and pages read this year, all time and per month
+- Pages read today, this week, this month and this year, from Home (see "Pages read" below)
 - A yearly reading goal with a pace line ("3 books ahead of schedule")
 - Zico's Wrapped (the year in review): a story of the reading year told by Zico, with a shareable card, offered on Home each December
 
@@ -478,6 +479,14 @@ Statistics are the heart of the app. All of the following are in scope.
 - Achievements: tiered medals, one-off specials and reader levels (see Achievements)
 
 **Data each stat needs:** most come from catalog data (pages, authors, subjects, year, language) plus my statuses, reads and sessions. Fiction vs. non-fiction and genres rely on my own categories, with Open Library subjects as suggestions. Author country is not in Open Library and needs another source (see open questions).
+
+### Pages read
+
+A quick answer to "how much have I read lately?", across all books.
+
+- **Home:** a Pages read card under the weekly goal card (hidden while the library is empty) shows four numbers: Today, Week, Month, Year. Each opens the Pages read screen on that period; the card title opens it on Today.
+- **Screen** (`/stats/pages?period=today|week|month|year`, unknown values fall back to `today`): four tiles, each with the pages of the period and of the period just before it (yesterday, last week, last month, last year). The selected tile shows, below, pages per day (week, month) or per month (year) as a bar chart with a table alternative, and "From these books": every book with pages in the period, most pages first, with a bar relative to the top book and a link to the book. Today, and a period with no pages, has no chart.
+- **Periods:** today is the local date; weeks run Monday to Sunday, like the weekly goal; months and years are calendar months and years. Pages follow the counting rules below (sessions by the local date of `startedAt`, finished reads without sessions on `endedOn`), so pages read before a book was added (`Read.startPage`) count on no day, and the books add up to the period's total. Logic: `pageWindows`, `pagesOverRange`, `pagesByBook` in `src/domain/stats/pageTotals.ts`.
 
 ### Zico's Wrapped
 
@@ -556,7 +565,7 @@ Mobile-first: a bottom tab bar with four tabs. On wide screens it becomes a side
 
 | Tab | Contents |
 | --- | --- |
-| Home | Currently reading cards with progress bar, quick "I'm on page N" input and finish forecast; current streak; goal pace; active reading challenges; next in series |
+| Home | Currently reading cards with progress bar, quick "I'm on page N" input and finish forecast; pages read today, this week, this month and this year; current streak; goal pace; active reading challenges; next in series |
 | Library | **Find a book to add** box at the top (Open Library search by text or ISBN, plus a Scan button). Typing puts `?find=` in the URL and the results replace the library list until the ✕ ("Back to my library") is pressed; a work opens at `/library/work/:workId` with the edition picker; "Add manually" at the bottom of results and on empty results. Below it: filter by status (to read, reading, finished, DNF pile), list, category, series, language; sort by added, title, author, finished date, rating; list, grid or shelf view; links to For you and Series. There is no separate Search tab: finding and adding books lives here. Old links `/search?q=…`, `/search?scan=1` and `/search/work/:id` redirect to `/library?find=…`, `/library?scan=1` and `/library/work/:id` |
 | Stats | Period filter; sections matching the stat groups; a Zico's Wrapped link per year with finished books |
 | Profile | Five sub-tabs, the open one in the URL (`/profile?tab=…`, Goals has none; unknown values fall back to Goals; `profileLink()` in `src/ui/profile/ProfileTabs.tsx`): **Goals** (achievements level card, reading challenges, yearly goal, weekly pages goal), **Books** (lists, categories + genre suggestions, preferred languages), **Look** (theme, Zico’s wardrobe, Zico’s book quotes, sounds), **Data** (backup and export, Goodreads import, danger zone), **About** (version, landing page link, demo mode and its demo-only switches) |
@@ -921,3 +930,4 @@ The TypeScript types in this document are meant to be used directly (they live i
 | 2026-12-04 | Zico reads out the reader's own saved quotes alongside the classic-book quotes, on by default with its own switch. Saved quotes get a share of quote turns that grows with their number (up to half), and share the no-repeat history with the classic quotes |
 | 2026-12-04 | Year in review became Zico's Wrapped: a themed story of slides hosted by Zico, with reader type, busiest month, a saved quote and a share card with Zico on it; a Wrapped card on Home all December |
 | 2026-12-06 | Each book's quotes get their own quote library screen with search and ordering; settings keys live in one module (`src/domain/settings.ts`) read through shared helpers, and display formatting in `src/ui/format.ts`; agent and contributor rules live in `CLAUDE.md` |
+| 2026-12-07 | Pages read today, this week (Monday to Sunday), this month and this year: a Home card with the four numbers and a Pages read screen with the period before, pages per day or month, and the books behind the pages |

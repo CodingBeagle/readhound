@@ -888,6 +888,48 @@ describe('genre suggestions', () => {
   })
 })
 
+describe('pages read', () => {
+  it('shows pages read today, this week, this month and this year on Home and opens each on its own screen', async () => {
+    const user = userEvent.setup()
+    const a = await addManual('Kongens fald', 'Johannes V. Jensen', 'reading', 300)
+    const b = await addManual('Himmerlandshistorier', 'Johannes V. Jensen', 'reading', 200)
+    await services.library.logPage(a, 40)
+    await services.library.logPage(b, 15)
+    renderAt('/')
+    const p = t.screens.pagesRead
+
+    // Every period holds today, so each shows the 55 pages just logged.
+    const card = await screen.findByRole('region', { name: p.homeLabel })
+    for (const key of ['today', 'week', 'month', 'year'] as const)
+      await waitFor(() => expect(within(card).getByTestId(`pages-read-${key}`)).toHaveAccessibleName(p.tileLabel(p.windows[key], '55')))
+
+    await user.click(within(card).getByTestId('pages-read-week'))
+    expect(await screen.findByRole('heading', { name: p.title, level: 1 })).toBeInTheDocument()
+    expect(screen.getByTestId('pages-window-week')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('pages-breakdown')).toHaveAttribute('data-period', 'week')
+    expect(screen.getByRole('heading', { name: p.perDay })).toBeInTheDocument()
+
+    // Today has no chart, only the books behind the pages, most pages first.
+    await user.click(screen.getByTestId('pages-window-today'))
+    await waitFor(() => expect(screen.getByTestId('pages-breakdown')).toHaveAttribute('data-period', 'today'))
+    expect(screen.queryByRole('heading', { name: p.perDay })).not.toBeInTheDocument()
+    const books = within(screen.getByRole('region', { name: p.books })).getAllByRole('link')
+    expect(books.map((l) => l.textContent)).toEqual([expect.stringContaining('Kongens fald'), expect.stringContaining('Himmerlandshistorier')])
+    expect(books[0]).toHaveTextContent(p.bookPages('40'))
+
+    await user.click(screen.getByTestId('pages-window-year'))
+    expect(await screen.findByRole('heading', { name: p.perMonth })).toBeInTheDocument()
+  })
+
+  it('stays off Home until the library has a book', async () => {
+    renderAt('/')
+    // The empty Currently reading list shows once the library has loaded.
+    await screen.findByText(t.screens.home.empty)
+    await screen.findByRole('region', { name: t.screens.weekly.label })
+    expect(screen.queryByTestId('pages-read-card')).not.toBeInTheDocument()
+  })
+})
+
 describe('weekly pages goal', () => {
   it('sets a weekly goal on Home and fills the week from the page logged on a book in the card', async () => {
     const user = userEvent.setup()
