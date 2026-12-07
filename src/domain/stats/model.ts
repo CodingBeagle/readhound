@@ -67,6 +67,15 @@ export interface StatsModel {
   pagesByDate: Map<string, number>
 }
 
+/**
+ * Pages a finished read with no sessions counts on its end date: its page
+ * count, less any pages read before it was added. 0 for every other read.
+ */
+export function unloggedPages(read: StatRead): number {
+  if (read.outcome !== 'finished' || !read.endedOn || read.sessions.length > 0) return 0
+  return Math.max(0, (read.book.pageCount ?? 0) - (read.startPage ?? 0))
+}
+
 export function buildStatsModel(input: StatsInput): StatsModel {
   const editionById = new Map(input.editions.map((e) => [e.id, e]))
   const workById = new Map(input.works.map((w) => [w.id, w]))
@@ -131,10 +140,8 @@ export function buildStatsModel(input: StatsInput): StatsModel {
   }
   for (const read of reads) {
     read.sessions.sort((a, b) => a.startedAt.localeCompare(b.startedAt))
-    // A finished read with no sessions counts its page count (less any pages read before it was added) on its end date.
-    const unlogged = (read.book.pageCount ?? 0) - (read.startPage ?? 0)
-    if (read.outcome === 'finished' && read.endedOn && read.sessions.length === 0 && unlogged > 0)
-      pagesByDate.set(read.endedOn, (pagesByDate.get(read.endedOn) ?? 0) + unlogged)
+    const unlogged = unloggedPages(read)
+    if (unlogged > 0) pagesByDate.set(read.endedOn!, (pagesByDate.get(read.endedOn!) ?? 0) + unlogged)
   }
   sessions.sort((a, b) => a.startedAt.localeCompare(b.startedAt))
 

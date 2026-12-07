@@ -24,6 +24,7 @@ import { HomePicks } from '@/ui/recommendations/HomePicks'
 import { WeeklyGoalCard } from '@/ui/weekly/WeeklyGoalCard'
 import { HomeChallenges } from '@/ui/challenges/HomeChallenges'
 import { WrappedCard } from '@/ui/wrapped/WrappedCard'
+import { PagesReadCard } from '@/ui/pagesRead/PagesReadCard'
 
 export function HomeScreen() {
   const books = useLibrary()
@@ -62,6 +63,7 @@ export function HomeScreen() {
       {/* December is Wrapped season: Zico invites the reader to watch this year's story. */}
       {model && today.slice(5, 7) === '12' && reviewYears(model).includes(year) && <WrappedCard year={year} className="mb-5" />}
       {reading && <WeeklyGoalCard reading={reading} className="mb-5" />}
+      {books && books.length > 0 && <PagesReadCard className="mb-5" />}
       {model && (streak?.length || goal) ? (
         <div className="animate-rise mb-5 flex flex-col gap-3 surface p-4">
           {streak !== undefined && streak.length > 0 && (
