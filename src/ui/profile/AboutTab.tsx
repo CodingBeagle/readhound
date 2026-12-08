@@ -1,13 +1,14 @@
 import { MessageSquareText, Snowflake } from 'lucide-react'
 import { Link } from 'react-router'
 
-import { useDemo } from '@/app/services'
+import { useDemo, useServices } from '@/app/services'
 import { currentFeedbackUrl } from '@/lib/feedback'
 import { t } from '@/i18n'
 import { Button } from '@/ui/components/ui/button'
 import { Section } from '@/ui/layout/Section'
 import { prefersReducedMotion } from '@/ui/motion/bookAddedConfetti'
-import { letItSnow, useBedtimePhase, useDemoDecember, useDemoPyjamas, useFestive, useSetDemoDecember, useSetDemoPyjamas } from '@/ui/season/season'
+import { isDreamMorning } from '@/domain/dreams'
+import { letItSnow, useAsleep, useBedtimePhase, useDemoDecember, useDemoDream, useDemoPyjamas, useFestive, useSetDemoDecember, useSetDemoDream, useSetDemoPyjamas } from '@/ui/season/season'
 import { useTheme } from '@/ui/theme/useTheme'
 
 const p = t.screens.profile
@@ -32,6 +33,7 @@ export function AboutTab() {
         </Button>
         <DemoDecember />
         <DemoPyjamas />
+        <DemoDream />
       </Section>
     </>
   )
@@ -104,6 +106,30 @@ function DemoPyjamas() {
         <input type="checkbox" role="switch" className="size-5 accent-[var(--primary)]" checked={phase === 'night'} disabled={realNight} onChange={(e) => void setForced(e.target.checked ? 'night' : forced ? 'evening' : null)} />
       </label>
       <p className="mt-1 text-sm text-muted-foreground">{realNight ? d.asleepOn : d.asleepHint}</p>
+    </div>
+  )
+}
+
+/** Demo only: Zico's morning dream card on Home, whatever the time. */
+function DemoDream() {
+  const demo = useDemo()
+  const { clock } = useServices()
+  const forced = useDemoDream()
+  const setForced = useSetDemoDream()
+  const asleep = useAsleep()
+  if (!demo.active || forced === undefined) return null
+  const d = p.demo
+  const morning = !asleep && isDreamMorning(clock.now(), clock.timeZone())
+  return (
+    <div className="mt-4 border-t pt-4">
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
+        <span className="font-medium">{d.dream}</span>
+        <input type="checkbox" role="switch" className="size-5 accent-[var(--primary)]" checked={forced || morning} disabled={morning && !forced} onChange={(e) => void setForced(e.target.checked)} />
+      </label>
+      <p className="mt-1 text-sm text-muted-foreground">{morning && !forced ? d.dreamOn : d.dreamHint}</p>
+      <Link to="/dreams" className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline">
+        {t.dreams.open}
+      </Link>
     </div>
   )
 }

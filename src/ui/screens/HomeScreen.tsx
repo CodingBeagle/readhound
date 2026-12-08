@@ -25,6 +25,7 @@ import { WeeklyGoalCard } from '@/ui/weekly/WeeklyGoalCard'
 import { HomeChallenges } from '@/ui/challenges/HomeChallenges'
 import { WrappedCard } from '@/ui/wrapped/WrappedCard'
 import { PagesReadCard } from '@/ui/pagesRead/PagesReadCard'
+import { DreamCard } from '@/ui/dreams/DreamCard'
 
 export function HomeScreen() {
   const books = useLibrary()
@@ -60,6 +61,8 @@ export function HomeScreen() {
       </div>
       <BackupReminder />
       <BeagleBuddy className="mb-5" />
+      {/* In the morning Zico tells what he dreamt last night. */}
+      <DreamCard className="mb-5" />
       {/* December is Wrapped season: Zico invites the reader to watch this year's story. */}
       {model && today.slice(5, 7) === '12' && reviewYears(model).includes(year) && <WrappedCard year={year} className="mb-5" />}
       {reading && <WeeklyGoalCard reading={reading} className="mb-5" />}

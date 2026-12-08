@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Quote as QuoteIcon, Search, Shirt, Shuffle } from 'lucide-react'
+import { BookOpen, Moon, Quote as QuoteIcon, Search, Shirt, Shuffle } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -220,6 +220,15 @@ export function BeagleBuddy({ className }: { className?: string }) {
         className="absolute top-1.5 left-1.5 grid size-8 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <Shirt aria-hidden className="size-4" />
+      </Link>
+      <Link
+        to="/dreams"
+        aria-label={t.dreams.open}
+        title={t.dreams.open}
+        data-testid="buddy-dreams"
+        className="absolute bottom-1.5 left-1.5 grid size-8 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <Moon aria-hidden className="size-4" />
       </Link>
       <div className="relative min-w-0 flex-1">
         <span aria-hidden className="absolute top-1/2 -left-2 size-3 -translate-y-1/2 rotate-45 border-b border-l border-border bg-card" />

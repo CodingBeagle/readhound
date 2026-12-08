@@ -1727,3 +1727,8 @@ mark.quote-hit {
 :root[data-theme='journal'] mark.quote-hit {
   background: var(--marker);
 }
+
+/* Zico's dream card on Home (src/ui/dreams/DreamCard.tsx): a sparkle twinkles beside his sleepy head. */
+.dream-twinkle { animation: dream-twinkle 2.8s ease-in-out infinite; }
+@keyframes dream-twinkle { 0%, 100% { opacity: 1; scale: 1; rotate: 0deg; } 50% { opacity: 0.45; scale: 0.8; rotate: 20deg; } }
+@media (prefers-reduced-motion: reduce) { .dream-twinkle { animation: none !important; } }
