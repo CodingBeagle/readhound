@@ -679,6 +679,57 @@ describe("Zico's Wrapped", () => {
   })
 })
 
+describe('pawprint postcards', () => {
+  const p = t.postcards
+
+  it('mails a postcard on Home when a book is finished, and files it in the album once opened', async () => {
+    const user = userEvent.setup()
+    const entryId = await addManual('Dune: Deluxe Edition', 'Frank Herbert', 'finished', 412)
+    const router = renderAt('/')
+
+    const mail = await screen.findByTestId('postcard-mail', {}, { timeout: 5000 })
+    expect(within(mail).getByText(p.home.title('Dune'))).toBeInTheDocument()
+    await user.click(mail)
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/postcards\/.+/))
+    expect(await screen.findByRole('heading', { name: 'Dune: Deluxe Edition', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: p.frontLabel('Dune') })).toBeInTheDocument()
+
+    // The back: Zico's note, signed, and the finish date in the postmark.
+    const card = screen.getByTestId('postcard')
+    expect(card).toHaveAttribute('data-side', 'front')
+    await user.click(screen.getByRole('button', { name: p.turnOver }))
+    expect(card).toHaveAttribute('data-side', 'back')
+    const back = screen.getByTestId('postcard-back')
+    expect(back).toHaveTextContent(p.dear)
+    expect(back).toHaveTextContent('Dune')
+    expect(screen.getByTestId('postmark-date')).toHaveTextContent(String(services.clock.now().getFullYear()))
+    expect(within(back).getByRole('img', { name: p.stampLabel })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: p.openBook })).toHaveAttribute('href', `/book/${entryId}`)
+
+    // Opened: no more mail on Home, and the album holds the card.
+    await act(() => router.navigate('/'))
+    await screen.findByTestId('beagle-buddy', {}, { timeout: 5000 })
+    await waitFor(() => expect(screen.queryByTestId('postcard-mail')).toBeNull())
+    await act(() => router.navigate('/postcards'))
+    expect(await screen.findByText(p.count(1), {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getAllByTestId('postcard-link')).toHaveLength(1)
+    expect(screen.queryByText(p.new)).toBeNull()
+  })
+
+  it('links each finished read on the book page to its postcard', async () => {
+    const entryId = await addManual('Smilla', 'Peter Høeg', 'finished')
+    renderAt(`/book/${entryId}`)
+    const link = await screen.findByRole('link', { name: p.fromBook }, { timeout: 5000 })
+    expect(link.getAttribute('href')).toMatch(/^\/postcards\/.+/)
+  })
+
+  it('shows an empty album until a book is finished', async () => {
+    await addManual('Dune', 'Frank Herbert', 'reading')
+    renderAt('/postcards')
+    expect(await screen.findByText(p.empty, {}, { timeout: 5000 })).toBeInTheDocument()
+  })
+})
+
 describe('series', () => {
   it('adds a book to a new series with a number, then renumbers it', async () => {
     const user = userEvent.setup()

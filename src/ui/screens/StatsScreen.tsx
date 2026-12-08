@@ -1,4 +1,4 @@
-import { BookOpen, Flame, Gauge, Layers, Timer } from 'lucide-react'
+import { BookOpen, Flame, Gauge, Layers, Mail, Timer } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -172,6 +172,8 @@ function Overview({ model, period, preset, today }: { model: StatsModel; period:
   const pages = pagesRead(model, period)
   const perDay = pagesPerDay(model, period, today)
   const months = perMonth(model, period, today)
+  // Every finished read has a postcard from Zico, whatever the period.
+  const postcardCount = model.reads.filter((r) => r.outcome === 'finished' && r.endedOn).length
   const multiYear = months.length > 0 && months[0]!.month.slice(0, 4) !== months.at(-1)!.month.slice(0, 4)
   const tick = (m: string) => (multiYear ? `${monthLabel(m)} ’${m.slice(2, 4)}` : monthLabel(m))
   const goalYear = preset === 'this_year' ? yearOf(today) : preset === 'last_year' ? yearOf(today) - 1 : preset.startsWith('year:') ? Number(preset.slice(5)) : undefined
@@ -206,6 +208,15 @@ function Overview({ model, period, preset, today }: { model: StatsModel; period:
             </Button>
           ))}
         </div>
+      </ChartCard>
+      <ChartCard title={t.postcards.title} summary={t.postcards.hint} className="md:col-span-2">
+        <Button asChild variant="outline" size="sm">
+          <Link to="/postcards">
+            <Mail />
+            {t.postcards.album}
+            {postcardCount > 0 && <span className="text-muted-foreground">({postcardCount})</span>}
+          </Link>
+        </Button>
       </ChartCard>
       <ChartCard
         title={s.booksPerMonth}

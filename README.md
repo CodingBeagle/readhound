@@ -25,6 +25,7 @@ Readhound is a mobile-first Progressive Web App. There is no account and no serv
 - **Stats:** pages read today, this week, this month and this year, reading habits, pace, streaks, a reading heatmap, an author map, Zico's Wrapped (your reading year as a story, with a card to share), and achievements.
 - **Goals and challenges:** a weekly pages goal with week-after-week streaks, and reading challenges (ready-made or your own rules, such as genre, language, page count or author country) that earn badges.
 - **Quotes from a photo:** photograph a page, frame the passage, and on-device text recognition (English and Danish) turns it into a saved quote.
+- **Pawprint postcards:** every book you finish, Zico mails you a postcard from its world: an original scene drawn on the device in the book's genre and cover colours, with his handwritten note on the back. They collect in an album and can be shared as a picture.
 - **Recommendations:** "For you" picks from an on-device taste profile.
 - **Goodreads import** from the standard CSV export.
 - **Make it yours:** six themes, Zico's wardrobe, and a few seasonal surprises.

@@ -565,12 +565,44 @@ Mobile-first: a bottom tab bar with four tabs. On wide screens it becomes a side
 
 | Tab | Contents |
 | --- | --- |
-| Home | Currently reading cards with progress bar, quick "I'm on page N" input and finish forecast; pages read today, this week, this month and this year; current streak; goal pace; active reading challenges; next in series |
+| Home | A "You've got mail" postcard card while a new postcard is unopened (see Pawprint postcards); currently reading cards with progress bar, quick "I'm on page N" input and finish forecast; pages read today, this week, this month and this year; current streak; goal pace; active reading challenges; next in series |
 | Library | **Find a book to add** box at the top (Open Library search by text or ISBN, plus a Scan button). Typing puts `?find=` in the URL and the results replace the library list until the ✕ ("Back to my library") is pressed; a work opens at `/library/work/:workId` with the edition picker; "Add manually" at the bottom of results and on empty results. Below it: filter by status (to read, reading, finished, DNF pile), list, category, series, language; sort by added, title, author, finished date, rating; list, grid or shelf view; links to For you and Series. There is no separate Search tab: finding and adding books lives here. Old links `/search?q=…`, `/search?scan=1` and `/search/work/:id` redirect to `/library?find=…`, `/library?scan=1` and `/library/work/:id` |
-| Stats | Period filter; sections matching the stat groups; a Zico's Wrapped link per year with finished books |
+| Stats | Period filter; sections matching the stat groups; a Zico's Wrapped link per year with finished books; a link to Zico's postcard album |
 | Profile | Five sub-tabs, the open one in the URL (`/profile?tab=…`, Goals has none; unknown values fall back to Goals; `profileLink()` in `src/ui/profile/ProfileTabs.tsx`): **Goals** (achievements level card, reading challenges, yearly goal, weekly pages goal), **Books** (lists, categories + genre suggestions, preferred languages), **Look** (theme, Zico’s wardrobe, Zico’s book quotes, sounds), **Data** (backup and export, Goodreads import, danger zone), **About** (version, landing page link, demo mode and its demo-only switches) |
 
-**Book detail** (from anywhere): cover, effective metadata with an edit button, status control, reads history with sessions, notes, a quotes card into the book's quote library, lists and categories, series (with detection suggestions), rating, link to Open Library.
+**Book detail** (from anywhere): cover, effective metadata with an edit button, status control, reads history with sessions (each finished read links to its postcard), notes, a quotes card into the book's quote library, lists and categories, series (with detection suggestions), rating, link to Open Library.
+
+## Pawprint postcards
+
+Every finished read brings a postcard from Zico, "mailed" from the book's world. Postcards are **derived, never stored**: `postcards(model, notes)` in `src/domain/postcards.ts` makes one for every read with `outcome: 'finished'` and an `endedOn`, newest finish first, so imported and earlier finishes have them too and backups need no change. Abandoned (DNF) and open reads have none. Everything is drawn on the device; no server or language model is involved.
+
+**Scene** (the front's world) comes from the book's first genre category that maps to the 31-genre list (`genreForCategory`, so the reader's own names such as "Krimi" count):
+
+| Scene | Genres |
+| --- | --- |
+| castle (moonlit castle, flag, hills) | fantasy |
+| space (planet with a ring, rocket, stars) | science fiction, science |
+| haunted (full moon, bats, crooked house, bare tree, pumpkins) | horror |
+| city (skyline with lit windows at dusk) | crime, thriller, true crime, business, graphic novels |
+| sunset (big sun, hills, birds, hearts) | romance, poetry, drama |
+| ruins (temple columns, one broken, desert sun) | historical fiction, history, classics, biography, religion, philosophy, politics |
+| seaside (sea, sailboat, beach) | literary fiction, short stories, psychology, self-help, art |
+| meadow (hills, hot-air balloon, flowers) | children's, young adult, humour, food |
+| mountains (snowy peaks, pine trees) | travel, nature, health |
+
+A book without a mapped genre gets seaside, meadow or mountains, picked by the read's seed.
+
+**Seed and colours.** The seed is an FNV-1a hash of the read id; a seeded generator (`seededRandom`, mulberry32) places the moon, hills, towers, buildings, stars and so on, so a card never changes and no two cards look the same. Each scene has a base palette (sky top/bottom, far, near, glow, detail, night or day); `postcardPalette(scene, cover)` tints the sky (35 % top, 15 % bottom), far (30 %) and near (15 %) layers toward the cover's dominant colour (read as for bookshelf spines, `useSpineColour`; a stable cloth colour when there is no cover or it can't be read), and the stamp takes the cover colour itself.
+
+**Front** (`PostcardFront`, SVG 600 × 400 in a white rim): the scene, a darker band at the bottom, "Greetings from" in Caveat and the book's title (`postcardPlace`: the part before a colon or dash) in heavy Fraunces, 24–60 px by length, cut with … past 34 characters.
+
+**Back** (`PostcardBack`, cream paper, Caveat ink, sized with container units): "Dear reader,", Zico's line for the scene (three per scene in `t.postcards.lines`, picked by the seed), one fact, "Wish you were here!", "Woof, Zico" and a pawprint. On the right: the pawprint stamp ("1 WOOF", perforated edge, cover colour), a postmark with READHOUND and the finish date ("JUN 9, 2026"), and three address lines. The fact is the first that applies of: kept quotes from the book, a reread (2nd, 3rd … finish of the entry); otherwise picked by the seed among a rating of 4 or more, pages and days taken (days counted inclusive, only when `hasKnownStart`), days only, pages only; with nothing known, a thank-you.
+
+**Album** `/postcards` (Stats › Zico's postcards, Home mail card, book page): a grid by finish year, newest first, each front slightly tilted, with title and finish date and a New badge while new. **One card** `/postcards/:readId`: the card drops in (a spring from above; a fade with reduced motion) and turns over in 3D on tap or with Turn over (instant with reduced motion); Share postcard, Open book, and Newer/Older links. Opening a card stores its read id in setting `postcardsOpened`.
+
+**New mail.** A postcard is new while unopened and finished at most 14 days ago (`isNewPostcard`), so a big import never floods Home. While one is new, Home shows a "You've got mail" card with the newest new postcard under Zico.
+
+**Share image** (`renderPostcardImage` in `src/ui/postcards/shareImage.ts`): a 1080 × 1440 PNG with both sides on a dark table with glows in the card's colours, front tilted −1.6°, back +1.2°. The scene comes from the on-screen SVG; words are drawn again on the canvas in the loaded fonts. Shared through the share sheet where available, otherwise downloaded as `readhound-postcard-<finish date>.png`.
 
 ## Achievements
 
@@ -931,3 +963,4 @@ The TypeScript types in this document are meant to be used directly (they live i
 | 2026-12-04 | Year in review became Zico's Wrapped: a themed story of slides hosted by Zico, with reader type, busiest month, a saved quote and a share card with Zico on it; a Wrapped card on Home all December |
 | 2026-12-06 | Each book's quotes get their own quote library screen with search and ordering; settings keys live in one module (`src/domain/settings.ts`) read through shared helpers, and display formatting in `src/ui/format.ts`; agent and contributor rules live in `CLAUDE.md` |
 | 2026-12-07 | Pages read today, this week (Monday to Sunday), this month and this year: a Home card with the four numbers and a Pages read screen with the period before, pages per day or month, and the books behind the pages |
+| 2026-12-08 | Pawprint postcards: every finished read brings a postcard from Zico from the book's world, drawn on the device from its genre (nine scenes) and cover colour, with his note, a pawprint stamp and a postmark with the finish date on the back. Derived from finished reads, never stored (only opened ids, setting `postcardsOpened`); an album, a Home mail card for unopened cards finished in the last 14 days, and a share image |

@@ -44,6 +44,8 @@ export const SETTING_ACHIEVEMENTS_SEEN = 'achievementsSeen'
 export const SETTING_CHALLENGES_CELEBRATED = 'challengesCelebrated'
 /** Milestones Zico has cheered for. */
 export const SETTING_BUDDY_CELEBRATED = 'buddyCelebrated'
+/** Read ids of the postcards the reader has opened, so a new one is announced until then. */
+export const SETTING_POSTCARDS_OPENED = 'postcardsOpened'
 /** Set once Zico has introduced himself, so his greeting shows only the first time. */
 export const SETTING_BUDDY_INTRODUCED = 'buddyIntroduced'
 
