@@ -81,9 +81,11 @@ src/
     weeklyGoal.ts          weekly pages goal and streak weeks
     postcards.ts           pawprint postcards: derived from finished reads, scene, palette, Zico's line and fact
     buddy.ts               Zico's moods, lines and milestones
+    worldMap.ts            book world map layout (places by genre, road, camps, Zico), deterministic
     quotes.ts, quoteData.ts, quoteTypes.ts, quoteLibrary.ts   classic and saved quotes, quote search
     season.ts              December and bedtime phases (pure)
     wardrobe.ts            Zico's outfits and resolveLook
+    dreams.ts              Zico's dreams: cast of recent books, template plots, journal nights
     covers.ts, pageCrop.ts, ocr.ts   crop maths, OCR text cleanup
     goodreads.ts, csv.ts   Goodreads parsing and mapping
     backup.ts, dates.ts, editions.ts, spines.ts
@@ -97,11 +99,13 @@ src/
     profile/               Profile tabs: GoalsTab, BooksTab, LookTab, DataTab, AboutTab, DangerZone, ProfileTabs (profileLink)
     wrapped/               Zico's Wrapped: WrappedScreen, slides.tsx, shareImage.ts, Home WrappedCard
     postcards/             pawprint postcards: front art, back, album and card screens, share image, Home mail card
+    worldMap/              book world map art (mapArt.tsx, WorldMapArt.tsx), Home WorldMapCard
     books/                 book list items, shelf, log forms, notes, series section
     brand/                 Zico art: HoundLogo, BeagleBuddy, BarkingBeagle, SantaHat, Pyjamas, WardrobeArt, houndArt.ts
     season/                FestiveScope / providers (useFestive, useBedtimePhase, useLook), Snowfall
     stats/                 charts, heatmap, author map
     theme/                 theme list (themes.ts), picker, Fantasy creature SVGs
+    dreams/                Zico's dream journal: Home DreamCard, useDreams (screen: screens/DreamJournalScreen)
     achievements/, challenges/, recommendations/, genres/, series/, weekly/, quotes/, covers/, scan/, search/
     motion/                confetti, bark (celebrateNewBook), count-up, reveal
     layout/                AppShell, tab bar, banners, Section, EmptyState
@@ -131,7 +135,7 @@ Imports use the `@/` alias for `src/`.
 - **Dexie versions and backup format.** Dexie schema versions in `db/schema.ts`: 1 core, 2 series, 3 covers, 4 challenges. Backup `BACKUP_VERSION` in `db/backup.ts` is 4 (2 series, 3 covers, 4 challenges); all older versions must keep importing.
 - **Demo mode.** `/demo` (Profile › About) switches `Services` to a separate IndexedDB database `readhound-demo`, seeded from `src/demo/sampleLibrary.ts` through the backup restore path. Demo-only switches (`demoDecember`, `demoPyjamas`) live only in that database. Stats and visual work should be checked against the demo data.
 - **Themes.** Six themes (`classic`, `aurora`, `bookshop`, `journal`, `fantasy`, `midnight`) are a `data-theme` attribute on `<html>` that overrides CSS tokens in `src/index.css`. Components use semantic utilities (`surface`, `title`, `stat-value`, `fill-bar`, `btn-primary`, `banner`, `tint-cycle`, `no-scrollbar`) so every theme styles them automatically. Chart colours are `--chart-1..5`, a validated categorical palette rotated per theme.
-- **Zico's look** is layered: the reader's wardrobe (`zicoWardrobe` setting) is overridden by the season and the hour (`resolveLook` in `domain/wardrobe.ts`): all of December (local date) a Santa hat, 18:00–24:00 pyjamas and nightcap, 00:00–06:00 asleep (no quotes, no cheers). Phases come from `domain/season.ts`; React providers and hooks (`useFestive`, `useBedtimePhase`, `useLook`) from `ui/season/season.tsx`. User-facing text calls him Zico (`t.mascot`); code names stay generic (`BeagleBuddy`, `HoundLogo`).
+- **Zico's look** is layered: the reader's wardrobe (`zicoWardrobe` setting) is overridden by the season and the hour (`resolveLook` in `domain/wardrobe.ts`): all of December (local date) a Santa hat, 18:00–24:00 pyjamas and nightcap, 00:00–06:00 asleep (no quotes, no cheers). Phases come from `domain/season.ts`; React providers and hooks (`useFestive`, `useBedtimePhase`, `useLook`) from `ui/season/season.tsx`. Each night he dreams a mash-up of recent books (`domain/dreams.ts`, words in `t.dreams.words`), derived from the date and library, never stored. User-facing text calls him Zico (`t.mascot`); code names stay generic (`BeagleBuddy`, `HoundLogo`).
 - **Network.** Open Library (search, editions, ISBN, covers), Wikidata SPARQL (series, genres), GoatCounter (anonymous visit count, deploy builds only), self-hosted Tesseract OCR assets under `/ocr/`. All Open Library traffic goes through the throttled, cached `HttpClient` (1 request/s in the browser).
 
 ## Rules for working on this codebase

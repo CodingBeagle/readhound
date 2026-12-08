@@ -1,4 +1,4 @@
-import { BookOpen, Flame, Gauge, Layers, Mail, Timer } from 'lucide-react'
+import { BookOpen, Flame, Gauge, Layers, Mail, Map as MapIcon, Timer } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -111,7 +111,15 @@ export function StatsScreen() {
 
   return (
     <>
-      <ScreenHeader title={s.title} />
+      <div className="flex items-start justify-between gap-3">
+        <ScreenHeader title={s.title} />
+        <Button asChild variant="outline" size="sm" className="mt-1 shrink-0">
+          <Link to="/map">
+            <MapIcon aria-hidden />
+            {t.screens.worldMap.open}
+          </Link>
+        </Button>
+      </div>
       <div className="mb-5 flex flex-col gap-2">
         <div className="flex gap-2">
           <Select aria-label={s.period} value={preset} onChange={(e) => set({ period: e.target.value === 'this_year' ? '' : e.target.value })} className="min-w-0 flex-1">

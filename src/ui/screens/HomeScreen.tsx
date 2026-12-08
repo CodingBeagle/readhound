@@ -26,6 +26,8 @@ import { HomeChallenges } from '@/ui/challenges/HomeChallenges'
 import { WrappedCard } from '@/ui/wrapped/WrappedCard'
 import { PagesReadCard } from '@/ui/pagesRead/PagesReadCard'
 import { PostcardMailCard } from '@/ui/postcards/PostcardMailCard'
+import { WorldMapCard } from '@/ui/worldMap/WorldMapCard'
+import { DreamCard } from '@/ui/dreams/DreamCard'
 
 export function HomeScreen() {
   const books = useLibrary()
@@ -61,6 +63,8 @@ export function HomeScreen() {
       </div>
       <BackupReminder />
       <BeagleBuddy className="mb-5" />
+      {/* In the morning Zico tells what he dreamt last night. */}
+      <DreamCard className="mb-5" />
       {/* December is Wrapped season: Zico invites the reader to watch this year's story. */}
       {model && today.slice(5, 7) === '12' && reviewYears(model).includes(year) && <WrappedCard year={year} className="mb-5" />}
       <PostcardMailCard className="mb-5" />
@@ -100,6 +104,7 @@ export function HomeScreen() {
         </>
       )}
       <NextInSeries className="mt-6" />
+      <WorldMapCard className="mt-6" />
       <HomePicks className="mt-6" />
       {achievements && <LevelCard summary={achievements} className="animate-rise mt-6" />}
     </>

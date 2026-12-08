@@ -22,13 +22,14 @@ Readhound is a mobile-first Progressive Web App. There is no account and no serv
 - **Reading progress:** statuses to read, reading, finished and DNF, quick "I'm on page N" logging as dated reading sessions, and rereads as separate reads.
 - **Your library, your way:** custom lists, genres suggested automatically, an owned flag, cover photos, and list, grid or bookshelf views.
 - **Series:** series detected from Wikidata and Open Library, with what you've read, what's missing and what comes next.
-- **Stats:** pages read today, this week, this month and this year, reading habits, pace, streaks, a reading heatmap, an author map, Zico's Wrapped (your reading year as a story, with a card to share), and achievements.
+- **Stats:** pages read today, this week, this month and this year, reading habits, pace, streaks, a reading heatmap, an author map, Zico's Wrapped (your reading year as a story, with a card to share), a book world map where every finished book becomes a castle, tower, city, harbour, village, temple or forest, and achievements.
 - **Goals and challenges:** a weekly pages goal with week-after-week streaks, and reading challenges (ready-made or your own rules, such as genre, language, page count or author country) that earn badges.
 - **Quotes from a photo:** photograph a page, frame the passage, and on-device text recognition (English and Danish) turns it into a saved quote.
 - **Pawprint postcards:** every book you finish, Zico mails you a postcard from its world: an original scene drawn on the device in the book's genre and cover colours, with his handwritten note on the back. They collect in an album and can be shared as a picture.
 - **Recommendations:** "For you" picks from an on-device taste profile.
 - **Goodreads import** from the standard CSV export.
 - **Make it yours:** six themes, Zico's wardrobe, and a few seasonal surprises.
+- **Zico's dream journal:** while Zico sleeps he dreams up funny mash-ups of the books you're reading, tells you last night's dream in the morning, and keeps every dream in a journal. Made on your device from your library, no AI service involved.
 - **Your data stays yours:** JSON and CSV export, JSON import, and backup reminders. The only usage data collected is an anonymous visit count (see [Privacy](#privacy)).
 
 ## Getting started

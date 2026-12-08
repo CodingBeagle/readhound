@@ -2,6 +2,11 @@
  * English UI strings. Every user-facing string lives here so a Danish file
  * (`da.ts`) with the same shape can be added later.
  */
+import type { DreamWords } from '@/domain/dreams'
+
+/** Upper-cases the first letter, for a phrase that starts a sentence. */
+const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
 /** Numbers for the buddy's weekly goal lines, already formatted. */
 interface WeeklyLine {
   pages: string
@@ -118,6 +123,39 @@ export const en = {
       none: { today: 'No pages logged today yet.', week: 'No pages logged this week yet.', month: 'No pages logged this month yet.', year: 'No pages logged this year yet.' },
       bookPages: (n: string) => `${n} pages`,
       note: 'Pages you had read before adding a book don’t count toward any day. Weeks run Monday to Sunday, like the weekly goal.',
+    },
+    worldMap: {
+      title: 'Book world',
+      intro: 'Every book you finish founds a place on your map, picked by its genre. The road follows the order you finished them in.',
+      mapLabel: 'Your book world map',
+      homeLabel: 'Your book world',
+      open: 'Book world map',
+      start: 'Start',
+      north: 'N',
+      unexplored: 'Unread lands',
+      placeLabel: (title: string, kind: string, day: string) => `${title}: ${kind}, finished ${day}`,
+      campLabel: (title: string) => `${title}: camp, reading now`,
+      places: (n: number) => (n === 1 ? '1 place' : `${n} places`),
+      zicoAt: {
+        camp: (title: string) => `Zico is camping at ${title}.`,
+        place: (title: string) => `Zico is resting at ${title}.`,
+        start: 'Finish a book and Zico will found your first place.',
+      },
+      asleep: 'Zico is fast asleep by the road. He’ll explore again in the morning.',
+      legend: 'Places on the map',
+      rereads: 'A pennant counts the times you’ve finished a book, and a star marks a favourite. Bigger books build bigger places.',
+      empty: 'Your map is still blank. Finish a book or start reading one, and the first place appears.',
+      kinds: {
+        castle: { name: 'Castle', genres: 'Fantasy, classics, history, drama' },
+        tower: { name: 'Tower', genres: 'Science fiction, science, philosophy, psychology' },
+        city: { name: 'City', genres: 'Literary fiction, crime, thrillers, business, politics' },
+        harbour: { name: 'Harbour', genres: 'Travel, romance, short stories' },
+        village: { name: 'Village', genres: 'Biography, children’s, YA, humour, self-help, food, health' },
+        temple: { name: 'Temple', genres: 'Poetry, religion, art, graphic novels' },
+        forest: { name: 'Forest', genres: 'Nature, horror' },
+      },
+      camp: { name: 'Camp', genres: 'Books you’re reading now' },
+      unknownGenre: 'Books without a genre get a place picked for them, and keep it.',
     },
     search: {
       placeholder: 'Find a book to add',
@@ -517,6 +555,9 @@ export const en = {
         asleep: 'Fast asleep',
         asleepHint: 'From midnight to 06:00 Zico sleeps in his pyjamas. Turn this on to see him sleep any time of day.',
         asleepOn: 'It is the middle of the night, so Zico is asleep already.',
+        dream: 'Morning dream',
+        dreamHint: 'From 06:00 to noon Zico tells you on Home what he dreamt last night. Turn this on to see his dream card any time of day.',
+        dreamOn: 'It is morning, so Zico’s dream card is on Home already.',
       },
       about: {
         title: 'About',
@@ -675,6 +716,114 @@ export const en = {
       bedtimeSanta: 'It’s bedtime, so Zico is in his Christmas pyjamas until 06:00. Your picks are back in the morning.',
       asleep: 'Zico is fast asleep, so his glasses are off until 06:00.',
     },
+  },
+  dreams: {
+    title: 'Zico’s dream journal',
+    open: 'Zico’s dream journal',
+    intro: 'From midnight to 06:00 Zico sleeps, and he dreams about the books you have been reading. Here is what he remembers.',
+    lastNight: 'Last night',
+    night: (day: string) => `The night before ${day}`,
+    featuring: 'Books in this dream',
+    /** The Home card, in the morning. */
+    card: {
+      eyebrow: 'Last night’s dream',
+      title: 'I had the funniest dream…',
+      journal: 'Dream journal',
+      close: 'Close the dream',
+    },
+    dreaming: 'Shh… Zico is dreaming right now. Come back after 06:00 to hear all about it.',
+    emptyHint: 'Add the books you are reading, and Zico will start dreaming about them.',
+    words: {
+      plots: {
+        authorsShare: [
+          (s) => `${s.authorA} and ${s.authorB} shared ${s.snack} on a park bench. They saved me the crust, which was very decent of them.`,
+          (s) => `${s.authorA} and ${s.authorB} had a tea party in ${s.placeA}. I was the guest of honour, mostly because I ate all the biscuits.`,
+        ],
+        swapCovers: [
+          (s) => `The covers of ${s.titleA} and ${s.titleB} swapped places in the night. Nobody noticed but me, so I barked until they swapped back.`,
+          (s) => `I opened ${s.titleA} and found ${s.titleB} inside. Inside that was ${s.snack}. Best book ever.`,
+        ],
+        mashup: [
+          (s) => `${s.titleA} and ${s.titleB} got squashed into one book called “${s.mash}”. Every chapter ended with a belly rub.`,
+          (s) => `Someone wrote a sequel to ${s.titleA} and ${s.titleB} at the same time. It was called “${s.mash}”, and I was on every page.`,
+        ],
+        genreGuest: [
+          (s) => `${cap(s.thingB)} from ${s.titleB} wandered into ${s.titleA} and asked everyone for directions. Nobody knew the way, so I sniffed it out.`,
+          (s) => `${s.titleA} had a visitor: ${s.thingB}, all the way from ${s.titleB}. I lent them my favourite ball.`,
+        ],
+        genreChase: [
+          (s) => `${cap(s.thingA)} from ${s.titleA} chased me round ${s.placeA}. Then I chased them. Then we all had a nap.`,
+          (s) => `I was in ${s.placeA} with ${s.thingA}, straight out of ${s.titleA}. We were best friends by teatime.`,
+        ],
+        authorWalk: [
+          (s) => `${s.authorA} took me for a walk through ${s.placeA} and read ${s.titleA} to me out loud. I only got distracted by squirrels twice.`,
+          (s) => `${s.authorA} asked me to help write the next chapter of ${s.titleA}. I suggested more sausages. They said they’d think about it.`,
+        ],
+        pageChase: [
+          (s) => `Page ${s.page} of ${s.titleA} flew out of the book, and I chased it all the way to the park. I brought it back, only a little soggy.`,
+          (s) => `I dreamt I was on page ${s.page} of ${s.titleA}, sniffing out what happens next. No spoilers, but it smelled of bacon.`,
+        ],
+        quoteEcho: [
+          (s) => `The moon read me a line from ${s.titleA}: “${s.quote}” I howled along. Very moving.`,
+          (s) => `${s.titleA} could talk, and it said: “${s.quote}” I said woof. We understood each other perfectly.`,
+        ],
+        seriesMarathon: [
+          (s) => `I read the whole ${s.series} series in one night. ${s.next ? `Book ${s.next}` : 'The last one'} was mostly about sausages, and it was the best one.`,
+          (s) => `I was the hero of ${s.series}. Turns out the whole series is about a beagle. Everyone else just hadn’t noticed.`,
+        ],
+      },
+      generic: [
+        'I dreamt the moon was a giant tennis ball. I nearly caught it.',
+        'I dreamt of a library where every book smelled of sausages. I read them all, with my nose.',
+        'A squirrel was the librarian, and it kept hiding the books up in the trees. I fetched every single one.',
+        'You brought home a big pile of books, and we read them all under one huge blanket.',
+        'All the bookmarks were made of bacon. Nobody ever lost their page again.',
+        'I wrote a book. It was one word long: “Woof.” It was a bestseller.',
+      ],
+      endings: [
+        'Then I woke up with my tail wagging.',
+        'Then my tummy rumbled and I woke up.',
+        'I’d like to go back there tonight.',
+        'Best dream this week, paws down.',
+        'Then you turned over in bed, and I woke up. Morning!',
+      ],
+      snacks: ['a cheese sandwich', 'a plate of sausages', 'a bag of crisps', 'a slice of birthday cake', 'a jar of peanut butter', 'a warm cinnamon bun'],
+      genres: {
+        fantasy: { things: ['a dragon who only ate crumpets', 'a wizard with a squeaky staff'], places: ['an enchanted forest', 'a wobbly castle tower'] },
+        scifi: { things: ['a robot who wanted to be a dog', 'a very polite alien'], places: ['a spaceship made of dog biscuits', 'a moon base'] },
+        horror: { things: ['a ghost who was scared of the dark', 'a vampire who only drank tea'], places: ['a creaky old house'] },
+        crime: { things: ['a detective with a huge magnifying glass', 'a cat burglar (an actual cat)'], places: ['a foggy London street'] },
+        thriller: { things: ['a spy in a trench coat', 'a secret agent with a ticking briefcase'], places: ['a speeding night train'] },
+        romance: { things: ['a dashing duke', 'two people who kept almost kissing'], places: ['a candlelit ballroom'] },
+        historical: { things: ['a knight in rattly armour', 'a queen with an enormous ruff'], places: ['a draughty castle'] },
+        literary: { things: ['a thoughtful poet', 'a man staring meaningfully out of a window'], places: ['a rainy café'] },
+        classics: { things: ['a gentleman in a top hat', 'a lady with a lace parasol'], places: ['a grand country house'] },
+        ya: { things: ['a chosen one who forgot their homework', 'a gang of rebellious teenagers'], places: ['a school for gifted beagles'] },
+        children: { things: ['a very hungry caterpillar', 'a talking teddy bear'], places: ['a gingerbread house'] },
+        graphic: { things: ['a superhero in a flappy cape', 'a speech bubble with nothing to say'], places: ['a city drawn in ink'] },
+        humour: { things: ['a man who slipped on every banana peel', 'a very sarcastic parrot'], places: ['a circus tent'] },
+        short: { things: ['a story that ended much too soon', 'a tiny book of tiny tales'], places: ['a station waiting room'] },
+        poetry: { things: ['a poem that rhymed with everything', 'a sonnet looking for its fourteenth line'], places: ['a field of daffodils'] },
+        drama: { things: ['a prince talking to a skull', 'a whole cast in frilly collars'], places: ['a theatre with red velvet seats'] },
+        biography: { things: ['a very important person in a wig', 'a famous inventor'], places: ['a museum after closing time'] },
+        history: { things: ['a Roman emperor in a bedsheet', 'a boatload of Vikings'], places: ['an ancient market square'] },
+        science: { things: ['a scientist with fizzing test tubes', 'a black hole that ate my ball'], places: ['a laboratory full of bubbling flasks'] },
+        philosophy: { things: ['a philosopher who asked why I chase my tail', 'an old Greek man in a toga'], places: ['the steps of ancient Athens'] },
+        psychology: { things: ['a therapist who asked about my puppyhood', 'my own inner puppy'], places: ['a very comfy couch'] },
+        selfhelp: { things: ['a life coach who said I could be anything', 'seven good habits, all of them naps'], places: ['a sunrise yoga retreat'] },
+        business: { things: ['a boss with a briefcase full of treats', 'a spreadsheet that wanted a walk'], places: ['a very long meeting'] },
+        politics: { things: ['a prime minister giving a speech', 'a debate about who is a good boy'], places: ['a parliament full of shouting'] },
+        truecrime: { things: ['a trail of suspicious muddy paw prints', 'a detective in a rumpled coat'], places: ['a dusty case archive'] },
+        travel: { things: ['a traveller with an enormous rucksack', 'a talking map'], places: ['a sunny train across the Alps'] },
+        nature: { things: ['a family of hedgehogs', 'a wise old oak tree'], places: ['a wild meadow'] },
+        religion: { things: ['a choir of humming monks', 'a very patient saint'], places: ['a quiet old monastery'] },
+        art: { things: ['a painter with a wobbly easel', 'the Mona Lisa, winking at me'], places: ['a gallery of dog portraits'] },
+        food: { things: ['a chef with a giant whisk', 'a soufflé that would not rise'], places: ['an enormous kitchen'] },
+        health: { things: ['a doctor with a cold stethoscope', 'a trainer who made me do sit-ups'], places: ['a sunny running track'] },
+      },
+      anyThings: ['a talking bookmark', 'a giant friendly squirrel', 'a librarian on roller skates'],
+      anyPlaces: ['a library that went on forever', 'a cosy reading nook', 'a mountain of cushions'],
+    } satisfies DreamWords,
   },
   quoteThemes: {
     wisdom: 'Wisdom',

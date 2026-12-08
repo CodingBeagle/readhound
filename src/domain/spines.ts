@@ -21,7 +21,7 @@ export function spineWidth(pageCount: number | undefined): number {
 }
 
 /** Small stable hash, so the same book always gets the same height and fallback colour. */
-function hashString(value: string): number {
+export function hashString(value: string): number {
   let h = 2166136261
   for (let i = 0; i < value.length; i++) {
     h ^= value.charCodeAt(i)
