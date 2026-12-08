@@ -25,6 +25,7 @@ import { WeeklyGoalCard } from '@/ui/weekly/WeeklyGoalCard'
 import { HomeChallenges } from '@/ui/challenges/HomeChallenges'
 import { WrappedCard } from '@/ui/wrapped/WrappedCard'
 import { PagesReadCard } from '@/ui/pagesRead/PagesReadCard'
+import { WorldMapCard } from '@/ui/worldMap/WorldMapCard'
 
 export function HomeScreen() {
   const books = useLibrary()
@@ -98,6 +99,7 @@ export function HomeScreen() {
         </>
       )}
       <NextInSeries className="mt-6" />
+      <WorldMapCard className="mt-6" />
       <HomePicks className="mt-6" />
       {achievements && <LevelCard summary={achievements} className="animate-rise mt-6" />}
     </>

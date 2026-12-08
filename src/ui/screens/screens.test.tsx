@@ -1025,3 +1025,41 @@ describe('profile sub-tabs', () => {
     expect(await screen.findByRole('tab', { name: tabs.goals, selected: true })).toBeInTheDocument()
   })
 })
+
+describe('book world map', () => {
+  const m = t.screens.worldMap
+
+  it('says the map is blank before any book is finished or started', async () => {
+    await addManual('Later', 'Some Author', 'to_read')
+    renderAt('/map')
+    expect(await screen.findByRole('heading', { name: m.title })).toBeInTheDocument()
+    expect(await screen.findByText(m.empty)).toBeInTheDocument()
+    expect(screen.queryByTestId('world-map')).not.toBeInTheDocument()
+  })
+
+  it('draws a place per finished book and a camp for the current read, each opening its book', async () => {
+    const user = userEvent.setup()
+    const hobbit = await addManual('The Hobbit', 'J. R. R. Tolkien', 'finished')
+    await addManual('Dune', 'Frank Herbert', 'reading')
+    const router = renderAt('/map')
+    const map = await screen.findByRole('group', { name: m.mapLabel })
+    expect(screen.getByTestId('world-map-status')).toHaveTextContent(m.zicoAt.camp('Dune'))
+    expect(within(map).getByRole('link', { name: m.campLabel('Dune') })).toBeInTheDocument()
+    expect(within(map).getByTestId('map-zico')).toBeInTheDocument()
+    const place = within(map).getByRole('link', { name: /^The Hobbit: \w+, finished / })
+    expect(place).toHaveAttribute('href', `/book/${hobbit}`)
+    expect(screen.getByTestId('legend-castle')).toBeInTheDocument()
+    await user.click(place)
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/book/${hobbit}`))
+  })
+
+  it('peeks at the map from Home and links to it from Stats', async () => {
+    await addManual('The Hobbit', 'J. R. R. Tolkien', 'finished')
+    const router = renderAt('/')
+    const card = await screen.findByRole('region', { name: m.homeLabel })
+    expect(card).toHaveTextContent(m.places(1))
+    expect(within(card).getByRole('link')).toHaveAttribute('href', '/map')
+    await act(() => router.navigate('/stats'))
+    expect(await screen.findByRole('link', { name: m.open })).toHaveAttribute('href', '/map')
+  })
+})
