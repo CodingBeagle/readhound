@@ -18,7 +18,7 @@ export const POSTMARK = '#5a5f8a'
 export function frontTitle(title: string): { text: string; size: number } {
   let text = postcardPlace(title)
   if (text.length > 34) text = `${text.slice(0, 32).trimEnd()}…`
-  const size = Math.round(Math.max(24, Math.min(60, 540 / (text.length * 0.56))))
+  const size = Math.round(Math.max(24, Math.min(60, 540 / (text.length * 0.64))))
   return { text, size }
 }
 

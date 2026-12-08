@@ -68,7 +68,7 @@ export const PostcardBack = forwardRef<HTMLDivElement, { card: Postcard; stampCo
             <path key={y} d={`M92 ${y} q8 -6 16 0 t16 0 t16 0`} strokeWidth="3" />
           ))}
         </g>
-        <text x="50" y="40" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="8.5" fill="currentColor" fillOpacity="0.8" letterSpacing="0.5">
+        <text x="50" y="40" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="7.5" fill="currentColor" fillOpacity="0.8" letterSpacing="0.4">
           {p.postmarkCity}
         </text>
         <text x="50" y="60" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="700" fontSize="9.5" fill="currentColor" fillOpacity="0.85" data-testid="postmark-date">
