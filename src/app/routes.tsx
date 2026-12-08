@@ -27,6 +27,7 @@ import { SeriesListScreen } from '@/ui/screens/SeriesListScreen'
 import { SeriesScreen } from '@/ui/screens/SeriesScreen'
 import { WardrobeScreen } from '@/ui/screens/WardrobeScreen'
 import { WorkScreen } from '@/ui/screens/WorkScreen'
+import { WorldMapScreen } from '@/ui/screens/WorldMapScreen'
 
 // The stats screen carries the chart libraries, so it loads on first visit only.
 const StatsScreen = lazy(() => import('@/ui/screens/StatsScreen').then((m) => ({ default: m.StatsScreen })))
@@ -76,6 +77,7 @@ export const routes: RouteObject[] = [
       { path: 'challenges/:challengeId', element: <ChallengeScreen /> },
       { path: 'challenges/:challengeId/edit', element: <ChallengeEditScreen /> },
       { path: 'wardrobe', element: <WardrobeScreen /> },
+      { path: 'map', element: <WorldMapScreen /> },
       { path: 'dreams', element: <DreamJournalScreen /> },
       { path: 'for-you', element: <ForYouScreen /> },
       { path: 'genres/suggest', element: <GenreBackfillScreen /> },

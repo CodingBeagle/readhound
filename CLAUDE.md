@@ -80,6 +80,7 @@ src/
     series.ts              series rules, next in series
     weeklyGoal.ts          weekly pages goal and streak weeks
     buddy.ts               Zico's moods, lines and milestones
+    worldMap.ts            book world map layout (places by genre, road, camps, Zico), deterministic
     quotes.ts, quoteData.ts, quoteTypes.ts, quoteLibrary.ts   classic and saved quotes, quote search
     season.ts              December and bedtime phases (pure)
     wardrobe.ts            Zico's outfits and resolveLook
@@ -96,6 +97,7 @@ src/
     screens/               one file per route (HomeScreen, LibraryScreen, BookScreen, StatsScreen, ...); screens.test.tsx renders real routes
     profile/               Profile tabs: GoalsTab, BooksTab, LookTab, DataTab, AboutTab, DangerZone, ProfileTabs (profileLink)
     wrapped/               Zico's Wrapped: WrappedScreen, slides.tsx, shareImage.ts, Home WrappedCard
+    worldMap/              book world map art (mapArt.tsx, WorldMapArt.tsx), Home WorldMapCard
     books/                 book list items, shelf, log forms, notes, series section
     brand/                 Zico art: HoundLogo, BeagleBuddy, BarkingBeagle, SantaHat, Pyjamas, WardrobeArt, houndArt.ts
     season/                FestiveScope / providers (useFestive, useBedtimePhase, useLook), Snowfall

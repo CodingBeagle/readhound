@@ -1728,6 +1728,55 @@ mark.quote-hit {
   background: var(--marker);
 }
 
+/* ── Book world map (src/ui/worldMap/, design doc Book world map). ──
+ * Fixed sea, land and tree hues are mixed into the theme's card colour, so
+ * the map is pale parchment on light themes and a night map on dark ones. */
+.world-map,
+.map-tokens {
+  --map-sea: color-mix(in oklab, #4f8fc0 24%, var(--card));
+  --map-wave: color-mix(in oklab, #4f8fc0 55%, var(--card));
+  --map-land: color-mix(in oklab, #d9b26a 16%, var(--card));
+  --map-land-edge: color-mix(in oklab, #b98a3e 34%, var(--card));
+  --map-ink: color-mix(in oklab, var(--foreground) 80%, var(--card));
+  --map-wall: color-mix(in oklab, var(--foreground) 5%, var(--card));
+  --map-road: color-mix(in oklab, #b98a3e 30%, var(--card));
+  --map-tree: color-mix(in oklab, #4c8f45 58%, var(--card));
+  --map-camp: var(--chart-2);
+  --map-star: #f5b301;
+  --map-fog: var(--card);
+}
+svg.world-map {
+  font-family: var(--font-display);
+  user-select: none;
+}
+.world-map .map-label {
+  fill: var(--map-ink);
+  font-weight: 650;
+  paint-order: stroke;
+  stroke: var(--map-land);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+}
+.world-map .map-fog-label { font-style: italic; letter-spacing: 0.08em; stroke: var(--map-fog); }
+.world-map .map-next { opacity: 0.5; }
+.world-map .map-stop { cursor: pointer; outline: none; }
+.world-map .map-stop > g { transition: transform 0.2s ease; }
+.world-map .map-focus { opacity: 0; }
+.world-map .map-stop:focus-visible .map-focus { opacity: 1; }
+.world-map .map-zico-walking .map-leg-a { animation: map-leg 0.3s ease-in-out 6 alternate; }
+.world-map .map-zico-walking .map-leg-b { animation: map-leg 0.3s ease-in-out 6 alternate-reverse; }
+.world-map .map-zico-legs path,
+.world-map .map-zico-tail { transform-box: fill-box; transform-origin: 50% 0; }
+.world-map .map-zico-tail { transform-origin: 50% 100%; animation: map-wag 0.5s ease-in-out infinite alternate; }
+.world-map .animate-flicker { transform-box: fill-box; }
+.world-map .map-zzz { animation: map-zzz 2.4s ease-in-out infinite; }
+@keyframes map-leg { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes map-wag { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+@keyframes map-zzz { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .world-map * { animation: none !important; }
+}
+
 /* Zico's dream card on Home (src/ui/dreams/DreamCard.tsx): a sparkle twinkles beside his sleepy head. */
 .dream-twinkle { animation: dream-twinkle 2.8s ease-in-out infinite; }
 @keyframes dream-twinkle { 0%, 100% { opacity: 1; scale: 1; rotate: 0deg; } 50% { opacity: 0.45; scale: 0.8; rotate: 20deg; } }
