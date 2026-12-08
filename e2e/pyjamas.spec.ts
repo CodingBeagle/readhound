@@ -79,7 +79,7 @@ test('the demo profile can put Zico in his pyjamas any time', async ({ page }) =
   await page.goto('/demo')
   await page.getByRole('button', { name: 'Start demo mode' }).click()
   await expect(page.getByText('Demo mode: sample data')).toBeVisible()
-  await expect(page.getByTestId('buddy-art')).toBeVisible()
+  await expect(page.getByTestId('beagle-buddy').getByTestId('buddy-art')).toBeVisible()
   await expect(page.getByTestId('pyjamas')).toHaveCount(0)
 
   await page.goto('/profile?tab=about')

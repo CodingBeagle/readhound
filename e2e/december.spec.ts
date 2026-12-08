@@ -43,7 +43,7 @@ test('the demo profile can force December mode on', async ({ page }) => {
   await page.goto('/demo')
   await page.getByRole('button', { name: 'Start demo mode' }).click()
   await expect(page.getByText('Demo mode: sample data')).toBeVisible()
-  await expect(page.getByTestId('buddy-art')).toBeVisible()
+  await expect(page.getByTestId('beagle-buddy').getByTestId('buddy-art')).toBeVisible()
   await expect(page.getByTestId('santa-hat')).toHaveCount(0)
 
   await page.goto('/profile?tab=about')
@@ -55,7 +55,7 @@ test('the demo profile can force December mode on', async ({ page }) => {
   await expect(page.getByTestId('snowfall')).toBeAttached()
 
   await page.goto('/')
-  await expect(page.getByTestId('buddy-art').getByTestId('santa-hat')).toBeAttached()
+  await expect(page.getByTestId('beagle-buddy').getByTestId('buddy-art').getByTestId('santa-hat')).toBeAttached()
 
   // The toggle lives in the demo data: my own library stays in November.
   await page.getByRole('button', { name: 'Leave demo mode' }).first().click()
