@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { useDemo, useServices } from '@/app/services'
 import { deleteSetting, putSetting } from '@/db/settings'
 import { bedtimePhase, demoBedtimePhase, isDecember, msUntilBedtimeChange, msUntilRecheck, type BedtimePhase } from '@/domain/season'
-import { SETTING_DEMO_DECEMBER, SETTING_DEMO_PYJAMAS, SETTING_WARDROBE } from '@/domain/settings'
+import { SETTING_DEMO_DECEMBER, SETTING_DEMO_DREAM, SETTING_DEMO_PYJAMAS, SETTING_DREAM_CLOSED, SETTING_WARDROBE } from '@/domain/settings'
 import { NO_CLOTHES, parseWardrobe, resolveLook, type Look, type WardrobeChoice } from '@/domain/wardrobe'
 import { useSetting } from '@/ui/hooks/useSetting'
 
@@ -156,6 +156,21 @@ function useSetDemoSwitch(key: string) {
 export const useDemoDecember = () => useDemoSwitch(SETTING_DEMO_DECEMBER)
 // oxlint-disable-next-line react/only-export-components
 export const useSetDemoDecember = () => useSetDemoSwitch(SETTING_DEMO_DECEMBER)
+/** The demo's "Morning dream" switch: Zico's dream card on Home at any time of day. */
+// oxlint-disable-next-line react/only-export-components
+export const useDemoDream = () => useDemoSwitch(SETTING_DEMO_DREAM)
+/** Saves the "Morning dream" switch; turning it on brings back a dream card closed earlier. */
+// oxlint-disable-next-line react/only-export-components
+export function useSetDemoDream() {
+  const { db } = useServices()
+  const demo = useDemo()
+  const set = useSetDemoSwitch(SETTING_DEMO_DREAM)
+  return async (on: boolean) => {
+    if (!demo.active) return
+    await set(on)
+    if (on) await deleteSetting(db, SETTING_DREAM_CLOSED)
+  }
+}
 /**
  * The bedtime phase the demo forces: 'evening' (pyjamas), 'night' (asleep), or
  * null for the real clock (always null outside demo mode); undefined while loading.

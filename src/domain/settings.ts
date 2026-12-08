@@ -55,6 +55,8 @@ export const SETTING_BUDDY_QUOTES = 'buddyQuotes'
 export const SETTING_QUOTE_HISTORY = 'buddyQuoteHistory'
 /** The outfit the reader picked for Zico. */
 export const SETTING_WARDROBE = 'zicoWardrobe'
+/** The morning (`YYYY-MM-DD`) whose dream card the reader closed on Home. */
+export const SETTING_DREAM_CLOSED = 'dreamClosed'
 
 // ---------- Demo database only ----------
 
@@ -65,3 +67,5 @@ export const SETTING_DEMO_DECEMBER = 'demoDecember'
  * demo databases may hold `true`, meaning evening).
  */
 export const SETTING_DEMO_PYJAMAS = 'demoPyjamas'
+/** Shows Zico's morning dream card on Home at any time of day, for trying it out. */
+export const SETTING_DEMO_DREAM = 'demoDream'

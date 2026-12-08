@@ -1063,3 +1063,78 @@ describe('book world map', () => {
     expect(await screen.findByRole('link', { name: m.open })).toHaveAttribute('href', '/map')
   })
 })
+
+describe("Zico's dream journal", () => {
+  const d = t.dreams
+  /** 08:00 local time today: Zico is up and tells last night's dream. */
+  function morningClock(): Clock {
+    const morning = new Date()
+    morning.setHours(8, 0, 0, 0)
+    const offset = morning.getTime() - Date.now()
+    return { now: () => new Date(Date.now() + offset), timeZone: systemClock.timeZone }
+  }
+
+  /** A book that has been read for a few days, so it is on Zico's mind tonight. */
+  async function readingForDays(title: string, author: string) {
+    const entryId = await addManual(title, author, 'reading')
+    const started = new Date(services.clock.now().getTime() - 5 * 86_400_000).toISOString()
+    await services.db.entries.update(entryId, { addedAt: started })
+    await services.db.reads.where({ entryId }).modify({ startedOn: started.slice(0, 10) })
+    return entryId
+  }
+
+  it('tells last night’s dream on Home in the morning, until it is closed', async () => {
+    services = { ...services, clock: morningClock() }
+    await readingForDays('Assassin’s Apprentice', 'Robin Hobb')
+    const user = userEvent.setup()
+    renderAt('/')
+    const card = await screen.findByTestId('dream-card', {}, { timeout: 5000 })
+    expect(within(card).getByRole('heading', { name: d.card.title })).toBeInTheDocument()
+    expect(within(card).getByTestId('dream-text').textContent).toMatch(/Assassin’s Apprentice|Robin Hobb/)
+    expect(await within(card).findByRole('link', { name: /Assassin’s Apprentice/ })).toHaveAttribute('href', expect.stringMatching(/^\/book\//))
+    await user.click(within(card).getByRole('button', { name: d.card.close }))
+    await waitFor(() => expect(screen.queryByTestId('dream-card')).not.toBeInTheDocument())
+  })
+
+  it('keeps the dream card off Home after the morning', async () => {
+    await readingForDays('Assassin’s Apprentice', 'Robin Hobb')
+    renderAt('/')
+    expect(await screen.findByTestId('beagle-buddy', {}, { timeout: 5000 })).toBeInTheDocument()
+    await screen.findByRole('region', { name: t.screens.weekly.label })
+    // Home has settled once Zico has said hello.
+    await waitFor(async () => expect((await services.db.settings.get('buddyIntroduced'))?.value).toBe(true))
+    expect(screen.queryByTestId('dream-card')).not.toBeInTheDocument()
+  })
+
+  it('keeps a dream for every night since the first book, opened from Zico on Home', async () => {
+    await readingForDays('The Hobbit', 'J. R. R. Tolkien')
+    const user = userEvent.setup()
+    const router = renderAt('/')
+    await user.click(await screen.findByTestId('buddy-dreams', {}, { timeout: 5000 }))
+    expect(router.state.location.pathname).toBe('/dreams')
+    expect(await screen.findByRole('heading', { name: d.title })).toBeInTheDocument()
+    const entries = await screen.findAllByTestId('dream-entry')
+    // Added five days ago: the four nights since, and last night's is first.
+    expect(entries).toHaveLength(5)
+    expect(within(entries[0]!).getByText(d.lastNight)).toBeInTheDocument()
+    expect(entries[0]!.textContent).toMatch(/Hobbit|Tolkien/)
+  })
+
+  it('dreams generic dreams with an empty library', async () => {
+    renderAt('/dreams')
+    const [entry] = await screen.findAllByTestId('dream-entry')
+    expect(t.dreams.words.generic.some((g) => entry!.textContent!.includes(g))).toBe(true)
+    expect(screen.getByText(d.emptyHint)).toBeInTheDocument()
+  })
+
+  it('shows the dream card any time of day with the demo switch', async () => {
+    const user = userEvent.setup()
+    const router = renderAt('/demo')
+    await user.click(await screen.findByRole('button', { name: t.demo.enter }))
+    await screen.findByText(t.demo.banner, {}, { timeout: 5000 })
+    await act(() => router.navigate('/profile?tab=about'))
+    await user.click(await screen.findByRole('switch', { name: t.screens.profile.demo.dream }))
+    await act(() => router.navigate('/'))
+    expect(await screen.findByTestId('dream-card', {}, { timeout: 5000 })).toBeInTheDocument()
+  })
+})

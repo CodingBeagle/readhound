@@ -10,6 +10,7 @@ import { ChallengeEditScreen } from '@/ui/screens/ChallengeEditScreen'
 import { ChallengeScreen } from '@/ui/screens/ChallengeScreen'
 import { ChallengesScreen } from '@/ui/screens/ChallengesScreen'
 import { DemoScreen } from '@/ui/screens/DemoScreen'
+import { DreamJournalScreen } from '@/ui/screens/DreamJournalScreen'
 import { ForYouScreen } from '@/ui/screens/ForYouScreen'
 import { GenreBackfillScreen } from '@/ui/screens/GenreBackfillScreen'
 import { GoodreadsImportScreen } from '@/ui/screens/GoodreadsImportScreen'
@@ -77,6 +78,7 @@ export const routes: RouteObject[] = [
       { path: 'challenges/:challengeId/edit', element: <ChallengeEditScreen /> },
       { path: 'wardrobe', element: <WardrobeScreen /> },
       { path: 'map', element: <WorldMapScreen /> },
+      { path: 'dreams', element: <DreamJournalScreen /> },
       { path: 'for-you', element: <ForYouScreen /> },
       { path: 'genres/suggest', element: <GenreBackfillScreen /> },
       { path: 'import/goodreads', element: <GoodreadsImportScreen /> },

@@ -28,6 +28,7 @@ Readhound is a mobile-first Progressive Web App. There is no account and no serv
 - **Recommendations:** "For you" picks from an on-device taste profile.
 - **Goodreads import** from the standard CSV export.
 - **Make it yours:** six themes, Zico's wardrobe, and a few seasonal surprises.
+- **Zico's dream journal:** while Zico sleeps he dreams up funny mash-ups of the books you're reading, tells you last night's dream in the morning, and keeps every dream in a journal. Made on your device from your library, no AI service involved.
 - **Your data stays yours:** JSON and CSV export, JSON import, and backup reminders. The only usage data collected is an anonymous visit count (see [Privacy](#privacy)).
 
 ## Getting started

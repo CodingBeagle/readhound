@@ -1,9 +1,9 @@
 import { expect, test } from './fixtures.ts'
 
-// From 00:00 to 06:00 Zico is asleep and says nothing else, and on one day in three he opens with a
-// quote instead of his own line, so run at midday (Copenhagen) on a fixed day that opens with his own line.
+// From 00:00 to 06:00 Zico is asleep and says nothing else, so run at midday (Copenhagen). The day is fixed
+// too: on about one day in three Zico opens with a quote, and this day opens with his own line.
 test.beforeEach(async ({ page }) => {
-  await page.clock.setSystemTime(new Date('2026-11-25T12:00:00+01:00'))
+  await page.clock.setSystemTime(new Date('2026-11-20T12:00:00+01:00'))
 })
 
 test('Zico introduces himself on Home and reacts to a tap', async ({ page }) => {
