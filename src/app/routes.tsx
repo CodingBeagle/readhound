@@ -69,6 +69,9 @@ export const routes: RouteObject[] = [
           </Suspense>
         ),
       },
+      // Zico's postcards draw their artwork and share card on demand, so they load on first visit only.
+      { path: 'postcards', lazy: async () => ({ Component: (await import('@/ui/postcards/PostcardsScreen')).PostcardsScreen }) },
+      { path: 'postcards/:readId', lazy: async () => ({ Component: (await import('@/ui/postcards/PostcardScreen')).PostcardScreen }) },
       { path: 'profile', element: <ProfileScreen /> },
       { path: 'achievements', element: <AchievementsScreen /> },
       { path: 'challenges', element: <ChallengesScreen /> },

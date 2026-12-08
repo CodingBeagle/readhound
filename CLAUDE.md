@@ -79,6 +79,7 @@ src/
     recommendations.ts     taste profile and ranking for "For you"
     series.ts              series rules, next in series
     weeklyGoal.ts          weekly pages goal and streak weeks
+    postcards.ts           pawprint postcards: derived from finished reads, scene, palette, Zico's line and fact
     buddy.ts               Zico's moods, lines and milestones
     worldMap.ts            book world map layout (places by genre, road, camps, Zico), deterministic
     quotes.ts, quoteData.ts, quoteTypes.ts, quoteLibrary.ts   classic and saved quotes, quote search
@@ -97,6 +98,7 @@ src/
     screens/               one file per route (HomeScreen, LibraryScreen, BookScreen, StatsScreen, ...); screens.test.tsx renders real routes
     profile/               Profile tabs: GoalsTab, BooksTab, LookTab, DataTab, AboutTab, DangerZone, ProfileTabs (profileLink)
     wrapped/               Zico's Wrapped: WrappedScreen, slides.tsx, shareImage.ts, Home WrappedCard
+    postcards/             pawprint postcards: front art, back, album and card screens, share image, Home mail card
     worldMap/              book world map art (mapArt.tsx, WorldMapArt.tsx), Home WorldMapCard
     books/                 book list items, shelf, log forms, notes, series section
     brand/                 Zico art: HoundLogo, BeagleBuddy, BarkingBeagle, SantaHat, Pyjamas, WardrobeArt, houndArt.ts

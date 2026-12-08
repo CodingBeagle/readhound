@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Camera, ExternalLink, History, Trash2, X } from 'lucide-react'
+import { Camera, ExternalLink, History, Mail, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 
 import { useServices } from '@/app/services'
 import { loadBook } from '@/db/queries'
@@ -407,7 +407,15 @@ function ReadHistory({ book, sessions }: { book: BookView; sessions: ReadingSess
               : b.readInProgress(read.startedOn)
         return (
           <li key={read.id} className="surface p-3">
-            <p className="mb-2 text-sm font-medium">{label}</p>
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <p className="text-sm font-medium">{label}</p>
+              {read.outcome === 'finished' && read.endedOn && (
+                <Link to={`/postcards/${read.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline">
+                  <Mail aria-hidden className="size-3.5" />
+                  {t.postcards.fromBook}
+                </Link>
+              )}
+            </div>
             {read.startPage !== undefined && read.startPage > 0 && <p className="mb-2 text-xs text-muted-foreground">{b.readStartPage(read.startPage)}</p>}
             {readSessions.length > SESSIONS_SHOWN ? (
               <details>
