@@ -4,7 +4,7 @@ import { BackLink } from '@/ui/books/BackLink'
 import { EmptyState } from '@/ui/layout/EmptyState'
 import { ScreenHeader } from '@/ui/layout/ScreenHeader'
 import { useLook } from '@/ui/season/season'
-import { CampArt, PlaceIcon } from '@/ui/worldMap/mapArt'
+import { PlaceIcon, SiteArt } from '@/ui/worldMap/mapArt'
 import { useWorldMap } from '@/ui/worldMap/useWorldMap'
 import { WorldMapArt } from '@/ui/worldMap/WorldMapArt'
 
@@ -12,16 +12,17 @@ const m = t.screens.worldMap
 
 /**
  * The book world map (design doc, Book world map): every finished book is a
- * place, books being read are camps, and Zico stands at the current read.
+ * place on the road, Zico camps at its end, and books being read are building
+ * sites next to him.
  * Tap a place to open its book.
  */
 export function WorldMapScreen() {
   const map = useWorldMap()
   const look = useLook()
   if (!map) return null
-  const blank = map.places.length + map.camps.length === 0
+  const blank = map.places.length + map.sites.length === 0
   const counts = new Map(placeCounts(map).map((c) => [c.kind, c.count]))
-  const at = map.zico.entryId ? [...map.places, ...map.camps].find((s) => s.entryId === map.zico.entryId) : undefined
+  const passed = map.places.at(-1)
 
   return (
     <>
@@ -33,7 +34,7 @@ export function WorldMapScreen() {
       ) : (
         <>
           <p className="mb-3 text-sm font-medium" data-testid="world-map-status">
-            {look.asleep ? m.asleep : at ? m.zicoAt[map.zico.at === 'camp' ? 'camp' : 'place'](at.title) : m.zicoAt.start}
+            {look.asleep ? m.asleep : map.sites.length > 0 ? m.zicoAt.sites(map.sites.map((s) => s.title)) : passed ? m.zicoAt.place(passed.title) : m.zicoAt.start}
           </p>
           <div className="mx-auto mb-5 max-w-xl overflow-hidden surface">
             <WorldMapArt map={map} />
@@ -54,14 +55,14 @@ export function WorldMapScreen() {
                 </li>
               ))}
               <li className="flex items-center gap-3">
-                <svg viewBox="-32 -50 64 56" className="size-11 shrink-0" aria-hidden>
-                  <CampArt />
+                <svg viewBox="-32 -66 64 72" className="size-11 shrink-0" aria-hidden>
+                  <SiteArt kind="tower" progress={0.5} clipId="legend-site" />
                 </svg>
                 <span className="min-w-0 flex-1 text-sm">
-                  <span className="font-semibold">{m.camp.name}</span>
-                  <span className="block text-xs text-muted-foreground">{m.camp.genres}</span>
+                  <span className="font-semibold">{m.site.name}</span>
+                  <span className="block text-xs text-muted-foreground">{m.site.genres}</span>
                 </span>
-                <span className="shrink-0 text-sm font-semibold tabular-nums">{map.camps.length}</span>
+                <span className="shrink-0 text-sm font-semibold tabular-nums">{map.sites.length}</span>
               </li>
             </ul>
             <p className="mt-4 text-xs text-muted-foreground">{m.rereads}</p>

@@ -123,7 +123,7 @@ export const en = {
     },
     worldMap: {
       title: 'Book world',
-      intro: 'Every book you finish founds a place on your map, picked by its genre. The road follows the order you finished them in.',
+      intro: 'Every book you finish founds a place on your map, picked by its genre. The road follows the order you finished them in, and the books you’re reading are building sites waiting at its end.',
       mapLabel: 'Your book world map',
       homeLabel: 'Your book world',
       open: 'Book world map',
@@ -131,11 +131,12 @@ export const en = {
       north: 'N',
       unexplored: 'Unread lands',
       placeLabel: (title: string, kind: string, day: string) => `${title}: ${kind}, finished ${day}`,
-      campLabel: (title: string) => `${title}: camp, reading now`,
+      siteLabel: (title: string, kind: string, percent: number) => `${title}: building site for a ${kind.toLowerCase()}, ${percent}% read`,
       places: (n: number) => (n === 1 ? '1 place' : `${n} places`),
       zicoAt: {
-        camp: (title: string) => `Zico is camping at ${title}.`,
-        place: (title: string) => `Zico is resting at ${title}.`,
+        sites: (titles: string[]) =>
+          `Zico is camping at the end of the road, next to the building ${titles.length === 1 ? 'site' : 'sites'} for ${new Intl.ListFormat('en', { type: 'conjunction' }).format(titles)}.`,
+        place: (title: string) => `Zico is camping at the end of the road, just past ${title}. Start a book and its building site goes up next to him.`,
         start: 'Finish a book and Zico will found your first place.',
       },
       asleep: 'Zico is fast asleep by the road. He’ll explore again in the morning.',
@@ -151,7 +152,7 @@ export const en = {
         temple: { name: 'Temple', genres: 'Poetry, religion, art, graphic novels' },
         forest: { name: 'Forest', genres: 'Nature, horror' },
       },
-      camp: { name: 'Camp', genres: 'Books you’re reading now' },
+      site: { name: 'Building site', genres: 'Books you’re reading now. It rises as you read and becomes its place when you finish.' },
       unknownGenre: 'Books without a genre get a place picked for them, and keep it.',
     },
     search: {

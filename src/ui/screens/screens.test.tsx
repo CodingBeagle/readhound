@@ -1038,15 +1038,20 @@ describe('book world map', () => {
     expect(screen.queryByTestId('world-map')).not.toBeInTheDocument()
   })
 
-  it('draws a place per finished book and a camp for the current read, each opening its book', async () => {
+  it('draws a place per finished book and a building site for each current read, each opening its book', async () => {
     const user = userEvent.setup()
     const hobbit = await addManual('The Hobbit', 'J. R. R. Tolkien', 'finished')
-    await addManual('Dune', 'Frank Herbert', 'reading')
+    const dune = await addManual('Dune', 'Frank Herbert', 'reading')
+    await addManual('Piranesi', 'Susanna Clarke', 'reading')
     const router = renderAt('/map')
     const map = await screen.findByRole('group', { name: m.mapLabel })
-    expect(screen.getByTestId('world-map-status')).toHaveTextContent(m.zicoAt.camp('Dune'))
-    expect(within(map).getByRole('link', { name: m.campLabel('Dune') })).toBeInTheDocument()
+    // Only the finished book is on the road; both books being read wait beside Zico as building sites.
+    expect(screen.getByTestId('world-map-status')).toHaveTextContent(/^Zico is camping at the end of the road, next to the building sites for (Dune and Piranesi|Piranesi and Dune)\.$/)
+    expect(within(map).getAllByRole('link', { name: /, finished / })).toHaveLength(1)
+    expect(within(map).getAllByTestId('map-site')).toHaveLength(2)
+    expect(within(map).getByTestId('map-camp')).toBeInTheDocument()
     expect(within(map).getByTestId('map-zico')).toBeInTheDocument()
+    expect(within(map).getByRole('link', { name: /^Dune: building site for a \w+, 0% read$/ })).toHaveAttribute('href', `/book/${dune}`)
     const place = within(map).getByRole('link', { name: /^The Hobbit: \w+, finished / })
     expect(place).toHaveAttribute('href', `/book/${hobbit}`)
     expect(screen.getByTestId('legend-castle')).toBeInTheDocument()
@@ -1061,7 +1066,8 @@ describe('book world map', () => {
     expect(card).toHaveTextContent(m.places(1))
     expect(within(card).getByRole('link')).toHaveAttribute('href', '/map')
     await act(() => router.navigate('/stats'))
-    expect(await screen.findByRole('link', { name: m.open })).toHaveAttribute('href', '/map')
+    // Stats loads its chart libraries lazily on the first visit, which can take a moment.
+    expect(await screen.findByRole('link', { name: m.open }, { timeout: 5000 })).toHaveAttribute('href', '/map')
   })
 })
 

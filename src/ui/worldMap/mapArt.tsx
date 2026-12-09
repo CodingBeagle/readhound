@@ -220,6 +220,50 @@ export function PlaceIcon({ kind, className }: { kind: PlaceKind; className?: st
   )
 }
 
+/** How tall the art of each kind stands, so a site can show the share of it that is built. */
+const KIND_HEIGHT: Record<PlaceKind, number> = { castle: 60, tower: 72, city: 55, harbour: 42, village: 28, temple: 41, forest: 31 }
+
+/**
+ * A building site for a book being read: the place it will become, built up
+ * to the share of the book read (the rest a faint outline), in scaffolding.
+ */
+export function SiteArt({ kind, progress, clipId }: { kind: PlaceKind; progress: number; clipId: string }) {
+  const height = KIND_HEIGHT[kind]
+  // Always at least the foundations, and never quite finished while still being read.
+  const built = height * Math.min(0.92, Math.max(0.1, progress))
+  const top = -built
+  const wood = { stroke: 'var(--map-scaffold)', strokeWidth: 1.6, strokeLinecap: 'round' as const, fill: 'none' }
+  const planks = Array.from({ length: Math.floor(built / 11) }, (_, i) => -(i + 1) * 11)
+  return (
+    <>
+      <defs>
+        <clipPath id={clipId}>
+          <rect x={-40} y={top} width={80} height={built + 6} />
+        </clipPath>
+      </defs>
+      <g opacity={0.28} strokeDasharray="2 2">
+        <PlaceArt kind={kind} />
+      </g>
+      <g clipPath={`url(#${clipId})`}>
+        <PlaceArt kind={kind} />
+      </g>
+      <g {...wood}>
+        <path d={`M-25 1V${top - 6}M25 1V${top - 6}`} />
+        {planks.map((y) => (
+          <path key={y} d={`M-27 ${y}H27`} />
+        ))}
+        <path d={`M-25 ${top - 2}L25 1`} strokeWidth={1} opacity={0.7} />
+      </g>
+      {/* A crane hoisting the next stones. */}
+      <g {...wood} strokeWidth={1.2}>
+        <path d={`M25 ${top - 6}V${top - 16}H8`} />
+        <path d={`M10 ${top - 16}v6`} strokeWidth={0.7} stroke="var(--map-ink)" />
+      </g>
+      <rect x={7} y={top - 10} width={6} height={4} fill="var(--map-wall)" stroke="var(--map-ink)" strokeWidth={0.7} />
+    </>
+  )
+}
+
 /** A camp for a book being read: a tent, a flag and a small fire. */
 export function CampArt() {
   return (
