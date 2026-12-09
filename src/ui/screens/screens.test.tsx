@@ -11,6 +11,7 @@ import { systemClock, type Clock } from '@/db'
 import { createBackup } from '@/db/backup'
 import { ReadhoundDB } from '@/db/schema'
 import { t } from '@/i18n'
+import { dayLabel } from '@/ui/format'
 import { HttpClient } from '@/sources/http'
 import { fixtureFetch } from '@/sources/openlibrary/fixtureFetch'
 import { OpenLibrarySource } from '@/sources/openlibrary/OpenLibrarySource'
@@ -1066,25 +1067,43 @@ describe('book world map', () => {
 
 describe("Zico's dream journal", () => {
   const d = t.dreams
-  /** 08:00 local time today: Zico is up and tells last night's dream. */
-  function morningClock(): Clock {
-    const morning = new Date()
-    morning.setHours(8, 0, 0, 0)
-    const offset = morning.getTime() - Date.now()
+  /**
+   * A ticking clock at a fixed local date and hour. Zico dreams on about one
+   * night in four, decided by the date: the night before 24 November 2026 has
+   * a dream, the night before the 25th none.
+   */
+  function clockAt(day: number, hour: number): Clock {
+    const offset = new Date(2026, 10, day, hour, 0, 0, 0).getTime() - Date.now()
     return { now: () => new Date(Date.now() + offset), timeZone: systemClock.timeZone }
   }
 
-  /** A book that has been read for a few days, so it is on Zico's mind tonight. */
-  async function readingForDays(title: string, author: string) {
+  /** A book that has been read for some days, so it is on Zico's mind tonight. */
+  async function readingForDays(title: string, author: string, days = 5) {
     const entryId = await addManual(title, author, 'reading')
-    const started = new Date(services.clock.now().getTime() - 5 * 86_400_000).toISOString()
+    const started = new Date(services.clock.now().getTime() - days * 86_400_000).toISOString()
     await services.db.entries.update(entryId, { addedAt: started })
     await services.db.reads.where({ entryId }).modify({ startedOn: started.slice(0, 10) })
     return entryId
   }
 
+  /** The app has settled once it has noted the achievements and challenges already done on first load. */
+  async function appSettled() {
+    await waitFor(async () => {
+      expect(await services.db.settings.get('achievementsSeen')).toBeDefined()
+      expect(await services.db.settings.get('challengesCelebrated')).toBeDefined()
+    })
+  }
+
+  /** Home has settled once Zico has said hello. */
+  async function homeSettled() {
+    expect(await screen.findByTestId('beagle-buddy', {}, { timeout: 5000 })).toBeInTheDocument()
+    await screen.findByRole('region', { name: t.screens.weekly.label })
+    await waitFor(async () => expect((await services.db.settings.get('buddyIntroduced'))?.value).toBe(true))
+    await appSettled()
+  }
+
   it('tells last night’s dream on Home in the morning, until it is closed', async () => {
-    services = { ...services, clock: morningClock() }
+    services = { ...services, clock: clockAt(24, 8) }
     await readingForDays('Assassin’s Apprentice', 'Robin Hobb')
     const user = userEvent.setup()
     renderAt('/')
@@ -1096,38 +1115,57 @@ describe("Zico's dream journal", () => {
     await waitFor(() => expect(screen.queryByTestId('dream-card')).not.toBeInTheDocument())
   })
 
-  it('keeps the dream card off Home after the morning', async () => {
+  it('has no dream card on a morning after a night without a dream', async () => {
+    services = { ...services, clock: clockAt(25, 8) }
     await readingForDays('Assassin’s Apprentice', 'Robin Hobb')
     renderAt('/')
-    expect(await screen.findByTestId('beagle-buddy', {}, { timeout: 5000 })).toBeInTheDocument()
-    await screen.findByRole('region', { name: t.screens.weekly.label })
-    // Home has settled once Zico has said hello.
-    await waitFor(async () => expect((await services.db.settings.get('buddyIntroduced'))?.value).toBe(true))
+    await homeSettled()
     expect(screen.queryByTestId('dream-card')).not.toBeInTheDocument()
   })
 
-  it('keeps a dream for every night since the first book, opened from Zico on Home', async () => {
-    await readingForDays('The Hobbit', 'J. R. R. Tolkien')
+  it('keeps the dream card off Home after the morning', async () => {
+    services = { ...services, clock: clockAt(24, 12) }
+    await readingForDays('Assassin’s Apprentice', 'Robin Hobb')
+    renderAt('/')
+    await homeSettled()
+    expect(screen.queryByTestId('dream-card')).not.toBeInTheDocument()
+  })
+
+  it('keeps the nights Zico dreamt since the first book, opened from Zico on Home', async () => {
+    services = { ...services, clock: clockAt(24, 12) }
+    await readingForDays('The Hobbit', 'J. R. R. Tolkien', 20)
     const user = userEvent.setup()
     const router = renderAt('/')
     await user.click(await screen.findByTestId('buddy-dreams', {}, { timeout: 5000 }))
     expect(router.state.location.pathname).toBe('/dreams')
     expect(await screen.findByRole('heading', { name: d.title })).toBeInTheDocument()
     const entries = await screen.findAllByTestId('dream-entry')
-    // Added five days ago: the four nights since, and last night's is first.
-    expect(entries).toHaveLength(5)
+    // Added on 4 November: of the twenty nights since, he dreamt before the 6th, the 19th and the 24th.
+    expect(entries).toHaveLength(3)
     expect(within(entries[0]!).getByText(d.lastNight)).toBeInTheDocument()
     expect(entries[0]!.textContent).toMatch(/Hobbit|Tolkien/)
+    expect(entries[1]!.textContent).toContain(d.night(dayLabel('2026-11-19', { weekday: 'short', day: 'numeric', month: 'short' })))
   })
 
   it('dreams generic dreams with an empty library', async () => {
+    services = { ...services, clock: clockAt(24, 12) }
     renderAt('/dreams')
     const [entry] = await screen.findAllByTestId('dream-entry')
     expect(t.dreams.words.generic.some((g) => entry!.textContent!.includes(g))).toBe(true)
     expect(screen.getByText(d.emptyHint)).toBeInTheDocument()
+    await appSettled()
   })
 
-  it('shows the dream card any time of day with the demo switch', async () => {
+  it('says so when Zico has not dreamt yet', async () => {
+    services = { ...services, clock: clockAt(25, 12) }
+    renderAt('/dreams')
+    expect(await screen.findByTestId('no-dreams')).toHaveTextContent(d.noDreams)
+    expect(screen.queryByTestId('dream-entry')).not.toBeInTheDocument()
+    await appSettled()
+  })
+
+  it('shows the dream card any time of day with the demo switch, also after a night without a dream', async () => {
+    services = { ...services, clock: clockAt(25, 15) }
     const user = userEvent.setup()
     const router = renderAt('/demo')
     await user.click(await screen.findByRole('button', { name: t.demo.enter }))
@@ -1136,5 +1174,9 @@ describe("Zico's dream journal", () => {
     await user.click(await screen.findByRole('switch', { name: t.screens.profile.demo.dream }))
     await act(() => router.navigate('/'))
     expect(await screen.findByTestId('dream-card', {}, { timeout: 5000 })).toBeInTheDocument()
+    // The journal has last night's dream too.
+    await act(() => router.navigate('/dreams'))
+    const entries = await screen.findAllByTestId('dream-entry')
+    expect(within(entries[0]!).getByText(d.lastNight)).toBeInTheDocument()
   })
 })

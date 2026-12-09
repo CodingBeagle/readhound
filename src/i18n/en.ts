@@ -553,8 +553,8 @@ export const en = {
         asleepHint: 'From midnight to 06:00 Zico sleeps in his pyjamas. Turn this on to see him sleep any time of day.',
         asleepOn: 'It is the middle of the night, so Zico is asleep already.',
         dream: 'Morning dream',
-        dreamHint: 'From 06:00 to noon Zico tells you on Home what he dreamt last night. Turn this on to see his dream card any time of day.',
-        dreamOn: 'It is morning, so Zico’s dream card is on Home already.',
+        dreamHint: 'On about one morning in four, from 06:00 to noon, Zico tells you on Home what he dreamt last night. Turn this on to see his dream card any day, any time.',
+        dreamOn: 'Zico dreamt last night, so his dream card is on Home already this morning.',
       },
       about: {
         title: 'About',
@@ -717,7 +717,7 @@ export const en = {
   dreams: {
     title: 'Zico’s dream journal',
     open: 'Zico’s dream journal',
-    intro: 'From midnight to 06:00 Zico sleeps, and he dreams about the books you have been reading. Here is what he remembers.',
+    intro: 'From midnight to 06:00 Zico sleeps, and on about one night in four he dreams about the books you have been reading. Here is what he remembers.',
     lastNight: 'Last night',
     night: (day: string) => `The night before ${day}`,
     featuring: 'Books in this dream',
@@ -728,8 +728,9 @@ export const en = {
       journal: 'Dream journal',
       close: 'Close the dream',
     },
-    dreaming: 'Shh… Zico is dreaming right now. Come back after 06:00 to hear all about it.',
+    dreaming: 'Shh… Zico is asleep. If he dreams tonight, come back after 06:00 to hear all about it.',
     emptyHint: 'Add the books you are reading, and Zico will start dreaming about them.',
+    noDreams: 'No dreams yet. Zico dreams on about one night in four, so check back in a morning or two.',
     words: {
       // Every plot keeps the book in the real world (Zico fell asleep on it, it lay by his pillow, it was read
       // to him) and keeps everything invented in the dream. Nothing invented is ever said to come from a book,

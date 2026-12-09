@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 import { useServices } from '@/app/services'
 import { putSetting } from '@/db/settings'
-import { isDreamMorning } from '@/domain/dreams'
+import { dreamsOn, isDreamMorning } from '@/domain/dreams'
 import { SETTING_DREAM_CLOSED } from '@/domain/settings'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -17,8 +17,9 @@ import { useDreams, useLastDreamNight } from './useDreams'
 const d = t.dreams
 
 /**
- * Zico tells last night's dream on Home in the morning (06:00 to noon), until
- * the reader closes the card. The demo's "Morning dream" switch shows it at any time.
+ * Zico tells last night's dream on Home in the morning (06:00 to noon), on the
+ * mornings after a night he dreamt, until the reader closes the card. The
+ * demo's "Morning dream" switch shows one at any time.
  */
 export function DreamCard({ className }: { className?: string }) {
   const { db, clock } = useServices()
@@ -26,7 +27,8 @@ export function DreamCard({ className }: { className?: string }) {
   const forced = useDemoDream()
   const night = useLastDreamNight()
   const closed = useSetting(SETTING_DREAM_CLOSED, (v) => (typeof v === 'string' ? v : null))
-  const show = !asleep && (forced || isDreamMorning(clock.now(), clock.timeZone())) && closed !== undefined && closed !== night
+  // Zico only dreams on some nights; the demo switch always gives him one.
+  const show = !asleep && (forced || (dreamsOn(night) && isDreamMorning(clock.now(), clock.timeZone()))) && closed !== undefined && closed !== night
   const dream = useDreams(show ? [night] : undefined)?.[0]
   if (!show || !dream) return null
   return (

@@ -12,7 +12,7 @@ import { useAsleep } from '@/ui/season/season'
 const d = t.dreams
 
 /**
- * Zico's dream journal (design doc, Dream journal): one dream per night,
+ * Zico's dream journal (design doc, Dream journal): the nights he dreamt,
  * newest first, back to the first night after the first book was added.
  */
 export function DreamJournalScreen() {
@@ -43,7 +43,12 @@ export function DreamJournalScreen() {
           </li>
         ))}
       </ol>
-      {dreams && dreams.every((x) => x.entryIds.length === 0) && <p className="mt-4 text-sm text-muted-foreground">{d.emptyHint}</p>}
+      {dreams && dreams.length === 0 && (
+        <p className="text-sm text-muted-foreground" data-testid="no-dreams">
+          {d.noDreams}
+        </p>
+      )}
+      {dreams && dreams.length > 0 && dreams.every((x) => x.entryIds.length === 0) && <p className="mt-4 text-sm text-muted-foreground">{d.emptyHint}</p>}
     </>
   )
 }
