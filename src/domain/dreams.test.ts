@@ -156,6 +156,36 @@ describe('dreams', () => {
   })
 })
 
+describe('dream wording', () => {
+  const slots = {
+    titleA: 'TITLE_A',
+    titleB: 'TITLE_B',
+    authorA: 'AUTHOR_A',
+    authorB: 'AUTHOR_B',
+    thingA: 'a thing',
+    thingB: 'another thing',
+    placeA: 'a place',
+    snack: 'a snack',
+    page: 42,
+    quote: 'A saved line.',
+    series: 'SERIES',
+    mash: 'MASH',
+  }
+  const texts = DREAM_PLOTS.flatMap((plot) => words.plots[plot].map((template) => template(slots)))
+
+  it('never say that something made up comes from a book or happens in it', () => {
+    for (const text of texts) {
+      // "the line you saved from" is the one true "from": the saved quote is the reader's own.
+      expect(text).not.toMatch(/(?<!saved )\b(from|out of|in|into|inside|like) (the )?(TITLE|SERIES)/)
+      expect(text).not.toMatch(/straight out of|all the way from|like in|happens next/i)
+    }
+  })
+
+  it('tell every plot as a dream', () => {
+    for (const text of texts) expect(text).toMatch(/dream|asleep/i)
+  })
+})
+
 describe('dream helpers', () => {
   it('squash two titles into one', () => {
     expect(mashTitles('Assassin’s Apprentice', 'The Hobbit')).toBe('Assassin’s Hobbit')

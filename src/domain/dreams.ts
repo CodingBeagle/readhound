@@ -27,10 +27,13 @@ export interface DreamSlots {
   titleB: string
   authorA: string
   authorB: string
-  /** Something out of book A's (or B's) genre, lower case with its article: "a dragon who only ate crumpets". */
+  /**
+   * A dream figure picked by book A's (or B's) genre, lower case with its article: "a dragon who only ate
+   * crumpets". It belongs to the dream only: templates never say it comes from the book.
+   */
   thingA: string
   thingB: string
-  /** A place out of book A's genre, lower case with its article. */
+  /** A dream place picked by book A's genre, lower case with its article; never said to be in the book. */
   placeA: string
   snack: string
   /** The page Zico dreamt of (pageChase). */
@@ -39,8 +42,6 @@ export interface DreamSlots {
   quote: string
   /** Book A's series (seriesMarathon). */
   series: string
-  /** The book after book A in its series, when its position is known (seriesMarathon). */
-  next?: number
   /** Titles A and B squashed into one (mashup). */
   mash: string
 }
@@ -227,7 +228,6 @@ export function dreamFor(input: DreamInput, words: DreamWords): Dream {
     const id = book && genreOf(book)
     return id ? words.genres[id] : { things: words.anyThings, places: words.anyPlaces }
   }
-  const position = seriesOf(a)?.position
   const slots: DreamSlots = {
     titleA: shortTitle(a.book.title),
     titleB: b ? shortTitle(b.book.title) : '',
@@ -240,7 +240,6 @@ export function dreamFor(input: DreamInput, words: DreamWords): Dream {
     page: a.page ?? 0,
     quote: quoteOf.get(a.book.entry.id) ?? '',
     series: seriesOf(a)?.series.name ?? '',
-    next: position !== undefined ? Math.floor(position) + 1 : undefined,
     mash: b ? mashTitles(a.book.title, b.book.title) : '',
   }
   const text = pick(words.plots[plot], random)(slots)
