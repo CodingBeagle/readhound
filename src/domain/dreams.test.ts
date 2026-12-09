@@ -1,6 +1,6 @@
 import { t } from '@/i18n'
 
-import { dreamCast, dreamFor, DREAM_PLOTS, isDreamMorning, journalNights, lastDreamNight, mashTitles, shortTitle, type DreamInput } from './dreams'
+import { dreamCast, dreamFor, DREAM_PLOTS, dreamsOn, isDreamMorning, journalNights, lastDreamNight, mashTitles, shortTitle, type DreamInput } from './dreams'
 import type { BookSeries } from './series'
 import { buildStatsModel } from './stats'
 import type { Author, Category, Edition, LibraryEntry, Note, Read, ReadingSession, Series, Work } from './types'
@@ -205,11 +205,30 @@ describe('dream helpers', () => {
     expect(lastDreamNight('2026-11-26', true)).toBe('2026-11-25')
   })
 
-  it('list the journal nights from the first night after the first book, at most 30', () => {
-    expect(journalNights('2026-11-26', '2026-11-24')).toEqual(['2026-11-26', '2026-11-25'])
-    expect(journalNights('2026-11-26', '2026-11-26')).toEqual(['2026-11-26'])
-    expect(journalNights('2026-11-26', undefined)).toEqual(['2026-11-26'])
+  it('dream on about one night in four, the same nights every time', () => {
+    const all = nights('2020-01-01', 2000)
+    const share = all.filter(dreamsOn).length / all.length
+    expect(share).toBeGreaterThan(0.22)
+    expect(share).toBeLessThan(0.28)
+    expect(nights('2026-11-01', 30).filter(dreamsOn)).toEqual(['2026-11-02', '2026-11-06', '2026-11-19', '2026-11-24', '2026-11-29'])
+  })
+
+  it('list the nights Zico dreamt, from the first night after the first book', () => {
+    expect(journalNights('2026-11-26', '2026-11-01')).toEqual(['2026-11-24', '2026-11-19', '2026-11-06', '2026-11-02'])
+    expect(journalNights('2026-11-26', '2026-11-20')).toEqual(['2026-11-24'])
+    expect(journalNights('2026-11-26', '2026-11-25')).toEqual([])
+    // An empty library still dreams, on the nights he dreams.
+    expect(journalNights('2026-11-24', undefined)).toEqual(['2026-11-24'])
+    expect(journalNights('2026-11-26', undefined)).toEqual([])
+  })
+
+  it('keep at most 30 dreams from at most 120 nights back', () => {
     expect(journalNights('2026-11-26', '2020-01-01')).toHaveLength(30)
+    expect(journalNights('2026-11-26', '2020-01-01', { max: 1000 }).at(-1)! >= '2026-07-29').toBe(true)
+  })
+
+  it('add the night the demo switch asks for', () => {
+    expect(journalNights('2026-11-26', '2026-11-20', { always: '2026-11-26' })).toEqual(['2026-11-26', '2026-11-24'])
   })
 
   it('tell the dream in the morning, from 06:00 until noon', () => {

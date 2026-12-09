@@ -87,8 +87,11 @@ const RECENT_DAYS = 14
 const QUOTE_MAX = 110
 /** Share of dreams that get a closing line. */
 const ENDING_SHARE = 0.4
-/** How many nights the journal goes back. */
-export const JOURNAL_NIGHTS = 30
+/** Zico dreams on about this share of nights; the other nights he just sleeps. */
+export const DREAM_CHANCE = 0.25
+/** The journal keeps at most this many dreams, from at most `JOURNAL_LOOK_BACK` nights back. */
+export const JOURNAL_DREAMS = 30
+export const JOURNAL_LOOK_BACK = 120
 /** Zico's dreams are told on Home from when he wakes (06:00) until noon. */
 const MORNING = { from: 6, to: 12 } as const
 
@@ -255,14 +258,32 @@ export function lastDreamNight(today: string, asleep: boolean): string {
 }
 
 /**
- * The nights the journal shows, newest first: from the latest finished dream
- * back to the first night after the first book was added, at most
- * `JOURNAL_NIGHTS`. An empty library still has last night's dream.
+ * Whether Zico dreamt in the night that ended on the morning of `night`: on
+ * about one night in four (`DREAM_CHANCE`), decided by the date alone, so a
+ * night that had a dream always keeps it.
  */
-export function journalNights(latest: string, firstBookAdded: string | undefined, max: number = JOURNAL_NIGHTS): string[] {
+export function dreamsOn(night: string): boolean {
+  return seededRandom(hashOf(`dream night:${night}`))() < DREAM_CHANCE
+}
+
+/**
+ * The nights the journal shows, newest first: the nights Zico dreamt, from the
+ * latest finished night back to the first night after the first book was added,
+ * at most `lookBack` nights back and `max` dreams. With an empty library only
+ * the latest night counts. `always` is a night shown even if Zico didn't dream
+ * then (the demo's "Morning dream" switch).
+ */
+export function journalNights(
+  latest: string,
+  firstBookAdded: string | undefined,
+  options: { always?: string; max?: number; lookBack?: number } = {},
+): string[] {
+  const { always, max = JOURNAL_DREAMS, lookBack = JOURNAL_LOOK_BACK } = options
   const first = firstBookAdded ? addDays(firstBookAdded, 1) : latest
-  const count = Math.max(1, Math.min(max, daysBetween(first, latest) + 1))
+  const count = Math.max(1, Math.min(lookBack, daysBetween(first, latest) + 1))
   return Array.from({ length: count }, (_, i) => addDays(latest, -i))
+    .filter((night) => night === always || dreamsOn(night))
+    .slice(0, max)
 }
 
 /** True in the morning (06:00 to noon, local time), when Zico tells his dream on Home. */

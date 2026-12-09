@@ -7,7 +7,8 @@ import { t } from '@/i18n'
 import { Button } from '@/ui/components/ui/button'
 import { Section } from '@/ui/layout/Section'
 import { prefersReducedMotion } from '@/ui/motion/bookAddedConfetti'
-import { isDreamMorning } from '@/domain/dreams'
+import { dreamsOn, isDreamMorning } from '@/domain/dreams'
+import { useLastDreamNight } from '@/ui/dreams/useDreams'
 import { letItSnow, useAsleep, useBedtimePhase, useDemoDecember, useDemoDream, useDemoPyjamas, useFestive, useSetDemoDecember, useSetDemoDream, useSetDemoPyjamas } from '@/ui/season/season'
 import { useTheme } from '@/ui/theme/useTheme'
 
@@ -117,9 +118,11 @@ function DemoDream() {
   const forced = useDemoDream()
   const setForced = useSetDemoDream()
   const asleep = useAsleep()
+  const night = useLastDreamNight()
   if (!demo.active || forced === undefined) return null
   const d = p.demo
-  const morning = !asleep && isDreamMorning(clock.now(), clock.timeZone())
+  // A morning after a night Zico dreamt shows the card anyway.
+  const morning = !asleep && dreamsOn(night) && isDreamMorning(clock.now(), clock.timeZone())
   return (
     <div className="mt-4 border-t pt-4">
       <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
