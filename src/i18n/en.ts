@@ -4,9 +4,6 @@
  */
 import type { DreamWords } from '@/domain/dreams'
 
-/** Upper-cases the first letter, for a phrase that starts a sentence. */
-const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
-
 /** Numbers for the buddy's weekly goal lines, already formatted. */
 interface WeeklyLine {
   pages: string
@@ -734,42 +731,45 @@ export const en = {
     dreaming: 'Shh… Zico is dreaming right now. Come back after 06:00 to hear all about it.',
     emptyHint: 'Add the books you are reading, and Zico will start dreaming about them.',
     words: {
+      // Every plot keeps the book in the real world (Zico fell asleep on it, it lay by his pillow, it was read
+      // to him) and keeps everything invented in the dream. Nothing invented is ever said to come from a book,
+      // so a dream can never read like a spoiler.
       plots: {
         authorsShare: [
-          (s) => `${s.authorA} and ${s.authorB} shared ${s.snack} on a park bench. They saved me the crust, which was very decent of them.`,
-          (s) => `${s.authorA} and ${s.authorB} had a tea party in ${s.placeA}. I was the guest of honour, mostly because I ate all the biscuits.`,
+          (s) => `In my dream, ${s.authorA} and ${s.authorB} shared ${s.snack} on a park bench. They saved me the crust, which was very decent of them.`,
+          (s) => `I dreamt ${s.authorA} and ${s.authorB} had a tea party in ${s.placeA}. I was the guest of honour, mostly because I ate all the biscuits.`,
         ],
         swapCovers: [
-          (s) => `The covers of ${s.titleA} and ${s.titleB} swapped places in the night. Nobody noticed but me, so I barked until they swapped back.`,
-          (s) => `I opened ${s.titleA} and found ${s.titleB} inside. Inside that was ${s.snack}. Best book ever.`,
+          (s) => `In my dream, the covers of ${s.titleA} and ${s.titleB} swapped places. Nobody noticed but me, so I barked until they swapped back.`,
+          (s) => `I dreamt I opened your copy of ${s.titleA} and found ${s.titleB} inside. Inside that was ${s.snack}. Best book ever.`,
         ],
         mashup: [
-          (s) => `${s.titleA} and ${s.titleB} got squashed into one book called “${s.mash}”. Every chapter ended with a belly rub.`,
-          (s) => `Someone wrote a sequel to ${s.titleA} and ${s.titleB} at the same time. It was called “${s.mash}”, and I was on every page.`,
+          (s) => `I dreamt ${s.titleA} and ${s.titleB} got squashed into one book called “${s.mash}”. Every chapter ended with a belly rub.`,
+          (s) => `In my dream, someone squashed ${s.titleA} and ${s.titleB} together into “${s.mash}”, and I was on every page.`,
         ],
         genreGuest: [
-          (s) => `${cap(s.thingB)} from ${s.titleB} wandered into ${s.titleA} and asked everyone for directions. Nobody knew the way, so I sniffed it out.`,
-          (s) => `${s.titleA} had a visitor: ${s.thingB}, all the way from ${s.titleB}. I lent them my favourite ball.`,
+          (s) => `I fell asleep between ${s.titleA} and ${s.titleB} and dreamt of ${s.thingB}. They were lost, so I sniffed out the way home.`,
+          (s) => `${s.titleA} and ${s.titleB} were by my pillow, and I dreamt ${s.thingB} came to borrow them. I lent them my favourite ball instead.`,
         ],
         genreChase: [
-          (s) => `${cap(s.thingA)} from ${s.titleA} chased me round ${s.placeA}. Then I chased them. Then we all had a nap.`,
-          (s) => `I was in ${s.placeA} with ${s.thingA}, straight out of ${s.titleA}. We were best friends by teatime.`,
+          (s) => `I fell asleep on ${s.titleA} and dreamt that ${s.thingA} chased me round ${s.placeA}. Then I chased them. Then we all had a nap.`,
+          (s) => `I nodded off on ${s.titleA} and dreamt I was in ${s.placeA} with ${s.thingA}. We were best friends by teatime.`,
         ],
         authorWalk: [
-          (s) => `${s.authorA} took me for a walk through ${s.placeA} and read ${s.titleA} to me out loud. I only got distracted by squirrels twice.`,
-          (s) => `${s.authorA} asked me to help write the next chapter of ${s.titleA}. I suggested more sausages. They said they’d think about it.`,
+          (s) => `In my dream, ${s.authorA} took me for a walk through ${s.placeA} and read ${s.titleA} to me out loud. I only got distracted by squirrels twice.`,
+          (s) => `I dreamt ${s.authorA} asked me to help write their next book. I suggested more sausages. They said they’d think about it.`,
         ],
         pageChase: [
-          (s) => `Page ${s.page} of ${s.titleA} flew out of the book, and I chased it all the way to the park. I brought it back, only a little soggy.`,
-          (s) => `I dreamt I was on page ${s.page} of ${s.titleA}, sniffing out what happens next. No spoilers, but it smelled of bacon.`,
+          (s) => `In my dream, page ${s.page} of ${s.titleA} flew out of the book, and I chased it all the way to the park. I brought it back, only a little soggy.`,
+          (s) => `I dreamt I was the bookmark on page ${s.page} of ${s.titleA}. Very comfy, and I didn’t peek ahead once.`,
         ],
         quoteEcho: [
-          (s) => `The moon read me a line from ${s.titleA}: “${s.quote}” I howled along. Very moving.`,
-          (s) => `${s.titleA} could talk, and it said: “${s.quote}” I said woof. We understood each other perfectly.`,
+          (s) => `I dreamt the moon read me the line you saved from ${s.titleA}: “${s.quote}” I howled along. Very moving.`,
+          (s) => `In my dream, ${s.titleA} could talk, and it said: “${s.quote}” I said woof. We understood each other perfectly.`,
         ],
         seriesMarathon: [
-          (s) => `I read the whole ${s.series} series in one night. ${s.next ? `Book ${s.next}` : 'The last one'} was mostly about sausages, and it was the best one.`,
-          (s) => `I was the hero of ${s.series}. Turns out the whole series is about a beagle. Everyone else just hadn’t noticed.`,
+          (s) => `I dreamt all the books of ${s.series} lined up like a row of sausages, and I could only pick one. Impossible!`,
+          (s) => `In my dream, I fell asleep on a tower of ${s.series} books. It wobbled all night, but I held on.`,
         ],
       },
       generic: [
