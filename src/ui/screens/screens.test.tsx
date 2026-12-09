@@ -1038,25 +1038,38 @@ describe('book world map', () => {
     expect(screen.queryByTestId('world-map')).not.toBeInTheDocument()
   })
 
-  it('draws a place per finished book and a building site for each current read, each opening its book', async () => {
+  it('draws a place per finished book, each opening its book, and keeps the books being read in the fog', async () => {
     const user = userEvent.setup()
     const hobbit = await addManual('The Hobbit', 'J. R. R. Tolkien', 'finished')
-    const dune = await addManual('Dune', 'Frank Herbert', 'reading')
-    await addManual('Piranesi', 'Susanna Clarke', 'reading')
+    await addManual('Dune', 'Frank Herbert', 'reading')
     const router = renderAt('/map')
     const map = await screen.findByRole('group', { name: m.mapLabel })
-    // Only the finished book is on the road; both books being read wait beside Zico as building sites.
-    expect(screen.getByTestId('world-map-status')).toHaveTextContent(/^Zico is camping at the end of the road, next to the building sites for (Dune and Piranesi|Piranesi and Dune)\.$/)
-    expect(within(map).getAllByRole('link', { name: /, finished / })).toHaveLength(1)
-    expect(within(map).getAllByTestId('map-site')).toHaveLength(2)
+    // Only the finished book is on the map; Zico waits at it until pages are logged in Dune.
+    expect(screen.getByTestId('world-map-status')).toHaveTextContent(m.status.waiting('The Hobbit', 'Dune'))
+    expect(within(map).getAllByRole('link')).toHaveLength(1)
+    expect(within(map).queryByRole('link', { name: /Dune/ })).not.toBeInTheDocument()
+    expect(within(map).getByTestId('map-home')).toBeInTheDocument()
+    expect(within(map).getByTestId('map-fog')).toBeInTheDocument()
     expect(within(map).getByTestId('map-camp')).toBeInTheDocument()
     expect(within(map).getByTestId('map-zico')).toBeInTheDocument()
-    expect(within(map).getByRole('link', { name: /^Dune: building site for a \w+, 0% read$/ })).toHaveAttribute('href', `/book/${dune}`)
+    expect(screen.getByTestId('map-adventures')).toBeInTheDocument()
     const place = within(map).getByRole('link', { name: /^The Hobbit: \w+, finished / })
     expect(place).toHaveAttribute('href', `/book/${hobbit}`)
     expect(screen.getByTestId('legend-castle')).toBeInTheDocument()
     await user.click(place)
     await waitFor(() => expect(router.state.location.pathname).toBe(`/book/${hobbit}`))
+  })
+
+  it('sends Zico into the fog as far as the book last logged is read, from his home village before any book is finished', async () => {
+    const dune = await addManual('Dune', 'Frank Herbert', 'reading', 400)
+    await services.library.logPage(dune, 100)
+    renderAt('/map')
+    const map = await screen.findByRole('group', { name: m.mapLabel })
+    expect(await screen.findByTestId('world-map-status')).toHaveTextContent(m.status.travelling(25, 'Dune'))
+    expect(within(map).queryAllByRole('link')).toHaveLength(0)
+    expect(within(map).getByTestId('map-home')).toBeInTheDocument()
+    expect(within(map).getByTestId('map-travelled')).toBeInTheDocument()
+    expect(within(map).queryByTestId('map-camp')).not.toBeInTheDocument()
   })
 
   it('peeks at the map from Home and links to it from Stats', async () => {
