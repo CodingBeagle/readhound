@@ -1742,6 +1742,7 @@ mark.quote-hit {
   --map-road: color-mix(in oklab, #b98a3e 30%, var(--card));
   --map-tree: color-mix(in oklab, #4c8f45 58%, var(--card));
   --map-camp: var(--chart-2);
+  --map-scaffold: color-mix(in oklab, #9a6a35 75%, var(--card));
   --map-star: #f5b301;
   --map-fog: var(--card);
 }

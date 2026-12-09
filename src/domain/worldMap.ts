@@ -5,8 +5,10 @@
  * tower, a city, a harbour, a village, a temple or a forest, chosen from the
  * book's genre. A road winds from the start, at the bottom, through the
  * places in the order the books were first finished, so the island grows
- * upwards as the reader reads. Books being read are camps at the end of the
- * road, and Zico stands at the most recently read one.
+ * upwards as the reader reads. Only finished books are on the road: Zico
+ * camps at its end, and each book being read is a building site just ahead
+ * of him, on the dotted trail, rising as the book is read. When a book is
+ * finished its site becomes the real place and the road grows to it.
  *
  * The layout is pure and deterministic: the same library always draws the
  * same map, whatever order the records come in. Jitter and decorations come
@@ -75,9 +77,16 @@ export interface MapPlace extends Point {
   size: 'small' | 'medium' | 'large'
 }
 
-export interface MapCamp extends Point {
+/** A book being read: a building site ahead of Zico that rises with the reading. */
+export interface MapSite extends Point {
   entryId: string
   title: string
+  /** The place it will become. */
+  kind: PlaceKind
+  genre?: GenreId
+  size: MapPlace['size']
+  /** Share of the book read, 0 to 1 (how much of the building stands). */
+  progress: number
 }
 
 export interface YearMarker extends Point {
@@ -96,26 +105,27 @@ export interface WorldMap {
   width: number
   height: number
   places: MapPlace[]
-  camps: MapCamp[]
+  /** Books being read, the most recently read first (nearest Zico). */
+  sites: MapSite[]
   /** Where the road begins (the first place is founded from here). */
   start: Point
-  /** Where the next finished book will go; the road runs on to it as a dotted trail. */
+  /** Past the building sites: where a book not started yet would go. */
   next: Point
-  /** The road: one cubic segment from each stop (start, places, camps) to the next. */
+  /** The road: one cubic segment from each stop (start, places, Zico's camp) to the next. */
   road: string[]
-  /** The dotted trail from the last stop to `next`. */
+  /** The dotted trail ahead of Zico, through the building sites to `next`. */
   trail: string
   /** The island's coastline, a closed path. */
   coast: string
   years: YearMarker[]
   decorations: Decoration[]
-  /** Zico stands at the current read, else at the newest place, else at the start. */
+  /** Zico's camp, at the end of the road: the slot after the newest place, where the next finished book goes. */
   zico: Point & {
-    at: 'camp' | 'place' | 'start'
-    entryId?: string
-    /** Index into `road` of the segment that leads to him, if any (he walks it when the map opens). */
-    segment?: number
-    /** The way he faces: the way the road took him there. */
+    /** The newest place, which he has just passed; undefined before the first one. */
+    afterEntryId?: string
+    /** Index into `road` of the segment that leads to him (he walks it when the map opens). */
+    segment: number
+    /** He faces the way ahead: towards the building sites. */
     facing: 'left' | 'right'
   }
 }
@@ -213,25 +223,31 @@ export function buildWorldMap(model: Pick<StatsModel, 'books' | 'reads'>): World
   }
   const finishedBooks = model.books.filter((b) => finishes.has(b.entry.id)).sort(byFinish)
 
-  // Camps: books being read, the most recently read last (that is where Zico is).
+  // Sites: books being read, the most recently read first, so it stands nearest Zico.
   const lastActivity = new Map<string, string>()
+  const progress = new Map<string, number>()
   for (const read of model.reads) {
     if (read.outcome || read.book.entry.status !== 'reading') continue
     const latest = read.sessions.at(-1)?.startedAt ?? read.startedOn
     const prev = lastActivity.get(read.entryId)
-    if (!prev || latest > prev) lastActivity.set(read.entryId, latest)
+    if (!prev || latest > prev) {
+      lastActivity.set(read.entryId, latest)
+      const page = read.sessions.at(-1)?.toPage ?? read.startPage ?? 0
+      const pages = read.book.pageCount
+      progress.set(read.entryId, pages ? Math.min(1, Math.max(0, page / pages)) : 0)
+    }
   }
   const readingBooks = model.books
     .filter((b) => b.entry.status === 'reading')
     .sort((a, b) => {
       const la = lastActivity.get(a.entry.id) ?? a.entry.statusChangedAt
       const lb = lastActivity.get(b.entry.id) ?? b.entry.statusChangedAt
-      return la.localeCompare(lb) || a.entry.id.localeCompare(b.entry.id)
+      return lb.localeCompare(la) || a.entry.id.localeCompare(b.entry.id)
     })
 
-  const stopCount = finishedBooks.length + readingBooks.length
-  // One more slot for where the next book will go.
-  const rows = Math.max(MIN_ROWS, Math.ceil((stopCount + 1) / PER_ROW))
+  const placeCount = finishedBooks.length
+  // After the places: Zico's camp, the sites, and one more slot for the book after them.
+  const rows = Math.max(MIN_ROWS, Math.ceil((placeCount + readingBooks.length + 2) / PER_ROW))
   const height = TOP + rows * ROW_HEIGHT + BOTTOM
   const rowY = (row: number) => height - BOTTOM - row * ROW_HEIGHT - ROW_HEIGHT / 2
   const slot = (index: number, key: string): Point => {
@@ -255,13 +271,24 @@ export function buildWorldMap(model: Pick<StatsModel, 'books' | 'reads'>): World
       size: placeSize(book.pageCount),
     }
   })
-  const camps: MapCamp[] = readingBooks.map((book, i) => ({ ...slot(finishedBooks.length + i, book.entry.id), entryId: book.entry.id, title: book.title }))
+  const sites: MapSite[] = readingBooks.map((book, i) => ({
+    ...slot(placeCount + 1 + i, book.entry.id),
+    entryId: book.entry.id,
+    title: book.title,
+    ...placeKind(book),
+    size: placeSize(book.pageCount),
+    progress: Math.round((progress.get(book.entry.id) ?? 0) * 100) / 100,
+  }))
 
   const start: Point = { x: SLOTS[0]! - 30, y: height - BOTTOM / 2 }
-  const next = slot(stopCount, 'next')
-  const stops: Point[] = [start, ...places, ...camps]
+  const next = slot(placeCount + 1 + sites.length, 'next')
+  // Zico camps in the slot after the newest place: where the next finished book will be founded.
+  const behind: Point = places.at(-1) ?? start
+  const ahead = sites[0] ?? next
+  const camp = slot(placeCount, 'camp')
+  const stops: Point[] = [start, ...places, camp]
   const road = smoothSegments(stops)
-  const trail = smoothSegments([stops.at(-2) ?? start, stops.at(-1)!, next, { x: next.x, y: next.y - ROW_HEIGHT }])[1]!
+  const trail = smoothSegments([behind, camp, ...sites, next, { x: next.x, y: next.y - ROW_HEIGHT }]).slice(1, -1).join('')
 
   // A year marker on the road where each new year's first place is.
   const years: YearMarker[] = []
@@ -273,7 +300,7 @@ export function buildWorldMap(model: Pick<StatsModel, 'books' | 'reads'>): World
   })
 
   // The coast wobbles around the rows, seeded by the library so different libraries get different islands.
-  const seed = finishedBooks[0]?.entry.id ?? readingBooks[0]?.entry.id ?? 'empty'
+  const seed = finishedBooks[0]?.entry.id ?? 'empty'
   const coastPoints: Point[] = []
   const top = TOP - 40
   const bottom = height - 14
@@ -310,16 +337,10 @@ export function buildWorldMap(model: Pick<StatsModel, 'books' | 'reads'>): World
     })
   }
 
-  const lastCamp = camps.at(-1)
-  const lastPlace = places.at(-1)
-  const facing = stops.length > 1 && stops.at(-1)!.x < stops.at(-2)!.x ? 'left' : 'right'
-  const zico: WorldMap['zico'] = lastCamp
-    ? { x: lastCamp.x, y: lastCamp.y, at: 'camp', entryId: lastCamp.entryId, segment: road.length - 1, facing }
-    : lastPlace
-      ? { x: lastPlace.x, y: lastPlace.y, at: 'place', entryId: lastPlace.entryId, segment: road.length - 1, facing }
-      : { ...start, at: 'start', facing }
+  const facing = ahead.x < camp.x - 4 ? 'left' : ahead.x > camp.x + 4 ? 'right' : camp.x < behind.x ? 'left' : 'right'
+  const zico: WorldMap['zico'] = { ...camp, afterEntryId: places.at(-1)?.entryId, segment: road.length - 1, facing }
 
-  return { width: MAP_WIDTH, height, places, camps, start, next, road, trail, coast: closedPath(coastPoints), years, decorations, zico }
+  return { width: MAP_WIDTH, height, places, sites, start, next, road, trail, coast: closedPath(coastPoints), years, decorations, zico }
 }
 
 /** Titles on the map stay short; the full title is in the link's label. */

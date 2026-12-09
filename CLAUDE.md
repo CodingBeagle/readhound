@@ -80,7 +80,7 @@ src/
     series.ts              series rules, next in series
     weeklyGoal.ts          weekly pages goal and streak weeks
     buddy.ts               Zico's moods, lines and milestones
-    worldMap.ts            book world map layout (places by genre, road, camps, Zico), deterministic
+    worldMap.ts            book world map layout (places by genre, road, Zico's camp, building sites for current reads), deterministic
     quotes.ts, quoteData.ts, quoteTypes.ts, quoteLibrary.ts   classic and saved quotes, quote search
     season.ts              December and bedtime phases (pure)
     wardrobe.ts            Zico's outfits and resolveLook

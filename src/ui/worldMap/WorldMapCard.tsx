@@ -14,7 +14,7 @@ const PREVIEW_HEIGHT = 170
 /** Home card with a peek at the book world map around Zico; opens the map. Hidden while the map is blank. */
 export function WorldMapCard({ className }: { className?: string }) {
   const map = useWorldMap()
-  if (!map || map.places.length + map.camps.length === 0) return null
+  if (!map || map.places.length + map.sites.length === 0) return null
   const top = Math.max(0, Math.min(map.height - PREVIEW_HEIGHT, map.zico.y - PREVIEW_HEIGHT * 0.45))
 
   return (

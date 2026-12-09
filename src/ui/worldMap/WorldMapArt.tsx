@@ -2,13 +2,13 @@ import { animate, useReducedMotion } from 'motion/react'
 import { useId, useLayoutEffect, useRef } from 'react'
 import { useHref, useNavigate } from 'react-router'
 
-import { shortTitle, type MapCamp, type MapPlace, type WorldMap } from '@/domain/worldMap'
+import { shortTitle, type MapPlace, type MapSite, type WorldMap } from '@/domain/worldMap'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { useLook } from '@/ui/season/season'
 import { dayLabel } from '@/ui/format'
 
-import { CampArt, Compass, DecorationArt, MapZico, PlaceArt } from './mapArt'
+import { CampArt, Compass, DecorationArt, MapZico, PlaceArt, SiteArt } from './mapArt'
 
 const m = t.screens.worldMap
 
@@ -16,7 +16,7 @@ const SIZE_SCALE: Record<MapPlace['size'], number> = { small: 0.84, medium: 1, l
 
 type Props = {
   map: WorldMap
-  /** Places and camps are links to their books. Off for previews. */
+  /** Places and building sites are links to their books. Off for previews. */
   interactive?: boolean
   /** Show only this window of the map (a preview), as `[y, height]` in map units. */
   window?: [number, number]
@@ -27,7 +27,7 @@ type Props = {
 
 /**
  * The book world map as one SVG (design doc, Book world map): sea, island,
- * road, places, camps, scenery, year markers and Zico. Every colour is a theme
+ * road, places, building sites, scenery, year markers and Zico. Every colour is a theme
  * token, so the map follows the theme and light or dark mode.
  */
 export function WorldMapArt({ map, interactive = true, window: view, walk = true, className }: Props) {
@@ -37,9 +37,9 @@ export function WorldMapArt({ map, interactive = true, window: view, walk = true
   const asleep = useLook().asleep
   const [top, height] = view ?? [0, map.height]
   const rough = `url(#${id}-rough)`
-  const walkPath = walk && !reduce && !asleep && map.zico.segment !== undefined ? map.road[map.zico.segment] : undefined
-  // He stands just short of the place, facing it, so neither hides the other.
-  const offset = map.zico.at === 'start' ? 16 : map.zico.facing === 'right' ? -30 : map.zico.at === 'camp' ? 34 : 26
+  const walkPath = walk && !reduce && !asleep && map.road[map.zico.segment] ? map.road[map.zico.segment] : undefined
+  // His tent pitched just behind him, off the road.
+  const back = map.zico.facing === 'right' ? -1 : 1
 
   return (
     <svg
@@ -135,15 +135,18 @@ export function WorldMapArt({ map, interactive = true, window: view, walk = true
         </Stop>
       ))}
 
-      {map.camps.map((camp) => (
-        <Stop key={camp.entryId} stop={camp} interactive={interactive} rough={rough} label={m.campLabel(camp.title)}>
-          <CampArt />
+      {map.sites.map((site, i) => (
+        <Stop key={site.entryId} stop={site} interactive={interactive} rough={rough} label={m.siteLabel(site.title, m.kinds[site.kind].name, Math.round(site.progress * 100))}>
+          <g transform={`scale(${SIZE_SCALE[site.size] * 0.92})`} data-testid="map-site" data-progress={site.progress}>
+            <SiteArt kind={site.kind} progress={site.progress} clipId={`${id}-site-${i}`} />
+          </g>
         </Stop>
       ))}
 
-      <g transform={`translate(${offset} 3)`}>
-        <WalkingZico map={map} path={walkPath} />
+      <g transform={`translate(${map.zico.x + back * 16} ${map.zico.y - 2}) scale(0.85)`} filter={rough} data-testid="map-camp">
+        <CampArt />
       </g>
+      <WalkingZico map={map} path={walkPath} />
 
       {/* Unread lands: fog over the top of the map, with a compass in it. */}
       <rect y={0} width={map.width} height={96} fill={`url(#${id}-fog)`} pointerEvents="none" />
@@ -211,7 +214,7 @@ function Stop({
   label,
   children,
 }: {
-  stop: MapPlace | MapCamp
+  stop: MapPlace | MapSite
   interactive: boolean
   rough: string
   label: string

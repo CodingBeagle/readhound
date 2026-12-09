@@ -83,22 +83,61 @@ describe('book world map', () => {
     expect(map.places.map((p) => p.size)).toEqual(['medium', 'medium', 'small', 'large', 'medium'])
   })
 
-  it('puts books being read at the end as camps, with Zico at the one read last', () => {
-    expect(map.camps.map((c) => c.entryId)).toEqual(['dune', 'earthsea'])
-    expect(map.zico).toMatchObject({ at: 'camp', entryId: 'earthsea', segment: map.road.length - 1 })
-    expect(map.zico.x).toBe(map.camps[1]!.x)
-    // Road: start → 5 places → 2 camps.
-    expect(map.road).toHaveLength(7)
+  it('keeps books being read off the road, as building sites ahead of Zico’s camp', () => {
+    // Earthsea was read last, so its site stands nearest Zico.
+    expect(map.sites.map((c) => c.entryId)).toEqual(['earthsea', 'dune'])
+    expect(map.sites.map((c) => [c.kind, c.size])).toEqual([
+      ['castle', 'medium'],
+      [expect.any(String), 'large'],
+    ])
+    // Built up to the share read: 30 of 200 pages, 20 of 617.
+    expect(map.sites.map((c) => c.progress)).toEqual([0.15, 0.03])
+    // Road: start → 5 places → Zico's camp. The sites are on the dotted trail beyond it.
+    expect(map.road).toHaveLength(6)
+    expect(map.zico).toMatchObject({ afterEntryId: 'mystery', segment: 5 })
+    expect(map.trail).toMatch(/^M/)
+  })
+
+  it('works the same with one book being read, or none', () => {
+    const data = library()
+    data.entries = data.entries.filter((e) => e.id !== 'dune')
+    const one = buildWorldMap(buildStatsModel(data))
+    expect(one.sites.map((c) => c.entryId)).toEqual(['earthsea'])
+    expect(one.road).toHaveLength(6)
+    data.entries = data.entries.filter((e) => e.id !== 'earthsea')
+    const none = buildWorldMap(buildStatsModel(data))
+    expect(none.sites).toEqual([])
+    expect(none.road).toHaveLength(6)
+    expect(none.zico).toMatchObject({ afterEntryId: 'mystery' })
+    // The camp is where the next finished book goes, so the places stay put.
+    expect(none.places).toEqual(map.places.map((p) => ({ ...p, y: p.y - map.height + none.height })))
+  })
+
+  it('turns a finished site into the place where Zico camped', () => {
+    const data = library()
+    data.reads.push({ id: 'r10', entryId: 'earthsea', startedOn: '2025-07-15', endedOn: '2025-09-01', outcome: 'finished' })
+    data.reads = data.reads.filter((r) => r.id !== 'r9')
+    data.sessions = data.sessions.filter((x) => x.readId !== 'r9')
+    data.entries = data.entries.map((e) => (e.id === 'earthsea' ? { ...e, status: 'finished' } : e))
+    const done = buildWorldMap(buildStatsModel(data))
+    const founded = done.places.at(-1)!
+    expect(founded).toMatchObject({ entryId: 'earthsea', kind: 'castle' })
+    expect(done.sites.map((c) => c.entryId)).toEqual(['dune'])
+    expect(done.road).toHaveLength(7)
+    expect(done.zico.afterEntryId).toBe('earthsea')
+    // In the slot of the camp it replaced (row measured from the bottom), give or take the hand-drawn jitter.
+    expect(Math.abs(founded.x - map.zico.x)).toBeLessThanOrEqual(24)
+    expect(Math.abs(done.height - founded.y - (map.height - map.zico.y))).toBeLessThanOrEqual(18)
   })
 
   it('leaves out DNF and unread books', () => {
-    const ids = [...map.places, ...map.camps].map((s) => s.entryId)
+    const ids = [...map.places, ...map.sites].map((s) => s.entryId)
     expect(ids).not.toContain('dnf')
     expect(ids).not.toContain('later')
   })
 
   it('snakes the road upwards, three places to a row, inside the map', () => {
-    const stops = [...map.places, ...map.camps]
+    const stops = [...map.places, map.zico, ...map.sites]
     // The first row runs left to right, the second right to left.
     expect(stops[0]!.x).toBeLessThan(stops[1]!.x)
     expect(stops[1]!.x).toBeLessThan(stops[2]!.x)
@@ -110,7 +149,7 @@ describe('book world map', () => {
       expect(s.y).toBeGreaterThan(100)
       expect(s.y).toBeLessThan(map.height - 60)
     }
-    // 7 stops plus the next slot: 3 rows.
+    // 5 places, the camp, 2 sites and the next slot: 3 rows.
     expect(map.height).toBe(112 + 3 * ROW_HEIGHT + 72)
   })
 
@@ -147,17 +186,11 @@ describe('book world map', () => {
   it('starts blank, with Zico at the start of the road', () => {
     const empty = buildWorldMap(buildStatsModel({ entries: [], editions: [], works: [], authors: [], reads: [], sessions: [], categories: [] }))
     expect(empty.places).toEqual([])
-    expect(empty.camps).toEqual([])
-    expect(empty.road).toEqual([])
-    expect(empty.zico).toMatchObject({ at: 'start', x: empty.start.x, y: empty.start.y })
+    expect(empty.sites).toEqual([])
+    // Only the short stretch from the start to Zico's camp.
+    expect(empty.road).toHaveLength(1)
+    expect(empty.zico.afterEntryId).toBeUndefined()
     expect(empty.trail).toMatch(/^M/)
-  })
-
-  it('stands Zico at the newest place when nothing is being read', () => {
-    const data = library()
-    data.entries = data.entries.filter((e) => e.status !== 'reading')
-    const resting = buildWorldMap(buildStatsModel(data))
-    expect(resting.zico).toMatchObject({ at: 'place', entryId: 'mystery' })
   })
 
   it('counts places per kind for the legend', () => {

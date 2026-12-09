@@ -14,8 +14,11 @@ test('the demo library’s book world, from Home to a book', async ({ page }) =>
   await expect(page).toHaveURL(/\/map$/)
   await expect(page.getByRole('heading', { name: 'Book world', level: 1 })).toBeVisible()
   const map = page.getByRole('group', { name: 'Your book world map' })
-  await expect(page.getByTestId('world-map-status')).toContainText('Zico is camping at')
-  await expect(map.getByRole('link', { name: /: camp, reading now$/ }).first()).toBeVisible()
+  await expect(page.getByTestId('world-map-status')).toContainText('Zico is camping at the end of the road, next to the building site')
+  // The book being read is a building site beside Zico, not a place on the road.
+  const site = map.getByRole('link', { name: /: building site for an? \w+, \d+% read$/ }).first()
+  await expect(site).toBeVisible()
+  await expect(map.getByTestId('map-camp')).toBeVisible()
   // Several kinds of places, chosen by genre.
   for (const kind of ['Castle', 'Tower', 'City', 'Village']) await expect(map.getByRole('link', { name: new RegExp(`^.+: ${kind}, finished `) }).first()).toBeAttached()
   await expect(map.getByTestId('map-year').first()).toBeAttached()
