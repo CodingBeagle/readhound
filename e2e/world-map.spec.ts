@@ -14,11 +14,19 @@ test('the demo library’s book world, from Home to a book', async ({ page }) =>
   await expect(page).toHaveURL(/\/map$/)
   await expect(page.getByRole('heading', { name: 'Book world', level: 1 })).toBeVisible()
   const map = page.getByRole('group', { name: 'Your book world map' })
-  await expect(page.getByTestId('world-map-status')).toContainText('Zico is camping at the end of the road, next to the building site')
-  // The book being read is a building site beside Zico, not a place on the road.
-  const site = map.getByRole('link', { name: /: building site for an? \w+, \d+% read$/ }).first()
-  await expect(site).toBeVisible()
-  await expect(map.getByTestId('map-camp')).toBeVisible()
+  // Zico is on his way into the fog, as far as the book last logged is read; that book has no place yet.
+  await expect(page.getByTestId('world-map-status')).toContainText(/^Zico is \d+% of the way to the next place, as far as you are through .+\./)
+  await expect(map.getByTestId('map-zico')).toBeVisible()
+  await expect(map.getByTestId('map-home')).toBeAttached()
+  await expect(map.getByTestId('map-fog')).toBeAttached()
+  await expect(map.getByTestId('map-travelled')).toBeAttached()
+  // What happened on the way: picking one in the list highlights its marker on the map.
+  const adventures = page.getByTestId('map-adventures')
+  await expect(adventures).toBeVisible()
+  const oldest = adventures.getByRole('button').last()
+  await oldest.click()
+  await expect(oldest).toHaveAttribute('aria-pressed', 'true')
+  await expect(map.locator('[data-testid^="map-event-"][aria-pressed="true"]')).toHaveAttribute('aria-label', (await oldest.textContent())!.replace(/^(On the road|By the campfire)/, '').trim())
   // Several kinds of places, chosen by genre.
   for (const kind of ['Castle', 'Tower', 'City', 'Village']) await expect(map.getByRole('link', { name: new RegExp(`^.+: ${kind}, finished `) }).first()).toBeAttached()
   await expect(map.getByTestId('map-year').first()).toBeAttached()

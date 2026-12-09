@@ -220,51 +220,27 @@ export function PlaceIcon({ kind, className }: { kind: PlaceKind; className?: st
   )
 }
 
-/** How tall the art of each kind stands, so a site can show the share of it that is built. */
-const KIND_HEIGHT: Record<PlaceKind, number> = { castle: 60, tower: 72, city: 55, harbour: 42, village: 28, temple: 41, forest: 31 }
-
-/**
- * A building site for a book being read: the place it will become, built up
- * to the share of the book read (the rest a faint outline), in scaffolding.
- */
-export function SiteArt({ kind, progress, clipId }: { kind: PlaceKind; progress: number; clipId: string }) {
-  const height = KIND_HEIGHT[kind]
-  // Always at least the foundations, and never quite finished while still being read.
-  const built = height * Math.min(0.92, Math.max(0.1, progress))
-  const top = -built
-  const wood = { stroke: 'var(--map-scaffold)', strokeWidth: 1.6, strokeLinecap: 'round' as const, fill: 'none' }
-  const planks = Array.from({ length: Math.floor(built / 11) }, (_, i) => -(i + 1) * 11)
+/** A marker on the map for an encounter on the road (a little banner) or a story by the campfire (a fire). */
+export function EventMarker({ kind, selected }: { kind: 'travel' | 'camp'; selected: boolean }) {
   return (
-    <>
-      <defs>
-        <clipPath id={clipId}>
-          <rect x={-40} y={top} width={80} height={built + 6} />
-        </clipPath>
-      </defs>
-      <g opacity={0.28} strokeDasharray="2 2">
-        <PlaceArt kind={kind} />
-      </g>
-      <g clipPath={`url(#${clipId})`}>
-        <PlaceArt kind={kind} />
-      </g>
-      <g {...wood}>
-        <path d={`M-25 1V${top - 6}M25 1V${top - 6}`} />
-        {planks.map((y) => (
-          <path key={y} d={`M-27 ${y}H27`} />
-        ))}
-        <path d={`M-25 ${top - 2}L25 1`} strokeWidth={1} opacity={0.7} />
-      </g>
-      {/* A crane hoisting the next stones. */}
-      <g {...wood} strokeWidth={1.2}>
-        <path d={`M25 ${top - 6}V${top - 16}H8`} />
-        <path d={`M10 ${top - 16}v6`} strokeWidth={0.7} stroke="var(--map-ink)" />
-      </g>
-      <rect x={7} y={top - 10} width={6} height={4} fill="var(--map-wall)" stroke="var(--map-ink)" strokeWidth={0.7} />
-    </>
+    <g className="map-event-marker" data-selected={selected || undefined}>
+      <circle r={6.5} fill="var(--map-wall)" stroke={selected ? 'var(--ring)' : 'var(--map-ink)'} strokeWidth={selected ? 2 : 1} />
+      {kind === 'travel' ? (
+        <>
+          <path d="M-1 -3.8h2l-.4 4.8h-1.2z" fill="var(--map-ink)" />
+          <circle cy={3.2} r={1.1} fill="var(--map-ink)" />
+        </>
+      ) : (
+        <>
+          <path d="M-3.4 3.4l6.8-1.6M-3.4 1.8l6.8 1.6" stroke="var(--map-ink)" strokeWidth={0.9} strokeLinecap="round" />
+          <path d="M0 2c-2.6-1.7-1.3-4.3 0-6c.7 1.7 2.6 2.6 1.9 4.3c0 1.3-.7 1.7-1.9 1.7z" fill="#f59e0b" />
+        </>
+      )}
+    </g>
   )
 }
 
-/** A camp for a book being read: a tent, a flag and a small fire. */
+/** Zico's camp: a tent, a flag and a small fire. */
 export function CampArt() {
   return (
     <>
@@ -313,6 +289,20 @@ export function DecorationArt({ kind }: { kind: DecorationKind }) {
         <>
           <path d="M-9 0c0-5 3-7 6-7s5 3 5 7z" {...ink} fill="var(--map-wall)" />
           <path d="M1 0c0-3 2-4 4-4s3 2 3 4z" {...ink} fill="var(--map-wall)" />
+        </>
+      )
+    case 'mountains':
+      return (
+        <>
+          <path d="M-20 0l9-17 6 8 6-13 9 22z" {...ink} fill="var(--map-land-edge)" />
+          <path d="M-1 -22l3 5-3 1-2-2zM-11 -17l2 4-2 1-2-2z" fill="var(--map-wall)" />
+        </>
+      )
+    case 'lake':
+      return (
+        <>
+          <path d="M-15 -3c0-5 9-7 16-6s14 3 13 7s-10 6-17 5s-12-2-12-6z" fill="var(--map-sea)" stroke="var(--map-wave)" strokeWidth={1} />
+          <path d="M-6 -4q3-2 6 0M2 -1q3-2 6 0" stroke="var(--map-wave)" strokeWidth={0.8} fill="none" strokeLinecap="round" />
         </>
       )
     case 'flowers':

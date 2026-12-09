@@ -2,13 +2,13 @@ import { animate, useReducedMotion } from 'motion/react'
 import { useId, useLayoutEffect, useRef } from 'react'
 import { useHref, useNavigate } from 'react-router'
 
-import { shortTitle, type MapPlace, type MapSite, type WorldMap } from '@/domain/worldMap'
+import { shortTitle, type MapEvent, type MapPlace, type WorldMap } from '@/domain/worldMap'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { useLook } from '@/ui/season/season'
 import { dayLabel } from '@/ui/format'
 
-import { CampArt, Compass, DecorationArt, MapZico, PlaceArt, SiteArt } from './mapArt'
+import { CampArt, Compass, DecorationArt, EventMarker, MapZico, PlaceArt } from './mapArt'
 
 const m = t.screens.worldMap
 
@@ -16,8 +16,11 @@ const SIZE_SCALE: Record<MapPlace['size'], number> = { small: 0.84, medium: 1, l
 
 type Props = {
   map: WorldMap
-  /** Places and building sites are links to their books. Off for previews. */
+  /** Places are links to their books and events can be picked. Off for previews. */
   interactive?: boolean
+  /** The event shown in full, and what to do when one is picked. */
+  selectedEvent?: number
+  onSelectEvent?: (index: number) => void
   /** Show only this window of the map (a preview), as `[y, height]` in map units. */
   window?: [number, number]
   /** Zico walks the last stretch of road when the map opens. */
@@ -27,17 +30,21 @@ type Props = {
 
 /**
  * The book world map as one SVG (design doc, Book world map): sea, island,
- * road, places, building sites, scenery, year markers and Zico. Every colour is a theme
+ * road, places, scenery, year markers, Zico's journey and its events, and
+ * the fog of war over everything not explored yet. Every colour is a theme
  * token, so the map follows the theme and light or dark mode.
  */
-export function WorldMapArt({ map, interactive = true, window: view, walk = true, className }: Props) {
+export function WorldMapArt({ map, interactive = true, selectedEvent, onSelectEvent, window: view, walk = true, className }: Props) {
   const id = useId().replace(/:/g, '')
   const reduce = useReducedMotion()
   // Asleep at night, he stays curled up where he is.
   const asleep = useLook().asleep
   const [top, height] = view ?? [0, map.height]
   const rough = `url(#${id}-rough)`
-  const walkPath = walk && !reduce && !asleep && map.road[map.zico.segment] ? map.road[map.zico.segment] : undefined
+  const { journey } = map
+  // Travelling, he walks the way he has come on this leg; camping, out of the checkpoint to his camp beside it.
+  const route = journey.state === 'travelling' ? journey.travelled : `M${map.checkpoint.x} ${map.checkpoint.y}L${map.departure.x} ${map.departure.y}`
+  const walkPath = walk && !reduce && !asleep ? route : undefined
   // His tent pitched just behind him, off the road.
   const back = map.zico.facing === 'right' ? -1 : 1
 
@@ -56,10 +63,24 @@ export function WorldMapArt({ map, interactive = true, window: view, walk = true
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves={2} seed={7} />
           <feDisplacementMap in="SourceGraphic" scale={2.2} />
         </filter>
-        <linearGradient id={`${id}-fog`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.35" stopColor="var(--map-fog)" stopOpacity={1} />
-          <stop offset="1" stopColor="var(--map-fog)" stopOpacity={0} />
-        </linearGradient>
+        {/* Fog of war: fog everywhere except soft-edged clearings around what Zico has explored. */}
+        <radialGradient id={`${id}-clear`}>
+          <stop offset="0.5" stopColor="#000" stopOpacity={1} />
+          <stop offset="1" stopColor="#000" stopOpacity={0} />
+        </radialGradient>
+        <mask id={`${id}-fog`} maskUnits="userSpaceOnUse" x={0} y={0} width={map.width} height={map.height}>
+          <rect width={map.width} height={map.height} fill="#fff" />
+          {map.reveal.map((r, i) => (
+            <circle key={i} cx={r.x} cy={r.y} r={r.r} fill={`url(#${id}-clear)`} />
+          ))}
+        </mask>
+        {/* Billowing clouds in the fog: noise turned into soft patches of a darker fog tone. */}
+        <filter id={`${id}-billow`} x={0} y={0} width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves={3} seed={11} result="noise" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.2 0 0 0 -0.95" result="patches" />
+          <feFlood floodColor="var(--map-fog-ink)" />
+          <feComposite in2="patches" operator="in" />
+        </filter>
         <pattern id={`${id}-waves`} width={36} height={22} patternUnits="userSpaceOnUse">
           <path d="M4 8q4-4 8 0t8 0M20 19q4-4 8 0t8 0" stroke="var(--map-wave)" strokeWidth={0.9} fill="none" strokeLinecap="round" />
         </pattern>
@@ -82,21 +103,16 @@ export function WorldMapArt({ map, interactive = true, window: view, walk = true
         {map.road.map((d, i) => (
           <path key={i} d={d} fill="none" stroke="var(--map-ink)" strokeWidth={0.9} strokeDasharray="3 4" strokeLinecap="round" opacity={0.55} />
         ))}
-        <path d={map.trail} fill="none" stroke="var(--map-ink)" strokeWidth={1.1} strokeDasharray="0.5 4" strokeLinecap="round" opacity={0.6} />
+        {/* The way Zico has come on this leg: a footpath, not yet a road. */}
+        <path d={journey.travelled} fill="none" stroke="var(--map-ink)" strokeWidth={1.2} strokeDasharray="0.5 4" strokeLinecap="round" opacity={0.7} data-testid="map-travelled" />
       </g>
 
-      {/* The start: a signpost where the road begins. */}
-      <g transform={`translate(${map.start.x} ${map.start.y})`} filter={rough}>
-        <path d="M0 2v-20" stroke="var(--map-ink)" strokeWidth={1.4} />
-        <path d="M-2 -18h17l4 4-4 4h-17z" fill="var(--map-wall)" stroke="var(--map-ink)" strokeWidth={1.1} strokeLinejoin="round" />
+      {/* Home: the village where the road begins. */}
+      <g transform={`translate(${map.home.x} ${map.home.y}) scale(0.8)`} filter={rough} data-testid="map-home">
+        <PlaceArt kind="village" />
       </g>
-      <text x={map.start.x + 8} y={map.start.y - 11} textAnchor="middle" className="map-label" fontSize={6}>
-        {m.start}
-      </text>
-
-      {/* Where the next finished book will go. */}
-      <text x={map.next.x} y={map.next.y} textAnchor="middle" className="map-label map-next" fontSize={14}>
-        ?
+      <text x={map.home.x} y={map.home.y + 12} textAnchor="middle" className="map-label" fontSize={7}>
+        {m.home}
       </text>
 
       {map.years.map((y) => (
@@ -135,21 +151,29 @@ export function WorldMapArt({ map, interactive = true, window: view, walk = true
         </Stop>
       ))}
 
-      {map.sites.map((site, i) => (
-        <Stop key={site.entryId} stop={site} interactive={interactive} rough={rough} label={m.siteLabel(site.title, m.kinds[site.kind].name, Math.round(site.progress * 100))}>
-          <g transform={`scale(${SIZE_SCALE[site.size] * 0.92})`} data-testid="map-site" data-progress={site.progress}>
-            <SiteArt kind={site.kind} progress={site.progress} clipId={`${id}-site-${i}`} />
-          </g>
-        </Stop>
+      {/* Camps where earlier reading days ended. */}
+      {journey.nights.map((n, i) => (
+        <g key={i} transform={`translate(${n.x} ${n.y + 3})`} data-testid="map-night">
+          <path d="M-3 0l6-2M-3 -2l6 2" stroke="var(--map-ink)" strokeWidth={0.9} strokeLinecap="round" opacity={0.6} />
+        </g>
       ))}
 
-      <g transform={`translate(${map.zico.x + back * 16} ${map.zico.y - 2}) scale(0.85)`} filter={rough} data-testid="map-camp">
-        <CampArt />
-      </g>
+      {journey.events.map((event, i) => (
+        <Event key={i} event={event} index={i} selected={selectedEvent === i} interactive={interactive} onSelect={onSelectEvent} />
+      ))}
+
+      {journey.state === 'camping' && (
+        <g transform={`translate(${map.zico.x + back * 16} ${map.zico.y - 2}) scale(0.85)`} filter={rough} data-testid="map-camp">
+          <CampArt />
+        </g>
+      )}
       <WalkingZico map={map} path={walkPath} />
 
-      {/* Unread lands: fog over the top of the map, with a compass in it. */}
-      <rect y={0} width={map.width} height={96} fill={`url(#${id}-fog)`} pointerEvents="none" />
+      {/* Fog of war over everything Zico has not explored yet, the next place included. */}
+      <g mask={`url(#${id}-fog)`} pointerEvents="none" data-testid="map-fog">
+        <rect width={map.width} height={map.height} fill="var(--map-fog)" opacity={0.93} />
+        <rect width={map.width} height={map.height} filter={`url(#${id}-billow)`} />
+      </g>
       <text x={map.width / 2} y={34} textAnchor="middle" className="map-label map-fog-label" fontSize={11}>
         {m.unexplored}
       </text>
@@ -207,6 +231,51 @@ function WalkingZico({ map, path }: { map: WorldMap; path?: string }) {
   )
 }
 
+/** Markers sit beside the path, alternating sides, so they don't hide it or each other. */
+const side = (index: number) => (index % 2 === 0 ? 13 : -13)
+
+/** A marker for something that happened on the way; picking it shows the story. */
+function Event({
+  event,
+  index,
+  selected,
+  interactive,
+  onSelect,
+}: {
+  event: MapEvent
+  index: number
+  selected: boolean
+  interactive: boolean
+  onSelect?: (index: number) => void
+}) {
+  const story = (event.kind === 'travel' ? m.events.travel : m.events.camp)[event.story]!
+  const marker = (
+    <g transform={`translate(${event.x + side(index)} ${event.y - 8})`}>
+      <EventMarker kind={event.kind} selected={selected} />
+    </g>
+  )
+  if (!interactive) return marker
+  return (
+    <g
+      role="button"
+      tabIndex={0}
+      aria-label={story}
+      aria-pressed={selected}
+      className="map-event"
+      data-testid={`map-event-${event.kind}`}
+      onClick={() => onSelect?.(index)}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        e.preventDefault()
+        onSelect?.(index)
+      }}
+    >
+      <circle cx={event.x + side(index)} cy={event.y - 8} r={11} fill="transparent" />
+      {marker}
+    </g>
+  )
+}
+
 function Stop({
   stop,
   interactive,
@@ -214,7 +283,7 @@ function Stop({
   label,
   children,
 }: {
-  stop: MapPlace | MapSite
+  stop: MapPlace
   interactive: boolean
   rough: string
   label: string

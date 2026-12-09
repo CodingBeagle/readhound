@@ -1742,9 +1742,19 @@ mark.quote-hit {
   --map-road: color-mix(in oklab, #b98a3e 30%, var(--card));
   --map-tree: color-mix(in oklab, #4c8f45 58%, var(--card));
   --map-camp: var(--chart-2);
-  --map-scaffold: color-mix(in oklab, #9a6a35 75%, var(--card));
   --map-star: #f5b301;
   --map-fog: var(--card);
+  --map-fog-ink: color-mix(in oklab, var(--foreground) 10%, var(--card));
+}
+/* On a night map the fog needs a little more light to read as mist. */
+@media (prefers-color-scheme: dark) {
+  .world-map,
+  .map-tokens {
+    --map-fog-ink: color-mix(in oklab, var(--foreground) 20%, var(--card));
+  }
+}
+[data-theme='midnight'] :is(.world-map, .map-tokens) {
+  --map-fog-ink: color-mix(in oklab, var(--foreground) 20%, var(--card));
 }
 svg.world-map {
   font-family: var(--font-display);
@@ -1759,10 +1769,11 @@ svg.world-map {
   stroke-linejoin: round;
 }
 .world-map .map-fog-label { font-style: italic; letter-spacing: 0.08em; stroke: var(--map-fog); }
-.world-map .map-next { opacity: 0.5; }
 .world-map .map-stop { cursor: pointer; outline: none; }
 .world-map .map-stop > g { transition: transform 0.2s ease; }
 .world-map .map-focus { opacity: 0; }
+.world-map .map-event { cursor: pointer; outline: none; }
+.world-map .map-event:focus-visible circle { stroke: var(--ring); stroke-width: 2px; }
 .world-map .map-stop:focus-visible .map-focus { opacity: 1; }
 .world-map .map-zico-walking .map-leg-a { animation: map-leg 0.3s ease-in-out 6 alternate; }
 .world-map .map-zico-walking .map-leg-b { animation: map-leg 0.3s ease-in-out 6 alternate-reverse; }
