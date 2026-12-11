@@ -68,6 +68,7 @@ test('Stop leaves the file alone and offers to choose one again', async ({ page 
   await stubSavePicker(page)
   await page.goto('/profile?tab=data')
   await page.getByRole('button', { name: 'Choose a backup file' }).click()
+  await expect(page.getByText('Backup file saved.')).toBeVisible()
   await expect(page.getByText('Keeping readhound-backup.json up to date.')).toBeVisible()
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
   await expect(page.getByText('Readhound no longer updates the file. The file itself is kept.')).toBeVisible()

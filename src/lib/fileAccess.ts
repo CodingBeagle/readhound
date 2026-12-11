@@ -14,8 +14,22 @@ interface SaveFilePickerOptions {
 }
 type WindowWithPicker = Window & { showSaveFilePicker?: (options?: SaveFilePickerOptions) => Promise<FileSystemFileHandle> }
 
+/**
+ * Chrome before this version closes the tab when it reads a stored file
+ * handle back from IndexedDB (seen in Chrome 153), which the app does every
+ * time it opens. Older versions don't get the backup file.
+ */
+export const MIN_CHROME_FOR_BACKUP_FILE = 158
+
+/** The Chrome (or Chromium) major version in a user agent string, if any. */
+export function chromeMajor(userAgent: string): number | undefined {
+  const match = /(?:Chrome|Chromium)\/(\d+)/.exec(userAgent)
+  return match ? Number(match[1]) : undefined
+}
+
 export function canKeepBackupFile(): boolean {
-  return typeof window !== 'undefined' && typeof (window as WindowWithPicker).showSaveFilePicker === 'function'
+  if (typeof window === 'undefined' || typeof (window as WindowWithPicker).showSaveFilePicker !== 'function') return false
+  return (chromeMajor(navigator.userAgent) ?? 0) >= MIN_CHROME_FOR_BACKUP_FILE
 }
 
 /** Lets the reader pick where the backup file goes. Undefined when they cancel. */
