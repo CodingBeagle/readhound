@@ -471,7 +471,7 @@ export const en = {
       },
       backup: {
         title: 'Backup',
-        intro: 'Your books live only on this device. Export a backup now and then, so you can restore it if browser data is lost or you switch phones.',
+        intro: 'Your books live only in this browser on this device, and the browser can clear them without asking. Export a backup every week or so and keep it somewhere else, like Google Drive, so you can restore it if browser data is lost or you switch phones.',
         lastBackup: (date: string) => `Last backup: ${date}.`,
         never: 'You have not made a backup yet.',
         exportJson: 'Export backup',
@@ -488,9 +488,23 @@ export const en = {
         imported: 'Backup imported.',
         exported: 'Backup saved.',
       },
+      storage: {
+        kept: 'This browser has promised to keep your data, unless you clear it yourself.',
+        notKept: 'This browser has not promised to keep your data. It may clear it when the phone runs low on space, so keep regular backups.',
+        ask: 'Ask the browser to keep my data',
+        refused: 'The browser said no. Adding Readhound to your home screen usually helps.',
+        unknown: 'This browser does not say whether it will keep your data, so keep regular backups.',
+      },
+      lost: {
+        title: 'Your library looks empty',
+        body: (books: number) =>
+          `This device had ${books === 1 ? '1 book' : `${books} books`} here last time, but the browser has cleared them. Import your latest backup to get them back.`,
+        restore: 'Import a backup',
+        startFresh: 'Start fresh',
+      },
       reminder: {
         title: 'Time for a backup',
-        body: 'It has been more than 30 days. Your books live only on this device, so save a copy now.',
+        body: 'It has been more than a week. Your books live only in this browser, which can clear them without asking, so save a copy somewhere safe.',
         action: 'Export backup',
         later: 'Later',
       },

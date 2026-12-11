@@ -11,6 +11,7 @@ import { FestiveProvider, useFestive } from '@/ui/season/season'
 import { Snowfall } from '@/ui/season/Snowfall'
 
 import { DemoBanner } from './DemoBanner'
+import { LibraryLostBanner } from './LibraryLostBanner'
 import { tabs } from './tabs'
 
 /**
@@ -92,6 +93,7 @@ export function AppShell() {
           </nav>
           <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-28 md:px-8 md:pb-8">
             <DemoBanner />
+            <LibraryLostBanner />
             <motion.div key={screenKey} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
               <Outlet />
             </motion.div>

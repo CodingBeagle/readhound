@@ -80,6 +80,15 @@ export class ReadhoundDB extends Dexie {
 
 export const db = new ReadhoundDB()
 
+/** Whether the browser has agreed not to evict our data; undefined when it can't say. */
+export async function isStoragePersisted(): Promise<boolean | undefined> {
+  try {
+    return await navigator.storage?.persisted?.()
+  } catch {
+    return undefined
+  }
+}
+
 /** Asks the browser not to evict our data (design doc, Storage). */
 export async function requestPersistentStorage(): Promise<boolean> {
   return (await navigator.storage?.persist?.()) ?? false

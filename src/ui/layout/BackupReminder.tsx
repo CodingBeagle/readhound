@@ -6,7 +6,7 @@ import { useBackup } from '@/ui/hooks/useBackup'
 
 const r = t.screens.profile.reminder
 
-/** Shown when the last backup is more than 30 days old (design doc, Storage). */
+/** Shown when the last backup is more than a week old (design doc, Storage). */
 export function BackupReminder() {
   const backup = useBackup()
   if (!backup.due) return null

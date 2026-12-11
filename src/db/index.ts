@@ -1,4 +1,4 @@
-export { db, ReadhoundDB, requestPersistentStorage } from './schema'
+export { db, isStoragePersisted, ReadhoundDB, requestPersistentStorage } from './schema'
 export { IndexedDbCache } from './httpCache'
 export { LibraryRepository, normalizeFormat } from './library'
 export type { AddFromSourceInput, AddOptions, AddResult, ChangeStatusResult, CoverPhotoInput, LogResult, ManualBookInput } from './library'

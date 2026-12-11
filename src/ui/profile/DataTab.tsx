@@ -1,7 +1,10 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import { useServices } from '@/app/services'
+import { isStoragePersisted, requestPersistentStorage } from '@/db'
 import { backupCounts, BackupError, parseBackup, restoreBackup, type Backup } from '@/db/backup'
 import { t } from '@/i18n'
 import { Button } from '@/ui/components/ui/button'
@@ -24,6 +27,36 @@ export function DataTab() {
 }
 
 // ---------- Backup ----------
+
+/** Whether the browser has promised not to clear the library (design doc, Storage). */
+function StorageStatus() {
+  const [asked, setAsked] = useState<boolean>()
+  const persisted = useLiveQuery(() => isStoragePersisted(), [asked])
+  if (persisted === undefined && asked === undefined) return <p className="text-sm text-muted-foreground">{p.storage.unknown}</p>
+  if (persisted) {
+    return (
+      <p className="flex gap-2 text-sm text-muted-foreground">
+        <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
+        {p.storage.kept}
+      </p>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-md bg-muted p-3 text-sm">
+      <p className="flex gap-2 font-medium">
+        <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+        {p.storage.notKept}
+      </p>
+      {asked === false ? (
+        <p className="text-muted-foreground">{p.storage.refused}</p>
+      ) : (
+        <Button size="sm" variant="outline" className="self-start" onClick={async () => setAsked(await requestPersistentStorage())}>
+          {p.storage.ask}
+        </Button>
+      )}
+    </div>
+  )
+}
 
 function BackupSection() {
   const { db } = useServices()
@@ -61,6 +94,7 @@ function BackupSection() {
       <div className="flex flex-col gap-4 surface p-4">
         <p className="text-sm">{p.backup.intro}</p>
         <p className={backup.due ? 'text-sm font-medium' : 'text-sm text-muted-foreground'}>{last ? p.backup.lastBackup(last) : p.backup.never}</p>
+        <StorageStatus />
 
         <div className="flex flex-col gap-1.5">
           <Button
