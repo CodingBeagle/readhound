@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ShieldAlert, ShieldCheck } from 'lucide-react'
+import { FileCheck, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 
@@ -7,6 +7,7 @@ import { useServices } from '@/app/services'
 import { isStoragePersisted, requestPersistentStorage } from '@/db'
 import { backupCounts, BackupError, parseBackup, restoreBackup, type Backup } from '@/db/backup'
 import { t } from '@/i18n'
+import { useBackupFile } from '@/ui/backupFile/useBackupFile'
 import { Button } from '@/ui/components/ui/button'
 import { useBackup } from '@/ui/hooks/useBackup'
 import { DangerZone } from '@/ui/profile/DangerZone'
@@ -27,6 +28,67 @@ export function DataTab() {
 }
 
 // ---------- Backup ----------
+
+/** The backup file Readhound keeps up to date (design doc, Backup file). */
+function BackupFileSection() {
+  const backupFile = useBackupFile()
+  const [message, setMessage] = useState<string>()
+  const f = p.backupFile
+  if (!backupFile.supported) return <p className="text-sm text-muted-foreground">{f.unsupported}</p>
+
+  async function run(action: () => Promise<boolean>, done: string) {
+    setMessage(undefined)
+    try {
+      setMessage((await action()) ? done : undefined)
+    } catch {
+      setMessage(f.notAllowed)
+    }
+  }
+
+  const file = backupFile.file
+  return (
+    <div className="flex flex-col gap-2 border-t pt-4">
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <FileCheck aria-hidden className="size-4 shrink-0" />
+        {f.title}
+      </p>
+      {file ? (
+        <>
+          <p className="text-sm">
+            {f.file(file.name)} {file.savedAt ? f.savedAt(new Date(file.savedAt).toLocaleString()) : f.notSaved}
+          </p>
+          {file.failedAt && <p className="text-sm text-destructive">{f.failed}</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={() => void run(backupFile.saveNow, f.saved)}>
+              {f.saveNow}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => void run(backupFile.choose, f.saved)}>
+              {f.change}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={async () => {
+                await backupFile.stop()
+                setMessage(f.stopped)
+              }}
+            >
+              {f.stop}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">{f.intro}</p>
+          <Button variant="outline" onClick={() => void run(backupFile.choose, f.saved)}>
+            {f.choose}
+          </Button>
+        </>
+      )}
+      <Status>{message}</Status>
+    </div>
+  )
+}
 
 /** Whether the browser has promised not to clear the library (design doc, Storage). */
 function StorageStatus() {
@@ -107,6 +169,8 @@ function BackupSection() {
           </Button>
           <p className="text-xs text-muted-foreground">{p.backup.exportJsonHint}</p>
         </div>
+
+        <BackupFileSection />
 
         <div className="flex flex-col gap-1.5">
           <p className="text-sm font-medium">{p.backup.exportCsv}</p>

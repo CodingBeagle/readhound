@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 
 import { useServices } from '@/app/services'
 import { createBackup, libraryCsv, markBackedUp, readsCsv } from '@/db/backup'
+import { getBackupFile } from '@/db/backupFile'
 import { loadLibrary } from '@/db/queries'
 import { getSetting } from '@/db/settings'
 import { addDays, BACKUP_SNOOZE_DAYS, isBackupDue } from '@/domain/backup'
@@ -13,11 +14,14 @@ import { downloadText } from '@/ui/lib/download'
 export function useBackup() {
   const { db, clock, collections } = useServices()
   const state = useLiveQuery(async () => {
-    const [lastBackupAt, snoozedUntil, oldest] = await Promise.all([
+    const [exportedAt, snoozedUntil, oldest, file] = await Promise.all([
       getSetting<string | undefined>(db, SETTING_LAST_BACKUP, undefined),
       getSetting<string | undefined>(db, SETTING_BACKUP_SNOOZE, undefined),
       db.entries.orderBy('addedAt').first(),
+      getBackupFile(db),
     ])
+    // A save to the backup file counts as a backup too.
+    const lastBackupAt = [exportedAt, file?.savedAt].filter((d): d is string => !!d).sort().at(-1)
     return { lastBackupAt, due: isBackupDue({ now: clock.now(), lastBackupAt, snoozedUntil, oldestAddedAt: oldest?.addedAt }) }
   }, [db, clock])
 

@@ -63,7 +63,7 @@ export interface Backup {
 }
 
 /** Tables in the backup, in import order. The Open Library response cache is left out: it is only a cache. */
-const BACKUP_TABLES = [
+export const BACKUP_TABLES = [
   'works',
   'editions',
   'authors',

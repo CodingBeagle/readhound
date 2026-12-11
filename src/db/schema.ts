@@ -24,6 +24,21 @@ interface HttpCacheRow extends CacheEntry {
   key: string
 }
 
+/**
+ * The file the backup is kept in (design doc, Backup file). Holds a browser
+ * file handle, so it stays on this device and is never part of a backup.
+ */
+export interface BackupFileRow {
+  key: string
+  handle: FileSystemFileHandle
+  /** The file's name as the picker returned it. */
+  name: string
+  /** Last time the file was written. */
+  savedAt?: string
+  /** Set when the last write failed; cleared by the next good one. */
+  failedAt?: string
+}
+
 /** The local IndexedDB database. Screens and stats reach it only through the repositories in `db/`. */
 export class ReadhoundDB extends Dexie {
   works!: EntityTable<Work, 'id'>
@@ -43,6 +58,7 @@ export class ReadhoundDB extends Dexie {
   seriesMembers!: EntityTable<SeriesMember, 'id'>
   covers!: EntityTable<CoverPhoto, 'id'>
   challenges!: EntityTable<Challenge, 'id'>
+  fileHandles!: EntityTable<BackupFileRow, 'key'>
 
   constructor(name = 'readhound') {
     super(name)
@@ -74,6 +90,10 @@ export class ReadhoundDB extends Dexie {
     // Reading challenges (design doc, Reading challenges).
     this.version(4).stores({
       challenges: 'id, createdAt',
+    })
+    // The backup file this device keeps up to date (design doc, Backup file). Not in backups.
+    this.version(5).stores({
+      fileHandles: 'key',
     })
   }
 }
