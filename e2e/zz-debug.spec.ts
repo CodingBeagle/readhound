@@ -1,22 +1,27 @@
 import { test } from './fixtures.ts'
 
-test('debug file handles', async ({ page }) => {
-  page.on('console', (m) => console.log('[page]', m.text()))
+test('debug the backup file flow', async ({ page, browser }) => {
+  console.log('[ver]', browser.version())
+  page.on('console', (m) => console.log('[page]', m.type(), m.text().slice(0, 300)))
+  page.on('pageerror', (e) => console.log('[pageerror]', e.message.slice(0, 300)))
   page.on('crash', () => console.log('[page] CRASHED'))
   page.on('close', () => console.log('[page] CLOSED'))
-  await page.goto('/welcome/')
-  for (const step of ['opfs', 'write', 'idb']) {
+  await page.addInitScript(`
+    console.log('init: native picker ' + typeof window.showSaveFilePicker)
+    window.showSaveFilePicker = async () => { console.log('stub picker called'); const h = await (await navigator.storage.getDirectory()).getFileHandle('readhound-backup.json', { create: true }); console.log('stub got handle'); return h }
+    const rq = FileSystemHandle.prototype.requestPermission
+    FileSystemHandle.prototype.requestPermission = async function (d) { console.log('requestPermission'); const r = await rq.call(this, d); console.log('requestPermission -> ' + r); return r }
+    const cw = FileSystemFileHandle.prototype.createWritable
+    FileSystemFileHandle.prototype.createWritable = async function (o) { console.log('createWritable'); const w = await cw.call(this, o); console.log('createWritable ok'); return w }
+  `)
+  await page.goto('/profile?tab=data')
+  await page.getByRole('button', { name: 'Choose a backup file' }).click()
+  for (let i = 0; i < 6; i++) {
+    await new Promise((r) => setTimeout(r, 500))
     try {
-      const r = await page.evaluate(`(async () => {
-        const dir = await navigator.storage.getDirectory()
-        const h = await dir.getFileHandle('x.json', { create: true })
-        if ('${step}' === 'opfs') return 'got ' + h.name + ' q=' + (h.queryPermission ? await h.queryPermission({mode:'readwrite'}) : 'none')
-        if ('${step}' === 'write') { const w = await h.createWritable(); await w.write('hi'); await w.close(); return 'wrote ' + (await (await h.getFile()).text()) }
-        return await new Promise((res, rej) => { const q = indexedDB.open('dbg', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => { const tx = q.result.transaction('s', 'readwrite'); tx.objectStore('s').put(h, 'k'); tx.oncomplete = () => res('stored'); tx.onerror = () => rej(String(tx.error)) }; q.onerror = () => rej(String(q.error)) })
-      })()`)
-      console.log('[step]', step, r)
+      console.log('[poll]', i, await page.evaluate(`document.body.innerText.includes('Backup file saved.')`))
     } catch (e) {
-      console.log('[step]', step, 'FAILED', String(e).slice(0, 300))
+      console.log('[poll]', i, 'FAILED', String(e).slice(0, 200))
       return
     }
   }
