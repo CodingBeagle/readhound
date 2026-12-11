@@ -1,28 +1,26 @@
 import { test } from './fixtures.ts'
 
-test('debug the backup file flow', async ({ page, browser }) => {
+test('debug storing and reading file handles', async ({ page, browser }) => {
   console.log('[ver]', browser.version())
-  page.on('console', (m) => console.log('[page]', m.type(), m.text().slice(0, 300)))
-  page.on('pageerror', (e) => console.log('[pageerror]', e.message.slice(0, 300)))
   page.on('crash', () => console.log('[page] CRASHED'))
   page.on('close', () => console.log('[page] CLOSED'))
-  await page.addInitScript(`
-    console.log('init: native picker ' + typeof window.showSaveFilePicker)
-    window.showSaveFilePicker = async () => { console.log('stub picker called'); const h = await (await navigator.storage.getDirectory()).getFileHandle('readhound-backup.json', { create: true }); console.log('stub got handle'); return h }
-    const rq = FileSystemHandle.prototype.requestPermission
-    FileSystemHandle.prototype.requestPermission = async function (d) { console.log('requestPermission'); const r = await rq.call(this, d); console.log('requestPermission -> ' + r); return r }
-    const cw = FileSystemFileHandle.prototype.createWritable
-    FileSystemFileHandle.prototype.createWritable = async function (o) { console.log('createWritable'); const w = await cw.call(this, o); console.log('createWritable ok'); return w }
-  `)
-  await page.goto('/profile?tab=data')
-  await page.getByRole('button', { name: 'Choose a backup file' }).click()
-  for (let i = 0; i < 6; i++) {
-    await new Promise((r) => setTimeout(r, 500))
+  await page.goto('/welcome/')
+  const steps: Record<string, string> = {
+    put: `const q = indexedDB.open('dbg', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => { const tx = q.result.transaction('s', 'readwrite'); tx.objectStore('s').put({ handle: h, name: h.name }, 'k'); tx.oncomplete = () => res('stored'); tx.onerror = () => rej(String(tx.error)) }`,
+    get: `const q = indexedDB.open('dbg', 1); q.onsuccess = () => { const r = q.result.transaction('s').objectStore('s').get('k'); r.onsuccess = () => res('read ' + r.result.handle.name + ' ' + r.result.handle.kind); r.onerror = () => rej(String(r.error)) }`,
+    clone: `res('cloned ' + structuredClone(h).name)`,
+    post: `const c = new MessageChannel(); c.port2.onmessage = (e) => res('posted ' + e.data.name); c.port1.postMessage(h)`,
+  }
+  for (const [name, body] of Object.entries(steps)) {
     try {
-      console.log('[poll]', i, await page.evaluate(`document.body.innerText.includes('Backup file saved.')`))
+      const r = await page.evaluate(`(async () => {
+        const h = await (await navigator.storage.getDirectory()).getFileHandle('x.json', { create: true })
+        return await new Promise((res, rej) => { ${body} })
+      })()`)
+      console.log('[step]', name, r)
     } catch (e) {
-      console.log('[poll]', i, 'FAILED', String(e).slice(0, 200))
-      return
+      console.log('[step]', name, 'FAILED', String(e).slice(0, 200))
+      if (page.isClosed()) return
     }
   }
 })
