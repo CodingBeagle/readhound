@@ -1027,6 +1027,35 @@ describe('profile sub-tabs', () => {
   })
 })
 
+describe('lost library warning', () => {
+  const lost = t.screens.profile.lost
+
+  it('warns when the library is empty but this device had books, and leads to the backup import', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(`readhound.bookCount.${services.db.name}`, '12')
+    const router = renderAt('/')
+    const banner = await screen.findByRole('alert', { name: lost.title })
+    expect(banner).toHaveTextContent(lost.body(12))
+    await user.click(within(banner).getByRole('link', { name: lost.restore }))
+    expect(router.state.location.pathname).toBe('/profile')
+    expect(router.state.location.search).toBe('?tab=data')
+    // Starting fresh forgets the old count.
+    await user.click(screen.getByRole('button', { name: lost.startFresh }))
+    await waitFor(() => expect(screen.queryByRole('alert', { name: lost.title })).not.toBeInTheDocument())
+    expect(localStorage.getItem(`readhound.bookCount.${services.db.name}`)).toBeNull()
+  })
+
+  it('notes the book count, and removing the last book during a visit is not a loss', async () => {
+    const entryId = await addManual('Dune', 'Frank Herbert')
+    renderAt('/library')
+    expect(await screen.findByText('Dune')).toBeInTheDocument()
+    await waitFor(() => expect(localStorage.getItem(`readhound.bookCount.${services.db.name}`)).toBe('1'))
+    await act(() => services.library.deleteEntry(entryId))
+    await waitFor(() => expect(localStorage.getItem(`readhound.bookCount.${services.db.name}`)).toBeNull())
+    expect(screen.queryByRole('alert', { name: lost.title })).not.toBeInTheDocument()
+  })
+})
+
 describe('book world map', () => {
   const m = t.screens.worldMap
 

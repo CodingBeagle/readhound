@@ -183,12 +183,12 @@ describe('backup reminder', () => {
     expect(isBackupDue({ now })).toBe(false)
   })
   it('counts from the first book before the first export', () => {
-    expect(isBackupDue({ now, oldestAddedAt: '2027-01-10T00:00:00Z' })).toBe(false)
-    expect(isBackupDue({ now, oldestAddedAt: '2026-12-01T00:00:00Z' })).toBe(true)
+    expect(isBackupDue({ now, oldestAddedAt: '2027-01-26T00:00:00Z' })).toBe(false)
+    expect(isBackupDue({ now, oldestAddedAt: '2027-01-20T00:00:00Z' })).toBe(true)
   })
-  it('is due more than 30 days after the last export, unless snoozed', () => {
-    expect(isBackupDue({ now, oldestAddedAt: '2026-01-01T00:00:00Z', lastBackupAt: '2027-01-02T00:00:00Z' })).toBe(false)
-    expect(isBackupDue({ now, oldestAddedAt: '2026-01-01T00:00:00Z', lastBackupAt: '2026-12-31T00:00:00Z' })).toBe(true)
-    expect(isBackupDue({ now, oldestAddedAt: '2026-01-01T00:00:00Z', lastBackupAt: '2026-12-31T00:00:00Z', snoozedUntil: '2027-02-02T00:00:00Z' })).toBe(false)
+  it('is due more than 7 days after the last export, unless snoozed', () => {
+    expect(isBackupDue({ now, oldestAddedAt: '2026-01-01T00:00:00Z', lastBackupAt: '2027-01-25T00:00:00Z' })).toBe(false)
+    expect(isBackupDue({ now, oldestAddedAt: '2026-01-01T00:00:00Z', lastBackupAt: '2027-01-24T00:00:00Z' })).toBe(true)
+    expect(isBackupDue({ now, oldestAddedAt: '2026-01-01T00:00:00Z', lastBackupAt: '2027-01-24T00:00:00Z', snoozedUntil: '2027-02-02T00:00:00Z' })).toBe(false)
   })
 })

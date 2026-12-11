@@ -61,6 +61,7 @@ src/
     challenges.ts          challenge CRUD and checklist ticks
     goodreadsImport.ts     Goodreads CSV import (duplicates, OL matching, writing)
     backup.ts              createBackup / restoreBackup (JSON), libraryCsv / readsCsv, clearEverything
+    backupFile.ts          the auto-saved backup file: handle row, writeBackupFile, changesBackup
     settings.ts            getSetting / putSetting / deleteSetting
     queries.ts, stats.ts   read models for screens (loadLibrary, loadStatsModel)
     clock.ts               Clock interface, today(), newId()
@@ -103,6 +104,7 @@ src/
     season/                FestiveScope / providers (useFestive, useBedtimePhase, useLook), Snowfall
     stats/                 charts, heatmap, author map
     theme/                 theme list (themes.ts), picker, Fantasy creature SVGs
+    backupFile/            AutoBackupFile (keeps the backup file up to date), useBackupFile
     dreams/                Zico's dream journal: Home DreamCard, useDreams (screen: screens/DreamJournalScreen)
     achievements/, challenges/, recommendations/, genres/, series/, weekly/, quotes/, covers/, scan/, search/
     motion/                confetti, bark (celebrateNewBook), count-up, reveal
@@ -129,8 +131,8 @@ Imports use the `@/` alias for `src/`.
 - **Status vs. reads vs. sessions.** `status` is one of `to_read | reading | finished | dnf`. A `Read` is one attempt (rereads are new reads); at most one open read per entry. Progress is logged as `ReadingSession`s (`fromPage → toPage`, `startedAt`, `timeZone`). Status changes go through `planTransition` (`domain/transitions.ts`). `Read.startPage` holds pages read before the book was added (counted on no date); `Read.startUnknown` marks imported reads with a stand-in start date. Both are skipped by time-to-finish stats.
 - **Stats** are computed on demand from a joined `StatsModel` (`domain/stats/model.ts`) built by `loadStatsModel`. The counting rules in the design doc (finished reads count by `endedOn`, pages by session local date) apply everywhere. Achievements and challenge progress are also derived from data, never stored; only "already celebrated" ids are stored, in settings.
 - **Notes and quotes** are both `Note` records; `kind: 'quote'` makes a quote. They feed the quote library, Zico's saved-quote turns and Wrapped.
-- **Settings** (`settings` table, part of backups): keys only in `src/domain/settings.ts`; access only through `getSetting` / `putSetting` / `deleteSetting` (`db/settings.ts`) or `useSetting` / `usePreferredLanguages` (`ui/hooks/useSetting.ts`). Per-device preferences that must not be in backups use `localStorage` (`readhound.theme`, `readhound.demo`, `readhound.barkSound`).
-- **Dexie versions and backup format.** Dexie schema versions in `db/schema.ts`: 1 core, 2 series, 3 covers, 4 challenges. Backup `BACKUP_VERSION` in `db/backup.ts` is 4 (2 series, 3 covers, 4 challenges); all older versions must keep importing.
+- **Settings** (`settings` table, part of backups): keys only in `src/domain/settings.ts`; access only through `getSetting` / `putSetting` / `deleteSetting` (`db/settings.ts`) or `useSetting` / `usePreferredLanguages` (`ui/hooks/useSetting.ts`). Per-device preferences that must not be in backups use `localStorage` (`readhound.theme`, `readhound.demo`, `readhound.barkSound`, `readhound.bookCount.<db>`).
+- **Dexie versions and backup format.** Dexie schema versions in `db/schema.ts`: 1 core, 2 series, 3 covers, 4 challenges, 5 fileHandles (backup file handle, never in backups). Backup `BACKUP_VERSION` in `db/backup.ts` is 4 (2 series, 3 covers, 4 challenges); all older versions must keep importing.
 - **Demo mode.** `/demo` (Profile › About) switches `Services` to a separate IndexedDB database `readhound-demo`, seeded from `src/demo/sampleLibrary.ts` through the backup restore path. Demo-only switches (`demoDecember`, `demoPyjamas`) live only in that database. Stats and visual work should be checked against the demo data.
 - **Themes.** Six themes (`classic`, `aurora`, `bookshop`, `journal`, `fantasy`, `midnight`) are a `data-theme` attribute on `<html>` that overrides CSS tokens in `src/index.css`. Components use semantic utilities (`surface`, `title`, `stat-value`, `fill-bar`, `btn-primary`, `banner`, `tint-cycle`, `no-scrollbar`) so every theme styles them automatically. Chart colours are `--chart-1..5`, a validated categorical palette rotated per theme.
 - **Zico's look** is layered: the reader's wardrobe (`zicoWardrobe` setting) is overridden by the season and the hour (`resolveLook` in `domain/wardrobe.ts`): all of December (local date) a Santa hat, 18:00–24:00 pyjamas and nightcap, 00:00–06:00 asleep (no quotes, no cheers). Phases come from `domain/season.ts`; React providers and hooks (`useFestive`, `useBedtimePhase`, `useLook`) from `ui/season/season.tsx`. Each night he dreams a mash-up of recent books (`domain/dreams.ts`, words in `t.dreams.words`), derived from the date and library, never stored. User-facing text calls him Zico (`t.mascot`); code names stay generic (`BeagleBuddy`, `HoundLogo`).
