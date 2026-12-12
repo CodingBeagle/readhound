@@ -8,6 +8,7 @@ import { Input } from '@/ui/components/ui/input'
 
 import { GUIDE, focusAt, guideRegion, openCamera, setTorch as applyTorch, setZoom as applyZoom, tuneCamera, type CameraFeatures } from './camera'
 import { createBarcodeReader, readPhoto, type BarcodeReader } from './detector'
+import { SETTLE_MS, createReadingConfirmer } from './readings'
 
 const s = t.scan
 /** Time between two reads of the video. Fast enough to feel instant, slow enough to spare the battery. */
@@ -26,8 +27,10 @@ const CAMERA_MESSAGES: Partial<Record<CameraState, string>> = {
 
 /**
  * Scan an ISBN barcode with the back camera, or type the ISBN (design doc,
- * Barcode scanning). Calls `onIsbn` with the first valid ISBN it reads.
- * When the live camera can't be used, a photo of the barcode works too.
+ * Barcode scanning). Calls `onIsbn` with the ISBN once the live camera has
+ * read the same one several times in a row after the picture settled, so a
+ * blurry frame can't hand over a wrong number. When the live camera can't be
+ * used, a photo of the barcode works too.
  */
 export function ScanDialog({ onIsbn, onClose }: { onIsbn: (isbn: string) => void; onClose: () => void }) {
   const [camera, setCamera] = useState<CameraState>('starting')
@@ -45,6 +48,9 @@ export function ScanDialog({ onIsbn, onClose }: { onIsbn: (isbn: string) => void
   const reader = useRef<Promise<BarcodeReader> | null>(null)
   const photoInput = useRef<HTMLInputElement>(null)
   const done = useRef(false)
+  const confirmer = useRef(createReadingConfirmer())
+  /** Camera reads before this time (performance.now()) are ignored: the picture is still settling after starting or zooming. */
+  const settledAt = useRef(Infinity)
   const onIsbnRef = useRef(onIsbn)
   useLayoutEffect(() => {
     onIsbnRef.current = onIsbn
@@ -53,16 +59,11 @@ export function ScanDialog({ onIsbn, onClose }: { onIsbn: (isbn: string) => void
 
   const getReader = () => (reader.current ??= createBarcodeReader())
 
-  /** Hands over the first ISBN among the codes read; true when one was found. */
-  const accept = (codes: { rawValue: string }[]) => {
-    const isbn = codes.map((c) => isbnFromBarcode(c.rawValue)).find((x): x is string => !!x)
-    if (!isbn) return false
-    if (!done.current) {
-      done.current = true
-      navigator.vibrate?.(40)
-      onIsbnRef.current(isbn)
-    }
-    return true
+  const handOver = (isbn: string) => {
+    if (done.current) return
+    done.current = true
+    navigator.vibrate?.(40)
+    onIsbnRef.current(isbn)
   }
 
   useEffect(() => {
@@ -103,6 +104,7 @@ export function ScanDialog({ onIsbn, onClose }: { onIsbn: (isbn: string) => void
         setFeatures(tuned)
         setZoomValue(tuned.zoom?.value)
       }
+      settledAt.current = performance.now() + SETTLE_MS
       tipTimer = setTimeout(() => setShowTips(true), TIP_AFTER_MS)
 
       // Reads alternate between the guide box at full resolution (sharper, and
@@ -114,8 +116,16 @@ export function ScanDialog({ onIsbn, onClose }: { onIsbn: (isbn: string) => void
         if (el.readyState >= el.HAVE_CURRENT_DATA && el.videoWidth > 0) {
           try {
             const codes = await barcodes.detect(frame++ % 2 === 0 ? guideCrop(el, crop) : el)
-            if (accept(codes)) return stop()
-            if (codes.length > 0) setWrongCode(true)
+            if (stopped || done.current) return
+            const isbn = firstIsbn(codes)
+            if (performance.now() >= settledAt.current) {
+              const confirmed = confirmer.current.add(isbn)
+              if (confirmed) {
+                stop()
+                return handOver(confirmed)
+              }
+            }
+            if (codes.length > 0 && !isbn) setWrongCode(true)
           } catch {
             // A frame that can't be read; try the next one.
           }
@@ -146,8 +156,10 @@ export function ScanDialog({ onIsbn, onClose }: { onIsbn: (isbn: string) => void
     if (!file) return
     setPhotoError(false)
     try {
-      const codes = await readPhoto(await getReader(), file)
-      if (!accept(codes)) setPhotoError(true)
+      // A still photo is sharp, so one read is enough.
+      const isbn = firstIsbn(await readPhoto(await getReader(), file))
+      if (isbn) handOver(isbn)
+      else setPhotoError(true)
     } catch {
       setPhotoError(true)
     }
@@ -169,6 +181,9 @@ export function ScanDialog({ onIsbn, onClose }: { onIsbn: (isbn: string) => void
 
   function changeZoom(value: number) {
     setZoomValue(value)
+    // Frames read while the lens zooms are blurry: start counting again once it has settled.
+    settledAt.current = performance.now() + SETTLE_MS
+    confirmer.current.reset()
     if (track) void applyZoom(track, value)
   }
 
@@ -323,6 +338,11 @@ export function ScanDialog({ onIsbn, onClose }: { onIsbn: (isbn: string) => void
       </div>
     </div>
   )
+}
+
+/** The first ISBN among the barcodes read, if any. */
+function firstIsbn(codes: { rawValue: string }[]): string | null {
+  return codes.map((c) => isbnFromBarcode(c.rawValue)).find((x): x is string => !!x) ?? null
 }
 
 /** Copies the part of the frame under the guide box into `canvas`, at the video's full resolution. */
