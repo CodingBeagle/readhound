@@ -16,16 +16,16 @@ This is the design document for the app and the specification it is implemented 
 
 ## Book sources
 
-**Version 1:** Open Library is the only catalog source. Manual entry is the fallback when a book can't be found. The API is documented at [openlibrary.org/developers/api](https://openlibrary.org/developers/api).
+**Sources:** Open Library is the main catalog source. Google Books is the second, asked only when Open Library finds nothing and only once the reader has saved their own Google Books API key (see "Google Books adapter"). Manual entry is the fallback when no source finds a book. The Open Library API is documented at [openlibrary.org/developers/api](https://openlibrary.org/developers/api).
 
-**Extensibility:** each catalog is an adapter behind one shared interface, so more sources (such as Google Books) can be added later as extra fallbacks without changing the rest of the app. Each adapter can:
+**Extensibility:** each catalog is an adapter behind one shared interface, so more sources can be added as extra fallbacks without changing the rest of the app. Each adapter can:
 
 - search by free text (title, author or both)
 - look up a book by ISBN
 - fetch full details for an edition and its work
 - return results in the app's own book format, tagged with the source name and the source's ID
 
-**Lookup order:** the app asks each configured source in priority order and shows results from the first one that returns matches. If nothing is found, it offers manual entry, prefilled with what the user already typed.
+**Lookup order:** the app asks each configured source in priority order (Open Library, then Google Books) and shows results from the first one that returns matches. This applies to ISBN lookups (typed or scanned), text searches and the Goodreads import. An error from the first source is shown as an error; a fallback source that fails (no answer, refused key, quota used up) counts as finding nothing. If nothing is found, it offers manual entry, prefilled with what the user already typed. Recommendations stay on Open Library: Google Books skips subject and popularity searches, which only recommendations use.
 
 **Open Library rules to respect:**
 
@@ -40,7 +40,7 @@ This is the design document for the app and the specification it is implemented 
 Types are written in TypeScript notation for precision; the tech stack is still open, so translate as needed.
 
 ```ts
-type SourceId = "openlibrary" | "manual";   // extend with "googlebooks" etc. later
+type SourceId = "openlibrary" | "googlebooks" | "manual";
 
 interface SourceRef { source: SourceId; id: string }   // e.g. { source: "openlibrary", id: "OL21745884W" }
 
@@ -78,7 +78,7 @@ interface BookSource {
 }
 ```
 
-A `SourceRegistry` holds the adapters in priority order (version 1: `[OpenLibrarySource]`). The UI only talks to the registry, never to an adapter directly.
+A `SourceRegistry` holds the adapters in priority order (`[OpenLibrarySource, GoogleBooksSource]`). The UI only talks to the registry, never to an adapter directly. A search hit links to the edition picker at `/library/work/:id`, with `?source=googlebooks` for Google Books hits (Open Library is the default).
 
 ### Open Library adapter
 
@@ -109,6 +109,29 @@ A `SourceRegistry` holds the adapters in priority order (version 1: `[OpenLibrar
 - Result filtering: drop works whose title starts with "Summary of", "Summary and Analysis", "Study Guide" or "SUMMARY" (case-insensitive). Sort by relevance as returned, then by `edition_count` as a tie-breaker.
 - Cache search responses for 24 hours and edition and work responses for 30 days, keyed by URL.
 - Typing a valid ISBN-10 or ISBN-13 (hyphens and spaces stripped, checksum valid) into search runs `lookupIsbn` first.
+
+### Google Books adapter
+
+Google Books stopped answering requests without an API key in November 2026 (keyless calls get HTTP 429 with a daily quota of 0). Readhound has no backend, so it can't hold a shared secret; instead each reader can paste their own free key in Profile › Books › Book sources. Until a key is saved, the adapter makes no requests and finds nothing.
+
+| Operation | Endpoint (every call adds `key=<the reader's key>`) |
+| --- | --- |
+| Search | `GET https://www.googleapis.com/books/v1/volumes?q=…&printType=books&maxResults=20`; `title` / `author` / `isbn` become `intitle:` / `inauthor:` / `isbn:` terms |
+| ISBN lookup | `GET …/volumes?q=isbn:{isbn}`, then the full volume for the first hit (the hit alone if that fails) |
+| Edition and work | `GET …/volumes/{id}` |
+
+**Field mapping notes:**
+
+- Google Books has no works: a volume is one edition and also its own work (same `SourceRef` id). `listEditions` returns just that volume, and search results have `editionCount` 1 and no `firstPublishYear` (`publishedDate` is the edition's date, often a translation's).
+- Authors have no ids; the name is the author's `SourceRef.id` within this source.
+- `language` is ISO 639-1 (`da`); map to the stored ISO 639-2/B code (`dan`). Unknown codes pass through, `un` is dropped.
+- `printedPageCount` wins over `pageCount`. `industryIdentifiers` give `isbn10` / `isbn13`. `categories` such as `Fiction / Literary` are split into subjects.
+- Covers are `imageLinks.thumbnail` over https, with `&edge=curl` removed. Descriptions can hold simple HTML, turned into plain text with paragraph breaks.
+- Magazines and untitled volumes are dropped from search results.
+
+**Behaviour:** at most 2 requests per second, the same retry and cache rules as Open Library (searches 24 hours, volumes 30 days, keyed by URL, which includes the key). Search results and the add step say "Not on Open Library, found on Google Books", and a book's details link to its Google Books page.
+
+**The key** is a per-device preference in `localStorage` (`readhound.googleBooksKey`), never in the database or backups. Saving first tries one lookup with the key: a refusal (HTTP 400 or 403) is shown and the key is not saved; a used-up quota (429) or no answer still saves it, with a note. Profile shows whether Google Books is on, a Remove key button, and steps for getting a key (Google Cloud console: create a project, enable the Books API, create an API key, optionally restrict it to the Books API). The free quota is 1,000 requests a day per key.
 
 ## Data model
 
@@ -585,7 +608,7 @@ Mobile-first: a bottom tab bar with four tabs. On wide screens it becomes a side
 | Home | Currently reading cards with progress bar, quick "I'm on page N" input and finish forecast; pages read today, this week, this month and this year; current streak; goal pace; active reading challenges; next in series; a peek at the book world map |
 | Library | **Find a book to add** box at the top (Open Library search by text or ISBN, plus a Scan button). Typing puts `?find=` in the URL and the results replace the library list until the ✕ ("Back to my library") is pressed; a work opens at `/library/work/:workId` with the edition picker; "Add manually" at the bottom of results and on empty results. Below it: filter by status (to read, reading, finished, DNF pile), list, category, series, language; sort by added, title, author, finished date, rating; list, grid or shelf view; links to For you and Series. There is no separate Search tab: finding and adding books lives here. Old links `/search?q=…`, `/search?scan=1` and `/search/work/:id` redirect to `/library?find=…`, `/library?scan=1` and `/library/work/:id` |
 | Stats | Period filter; sections matching the stat groups; a Zico's Wrapped link per year with finished books; a link to the book world map (`/map`) |
-| Profile | Five sub-tabs, the open one in the URL (`/profile?tab=…`, Goals has none; unknown values fall back to Goals; `profileLink()` in `src/ui/profile/ProfileTabs.tsx`): **Goals** (achievements level card, reading challenges, yearly goal, weekly pages goal), **Books** (lists, categories + genre suggestions, preferred languages), **Look** (theme, Zico’s wardrobe, Zico’s book quotes, sounds), **Data** (backup and export, Goodreads import, danger zone), **About** (version, landing page link, demo mode and its demo-only switches) |
+| Profile | Five sub-tabs, the open one in the URL (`/profile?tab=…`, Goals has none; unknown values fall back to Goals; `profileLink()` in `src/ui/profile/ProfileTabs.tsx`): **Goals** (achievements level card, reading challenges, yearly goal, weekly pages goal), **Books** (lists, categories + genre suggestions, book sources (Google Books key), preferred languages), **Look** (theme, Zico’s wardrobe, Zico’s book quotes, sounds), **Data** (backup and export, Goodreads import, danger zone), **About** (version, landing page link, demo mode and its demo-only switches) |
 
 **Book detail** (from anywhere): cover, effective metadata with an edit button, status control, reads history with sessions, notes, a quotes card into the book's quote library, lists and categories, series (with detection suggestions), rating, link to Open Library.
 
@@ -884,7 +907,7 @@ The TypeScript types in this document are meant to be used directly (they live i
 - **Dexie versions** (`src/db/schema.ts`): 1 the core tables, 2 `series` and `seriesMembers`, 3 `covers`, 4 `challenges`, 5 `fileHandles` (the backup file's handle, device-only, not in backups). A new table or index is a new `this.version(n)` call; earlier versions are never edited.
 - **Backup format versions** (`BACKUP_VERSION` in `src/db/backup.ts`): 1 core tables, 2 adds series, 3 cover photos, 4 challenges. Every version up to the current one still imports. A new optional field on an existing record needs no bump; a new table does.
 - **Settings:** the `settings` table holds key/value preferences that belong to the library and go into backups. Every key is a constant in `src/domain/settings.ts` and must never be renamed (old backups use it). Read and write them with `getSetting` / `putSetting` / `deleteSetting` (`src/db/settings.ts`) or the live `useSetting` hook (`src/ui/hooks/useSetting.ts`).
-- **Per-device preferences** live in `localStorage`, not in the database or backups: `readhound.theme` (theme), `readhound.demo` (demo mode on), `readhound.barkSound` (the bark sound) and `readhound.bookCount.<database name>` (books last seen, for noticing a lost library).
+- **Per-device preferences** live in `localStorage`, not in the database or backups: `readhound.theme` (theme), `readhound.demo` (demo mode on), `readhound.barkSound` (the bark sound), `readhound.googleBooksKey` (the reader's Google Books API key) and `readhound.bookCount.<database name>` (books last seen, for noticing a lost library).
 - **Demo database:** demo mode opens a second IndexedDB database, `readhound-demo`, seeded from `src/demo/sampleLibrary.ts` through the backup restore path. `seedDemo()` refuses any other database name, so sample data can never reach the real library.
 
 ## Non-functional requirements

@@ -1,0 +1,24 @@
+{
+  "kind": "books#volume",
+  "id": "kokonDA0001",
+  "volumeInfo": {
+    "title": "Kokon",
+    "subtitle": "Roman",
+    "authors": ["Zhang Yueran"],
+    "publishedDate": "2025-03-14",
+    "description": "<p>A sample <i>full</i> description.</p><p>Second paragraph &amp; more.</p>",
+    "industryIdentifiers": [
+      { "type": "ISBN_10", "identifier": "877591075X" },
+      { "type": "ISBN_13", "identifier": "9788775910755" }
+    ],
+    "pageCount": 404,
+    "printedPageCount": 398,
+    "printType": "BOOK",
+    "categories": ["Fiction / Literary", "Fiction / Family Life"],
+    "imageLinks": {
+      "smallThumbnail": "http://books.google.com/books/content?id=kokonDA0001&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+      "thumbnail": "http://books.google.com/books/content?id=kokonDA0001&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+    },
+    "language": "da"
+  }
+}

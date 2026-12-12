@@ -1,10 +1,10 @@
 /**
  * Book source contract, from the design doc ("Source adapter interface").
- * Every catalog (Open Library now, Google Books etc. later) implements
+ * Every catalog (Open Library, Google Books) implements
  * `BookSource` and returns data in these shapes.
  */
 
-export type SourceId = 'openlibrary' | 'manual' // extend with "googlebooks" etc. later
+export type SourceId = 'openlibrary' | 'googlebooks' | 'manual'
 
 /** A record's identity in its source, e.g. { source: "openlibrary", id: "OL21745884W" }. */
 export interface SourceRef {

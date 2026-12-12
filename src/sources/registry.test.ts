@@ -1,14 +1,16 @@
 import { HttpClient } from './http'
+import { googleBooksFixtureFetch } from './googlebooks/fixtureFetch'
+import { GoogleBooksSource } from './googlebooks/GoogleBooksSource'
 import { fixtureFetch } from './openlibrary/fixtureFetch'
 import { OpenLibrarySource } from './openlibrary/OpenLibrarySource'
 import { SourceRegistry } from './registry'
-import type { BookSource, SearchResult } from './types'
+import type { BookSource, SearchResult, SourceId } from './types'
 
 function registry() {
   return new SourceRegistry([new OpenLibrarySource(new HttpClient({ fetch: fixtureFetch, sleep: async () => {} }))])
 }
 
-function stubSource(id: 'openlibrary' | 'manual', results: SearchResult[]): BookSource {
+function stubSource(id: SourceId, results: SearchResult[]): BookSource {
   return {
     id,
     search: vi.fn(async () => results),
@@ -48,6 +50,28 @@ describe('SourceRegistry', () => {
     const fallback = stubSource('manual', [result])
     const outcome = await new SourceRegistry([empty, fallback]).search({ text: 'x' })
     expect(outcome).toEqual({ kind: 'results', source: 'manual', results: [result] })
+  })
+
+  it('treats a failing fallback source as finding nothing', async () => {
+    const empty = stubSource('openlibrary', [])
+    const failing = { ...stubSource('googlebooks', []), search: vi.fn(async () => Promise.reject(new Error('HTTP 429'))), lookupIsbn: async () => Promise.reject(new Error('HTTP 429')) }
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const registry = new SourceRegistry([empty, failing])
+    expect(await registry.search({ text: 'x' })).toEqual({ kind: 'none' })
+    expect(await registry.lookupIsbn('9788775910755')).toBeNull()
+    warn.mockRestore()
+  })
+
+  it('still throws when the first source fails', async () => {
+    const failing = { ...stubSource('openlibrary', []), search: vi.fn(async () => Promise.reject(new Error('offline'))) }
+    await expect(new SourceRegistry([failing, stubSource('googlebooks', [result])]).search({ text: 'x' })).rejects.toThrow('offline')
+  })
+
+  it('looks an ISBN up on Google Books when Open Library lacks it', async () => {
+    const http = () => new HttpClient({ fetch: async (input, init) => (String(input).includes('googleapis') ? googleBooksFixtureFetch : fixtureFetch)(input, init), sleep: async () => {} })
+    const registry = new SourceRegistry([new OpenLibrarySource(http()), new GoogleBooksSource(http(), () => 'k')])
+    expect(await registry.search({ text: '9788775910755' })).toMatchObject({ kind: 'isbn', source: 'googlebooks', edition: { title: 'Kokon', language: 'dan' } })
+    expect(await registry.search({ text: 'Kokon' })).toMatchObject({ kind: 'results', source: 'googlebooks', results: [{ title: 'Kokon' }] })
   })
 
   it('stops at the first source with matches', async () => {

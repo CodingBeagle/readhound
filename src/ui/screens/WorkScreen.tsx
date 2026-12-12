@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 
 import { useServices } from '@/app/services'
 import { DEFAULT_PREFERRED_LANGUAGES, orderEditions } from '@/domain/editions'
@@ -13,17 +13,19 @@ import { Button } from '@/ui/components/ui/button'
 import { useOnline } from '@/ui/hooks/useDebounced'
 import { usePreferredLanguages } from '@/ui/hooks/useSetting'
 import { EmptyState } from '@/ui/layout/EmptyState'
+import { workSource } from '@/ui/search/links'
 
 /** Work detail with the edition picker. */
 export function WorkScreen() {
   const { workId = '' } = useParams()
+  const source = workSource(useSearchParams()[0].get('source'))
   const { sources, db } = useServices()
   const result = (useLocation().state as { result?: SearchResult } | null)?.result
   const online = useOnline()
 
   const editions = useQuery({
-    queryKey: ['editions', workId],
-    queryFn: () => sources.get('openlibrary')!.listEditions({ source: 'openlibrary', id: workId }),
+    queryKey: ['editions', source, workId],
+    queryFn: async () => (await sources.get(source)?.listEditions({ source, id: workId })) ?? [],
     enabled: online,
   })
   const preferred = usePreferredLanguages()

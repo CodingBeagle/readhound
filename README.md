@@ -18,7 +18,7 @@ Readhound is a mobile-first Progressive Web App. There is no account and no serv
 
 ## Features
 
-- **Find books fast:** search [Open Library](https://openlibrary.org) by title, author or ISBN, scan a book's barcode with the camera, or enter a book by hand. Every detail of a found book can be edited, and books are tracked as the edition you own.
+- **Find books fast:** search [Open Library](https://openlibrary.org) by title, author or ISBN (with [Google Books](https://books.google.com) as a fallback once you add your own free API key), scan a book's barcode with the camera, or enter a book by hand. Every detail of a found book can be edited, and books are tracked as the edition you own.
 - **Reading progress:** statuses to read, reading, finished and DNF, quick "I'm on page N" logging as dated reading sessions, and rereads as separate reads.
 - **Your library, your way:** custom lists, genres suggested automatically, an owned flag, cover photos, and list, grid or bookshelf views.
 - **Series:** series detected from Wikidata and Open Library, with what you've read, what's missing and what comes next.
@@ -73,7 +73,7 @@ src/
   i18n/       UI strings (English; kept in one file so more languages can be added)
   landing/    the landing page at /welcome/
   lib/        small shared helpers
-  sources/    book source adapters and registry (Open Library, Wikidata lookups)
+  sources/    book source adapters and registry (Open Library, Google Books, Wikidata lookups)
   ui/         screens, layout, components and hooks (shadcn/ui lives in ui/components/ui)
 welcome/      HTML entry of the landing page (second Vite entry)
 public/       static files: logo, app icons, link preview image
@@ -86,7 +86,7 @@ The full specification, covering the data model, the Open Library adapter, statu
 
 ## Book sources
 
-`src/sources/` is a pluggable book-source layer: a `BookSource` interface, a `SourceRegistry` that asks sources in priority order (the UI only talks to the registry), ISBN helpers, a throttled and cached HTTP client, and the Open Library adapter. More catalogs can be added as extra sources without touching the rest of the app.
+`src/sources/` is a pluggable book-source layer: a `BookSource` interface, a `SourceRegistry` that asks sources in priority order (the UI only talks to the registry), ISBN helpers, a throttled and cached HTTP client, the Open Library adapter and the Google Books adapter (asked when Open Library finds nothing, only with the reader's own API key). More catalogs can be added as extra sources without touching the rest of the app.
 
 Open Library asks apps to identify themselves with `User-Agent: Readhound/<version> (<contact email>)`. Browsers can't send that header to Open Library (its CORS rules reject it), so the web app doesn't, and it throttles itself to Open Library's limit for unidentified clients of 1 request per second. Outside the browser the header is sent, with the contact email from `VITE_OPENLIBRARY_CONTACT_EMAIL` if set.
 
@@ -103,4 +103,4 @@ Every push to `main` builds the app and publishes it to GitHub Pages at https://
 
 ## Privacy
 
-Readhound has no backend and no accounts. Network calls go to Open Library and Wikidata for book data. The deployed site also sends an anonymous page-load count to [GoatCounter](https://www.goatcounter.com/) under the fixed names `landing` and `app`, with no cookies, routes or book data. Counting only happens when the build sets `VITE_GOATCOUNTER_ENDPOINT`, and it is skipped on localhost, in automated browsers and in demo mode (`src/lib/visitCount.ts`).
+Readhound has no backend and no accounts. Network calls go to Open Library and Wikidata for book data, and to Google Books only if the reader saves their own API key (kept on the device, not in backups). The deployed site also sends an anonymous page-load count to [GoatCounter](https://www.goatcounter.com/) under the fixed names `landing` and `app`, with no cookies, routes or book data. Counting only happens when the build sets `VITE_GOATCOUNTER_ENDPOINT`, and it is skipped on localhost, in automated browsers and in demo mode (`src/lib/visitCount.ts`).
