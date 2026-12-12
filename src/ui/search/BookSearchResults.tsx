@@ -8,6 +8,7 @@ import { BookCover } from '@/ui/books/BookCover'
 import { Button } from '@/ui/components/ui/button'
 import { useDebounced, useDelayedFlag, useOnline } from '@/ui/hooks/useDebounced'
 import { EmptyState } from '@/ui/layout/EmptyState'
+import { workLink } from '@/ui/search/links'
 
 /** Search input is debounced by 400 ms; the loading state appears after 300 ms (design doc). */
 const DEBOUNCE_MS = 400
@@ -53,8 +54,12 @@ export function BookSearchResults({ text }: { text: string }) {
       {search.data?.kind === 'isbn' && (
         <>
           <p className="mb-2 text-sm text-muted-foreground">{t.screens.search.isbnMatch}</p>
+          {search.data.source === 'googlebooks' && <p className="mb-2 text-xs text-muted-foreground">{t.screens.search.fromGoogleBooks}</p>}
           <IsbnResult edition={search.data.edition} />
         </>
+      )}
+      {search.data?.kind === 'results' && search.data.source === 'googlebooks' && (
+        <p className="mb-2 text-xs text-muted-foreground">{t.screens.search.fromGoogleBooks}</p>
       )}
       {search.data?.kind === 'results' && (
         <ul className="flex flex-col gap-1">
@@ -91,7 +96,7 @@ function WorkResult({ result }: { result: SearchResult }) {
   )
   return (
     <Link
-      to={`/library/work/${result.work.id}`}
+      to={workLink(result.work)}
       state={{ result }}
       className="flex min-h-11 gap-3 rounded-lg p-2 hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
     >

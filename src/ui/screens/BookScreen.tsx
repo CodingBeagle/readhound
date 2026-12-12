@@ -296,6 +296,13 @@ const EDIT_FIELDS: { field: EditableField; label: string; type?: 'number' | 'url
   { field: 'coverUrl', label: t.screens.manual.coverUrl, type: 'url' },
 ]
 
+/** The edition's page in the catalog it came from. */
+function catalogLink({ sourceRef }: Edition): { url: string; label: string } | undefined {
+  if (sourceRef?.source === 'openlibrary') return { url: `https://openlibrary.org/books/${sourceRef.id}`, label: b.openLibrary }
+  if (sourceRef?.source === 'googlebooks') return { url: `https://books.google.com/books?id=${encodeURIComponent(sourceRef.id)}`, label: b.googleBooks }
+  return undefined
+}
+
 function Details({ book, rawEdition }: { book: BookView; rawEdition: Edition }) {
   const [editing, setEditing] = useState(false)
   const e = book.edition
@@ -307,7 +314,7 @@ function Details({ book, rawEdition }: { book: BookView; rawEdition: Edition }) 
     [b.format, e.format && t.formats[e.format]],
     [b.isbn, e.isbn13 ?? e.isbn10],
   ]
-  const olUrl = rawEdition.sourceRef?.source === 'openlibrary' ? `https://openlibrary.org/books/${rawEdition.sourceRef.id}` : undefined
+  const catalog = catalogLink(rawEdition)
 
   if (editing) return <EditDetails rawEdition={rawEdition} onDone={() => setEditing(false)} />
   return (
@@ -326,10 +333,10 @@ function Details({ book, rawEdition }: { book: BookView; rawEdition: Edition }) 
         <Button variant="outline" onClick={() => setEditing(true)}>
           {b.editDetails}
         </Button>
-        {olUrl && (
+        {catalog && (
           <Button asChild variant="ghost">
-            <a href={olUrl} target="_blank" rel="noreferrer">
-              {b.openLibrary}
+            <a href={catalog.url} target="_blank" rel="noreferrer">
+              {catalog.label}
               <ExternalLink />
             </a>
           </Button>

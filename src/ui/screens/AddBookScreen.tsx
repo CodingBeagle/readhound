@@ -149,6 +149,7 @@ export function AddBookScreen() {
               .filter(Boolean)
               .join(' · ')}
           </span>
+          {edition.edition.source === 'googlebooks' && <span className="text-xs text-muted-foreground">{t.screens.search.fromGoogleBooks}</span>}
         </div>
       </div>
       {/* No cover in the catalog: offer a photo of my copy (design doc, Cover photos). */}

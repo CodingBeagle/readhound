@@ -13,6 +13,9 @@ import { ReadhoundDB } from '@/db/schema'
 import { t } from '@/i18n'
 import { dayLabel } from '@/ui/format'
 import { HttpClient } from '@/sources/http'
+import { googleBooksFixtureFetch } from '@/sources/googlebooks/fixtureFetch'
+import { GoogleBooksSource } from '@/sources/googlebooks/GoogleBooksSource'
+import { googleBooksKey } from '@/lib/googleBooksKey'
 import { fixtureFetch } from '@/sources/openlibrary/fixtureFetch'
 import { OpenLibrarySource } from '@/sources/openlibrary/OpenLibrarySource'
 import { SourceRegistry } from '@/sources/registry'
@@ -51,7 +54,9 @@ beforeEach(async () => {
     // ignore
   }
   wikidataAnswer = { results: { bindings: [] } }
-  const sources = new SourceRegistry([new OpenLibrarySource(http)])
+  // Google Books is only asked once a key is saved in Profile > Books (localStorage, cleared above).
+  const googleHttp = new HttpClient({ fetch: googleBooksFixtureFetch, sleep: async () => {} })
+  const sources = new SourceRegistry([new OpenLibrarySource(http), new GoogleBooksSource(googleHttp, googleBooksKey)])
   const seriesDetector = new SeriesDetector({
     wikidata: new WikidataSeriesLookup(new HttpClient({ fetch: wikidataFetch, sleep: async () => {} })),
     getEdition: async (ref) => (await sources.get(ref.source)?.getEdition(ref)) ?? null,
@@ -189,6 +194,55 @@ describe('barcode scanning', () => {
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/book\//))
     const edition = (await services.db.editions.toArray())[0]!
     expect(edition).toMatchObject({ isbn13: '9788702173543', language: 'dan' })
+  })
+
+  it('finds an ISBN Open Library lacks on Google Books once a key is saved, and adds it', async () => {
+    const user = userEvent.setup()
+    const b = t.screens.profile.bookSources
+    const router = renderAt('/profile?tab=books')
+    expect(await screen.findByText(b.off)).toBeInTheDocument()
+    await user.type(screen.getByLabelText(b.keyLabel), '  my-key  ')
+    await user.click(screen.getByRole('button', { name: b.save }))
+    expect(await screen.findByText(b.saved)).toBeInTheDocument()
+    expect(screen.getByText(b.on)).toBeInTheDocument()
+    expect(localStorage.getItem('readhound.googleBooksKey')).toBe('my-key')
+
+    await act(() => router.navigate('/add/isbn/9788775910755'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/add'))
+    expect(await screen.findByText('Kokon')).toBeInTheDocument()
+    expect(screen.getByText(t.screens.search.fromGoogleBooks)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: t.screens.add.submit }))
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/book\//))
+    expect(await screen.findByRole('link', { name: t.screens.book.googleBooks })).toHaveAttribute('href', 'https://books.google.com/books?id=kokonDA0001')
+    const edition = (await services.db.editions.toArray())[0]!
+    expect(edition).toMatchObject({ sourceRef: { source: 'googlebooks', id: 'kokonDA0001' }, isbn13: '9788775910755', language: 'dan', pageCount: 398 })
+  })
+
+  it('searches Google Books when Open Library finds nothing, and picks the volume as the edition', async () => {
+    localStorage.setItem('readhound.googleBooksKey', 'my-key')
+    const user = userEvent.setup()
+    const router = renderAt('/library')
+    await user.type(screen.getByLabelText(t.screens.search.label), 'Kokon')
+    expect(await screen.findByText(t.screens.search.fromGoogleBooks, {}, { timeout: 3000 })).toBeInTheDocument()
+    await user.click(screen.getByText('Kokon'))
+    await waitFor(() => expect(router.state.location.search).toBe('?source=googlebooks'))
+    const editions = await screen.findAllByRole('link', { name: /Kokon/ })
+    expect(editions[0]).toHaveTextContent('DAN')
+    await user.click(editions[0]!)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/add'))
+  })
+
+  it('refuses a key Google rejects and keeps Google Books off', async () => {
+    const google = services.sources.get('googlebooks') as GoogleBooksSource
+    vi.spyOn(google, 'checkKey').mockResolvedValue('invalid')
+    const user = userEvent.setup()
+    const b = t.screens.profile.bookSources
+    renderAt('/profile?tab=books')
+    await user.type(await screen.findByLabelText(b.keyLabel), 'wrong')
+    await user.click(screen.getByRole('button', { name: b.save }))
+    expect(await screen.findByText(b.invalid)).toBeInTheDocument()
+    expect(screen.getByText(b.off)).toBeInTheDocument()
+    expect(localStorage.getItem('readhound.googleBooksKey')).toBeNull()
   })
 
   it('closes the scanner with Escape', async () => {

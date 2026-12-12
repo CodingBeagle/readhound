@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 
 import { CollectionsRepository, db as defaultDb, IndexedDbCache, LibraryRepository, ReadhoundDB, SeriesRepository, systemClock, type Clock } from '@/db'
 import { DEMO_DB_NAME, seedDemo } from '@/demo/seed'
+import { googleBooksKey } from '@/lib/googleBooksKey'
 import { createDefaultRegistry, createGenreLookup, createSeriesDetector, type SeriesDetector, type SourceRegistry, type WikidataGenreLookup } from '@/sources'
 
 export interface Services {
@@ -54,7 +55,7 @@ function writeDemoFlag(on: boolean) {
 // oxlint-disable-next-line only-export-components
 export function createServices(db: ReadhoundDB = defaultDb, clock: Clock = systemClock): Services {
   const cache = new IndexedDbCache(db)
-  const sources = createDefaultRegistry(cache)
+  const sources = createDefaultRegistry(cache, googleBooksKey)
   return {
     db,
     clock,

@@ -40,7 +40,7 @@ domain/ (record types and pure logic: transitions, sessions, stats, achievements
 
 - **domain/** is pure TypeScript: no Dexie, no React, no fetch. Stats, rules and formulas live here and are unit tested against fixed data.
 - **db/** owns every write to IndexedDB (UI code only reads, through live queries). Repositories (`LibraryRepository`, `CollectionsRepository`, `SeriesRepository`, plus function modules) do multi-table writes in one transaction. Read models (`db/queries.ts`, `db/stats.ts`) join tables for screens.
-- **sources/** is the pluggable book catalog layer: `BookSource` interface (`sources/types.ts`), `SourceRegistry` (asks sources in priority order; the UI only talks to the registry), the Open Library adapter, a throttled and cached `HttpClient`, Wikidata lookups for series and genres.
+- **sources/** is the pluggable book catalog layer: `BookSource` interface (`sources/types.ts`), `SourceRegistry` (asks sources in priority order; the UI only talks to the registry; a failing fallback source counts as no match), the Open Library adapter, the Google Books fallback adapter (only with the reader's own key, `lib/googleBooksKey.ts`), a throttled and cached `HttpClient`, Wikidata lookups for series and genres.
 - **ui/** reads data through live queries (`dexie-react-hooks`), so screens update by themselves after any write. TanStack Query is used only for network calls (Open Library searches and lookups).
 - **Services** (`src/app/services.tsx`) bundle the database, repositories, sources and an injectable `Clock`. Tests pass their own services; demo mode swaps in a second database.
 
@@ -92,6 +92,7 @@ src/
   sources/
     registry.ts, types.ts, http.ts, isbn.ts, index.ts (createDefaultRegistry etc.)
     openlibrary/           adapter, mappers, recorded fixtures (__fixtures__), fixtureFetch for tests
+    googlebooks/           fallback adapter (reader's own API key), mappers, sample fixtures, googleBooksFixtureFetch
     series/                Wikidata + Open Library series detection
     genres/                Wikidata genre lookup (P136)
   ui/
@@ -114,7 +115,7 @@ src/
     format.ts              shared display formatting (formatNumber, dayLabel, monthLabel, languageName, countryName)
   i18n/en.ts               every UI string, accessed as `t` from `@/i18n`
   landing/                 landing page (LandingPage, copy.ts, StoryNote, festive.ts, landing.css)
-  lib/                     visitCount (GoatCounter), feedback (GitHub issue link), demoLink, utils (cn)
+  lib/                     visitCount (GoatCounter), feedback (GitHub issue link), demoLink, googleBooksKey, utils (cn)
   demo/                    sample library generator and seedDemo
   index.css                Tailwind, theme tokens for all six themes, semantic utilities, animations
 scripts/                   Vite plugins (landingSeo prerender + sitemap/robots, ocrAssets) and generators
@@ -131,12 +132,12 @@ Imports use the `@/` alias for `src/`.
 - **Status vs. reads vs. sessions.** `status` is one of `to_read | reading | finished | dnf`. A `Read` is one attempt (rereads are new reads); at most one open read per entry. Progress is logged as `ReadingSession`s (`fromPage → toPage`, `startedAt`, `timeZone`). Status changes go through `planTransition` (`domain/transitions.ts`). `Read.startPage` holds pages read before the book was added (counted on no date); `Read.startUnknown` marks imported reads with a stand-in start date. Both are skipped by time-to-finish stats.
 - **Stats** are computed on demand from a joined `StatsModel` (`domain/stats/model.ts`) built by `loadStatsModel`. The counting rules in the design doc (finished reads count by `endedOn`, pages by session local date) apply everywhere. Achievements and challenge progress are also derived from data, never stored; only "already celebrated" ids are stored, in settings.
 - **Notes and quotes** are both `Note` records; `kind: 'quote'` makes a quote. They feed the quote library, Zico's saved-quote turns and Wrapped.
-- **Settings** (`settings` table, part of backups): keys only in `src/domain/settings.ts`; access only through `getSetting` / `putSetting` / `deleteSetting` (`db/settings.ts`) or `useSetting` / `usePreferredLanguages` (`ui/hooks/useSetting.ts`). Per-device preferences that must not be in backups use `localStorage` (`readhound.theme`, `readhound.demo`, `readhound.barkSound`, `readhound.bookCount.<db>`).
+- **Settings** (`settings` table, part of backups): keys only in `src/domain/settings.ts`; access only through `getSetting` / `putSetting` / `deleteSetting` (`db/settings.ts`) or `useSetting` / `usePreferredLanguages` (`ui/hooks/useSetting.ts`). Per-device preferences that must not be in backups use `localStorage` (`readhound.theme`, `readhound.demo`, `readhound.barkSound`, `readhound.googleBooksKey`, `readhound.bookCount.<db>`).
 - **Dexie versions and backup format.** Dexie schema versions in `db/schema.ts`: 1 core, 2 series, 3 covers, 4 challenges, 5 fileHandles (backup file handle, never in backups). Backup `BACKUP_VERSION` in `db/backup.ts` is 4 (2 series, 3 covers, 4 challenges); all older versions must keep importing.
 - **Demo mode.** `/demo` (Profile › About) switches `Services` to a separate IndexedDB database `readhound-demo`, seeded from `src/demo/sampleLibrary.ts` through the backup restore path. Demo-only switches (`demoDecember`, `demoPyjamas`) live only in that database. Stats and visual work should be checked against the demo data.
 - **Themes.** Six themes (`classic`, `aurora`, `bookshop`, `journal`, `fantasy`, `midnight`) are a `data-theme` attribute on `<html>` that overrides CSS tokens in `src/index.css`. Components use semantic utilities (`surface`, `title`, `stat-value`, `fill-bar`, `btn-primary`, `banner`, `tint-cycle`, `no-scrollbar`) so every theme styles them automatically. Chart colours are `--chart-1..5`, a validated categorical palette rotated per theme.
 - **Zico's look** is layered: the reader's wardrobe (`zicoWardrobe` setting) is overridden by the season and the hour (`resolveLook` in `domain/wardrobe.ts`): all of December (local date) a Santa hat, 18:00–24:00 pyjamas and nightcap, 00:00–06:00 asleep (no quotes, no cheers). Phases come from `domain/season.ts`; React providers and hooks (`useFestive`, `useBedtimePhase`, `useLook`) from `ui/season/season.tsx`. Each night he dreams a mash-up of recent books (`domain/dreams.ts`, words in `t.dreams.words`), derived from the date and library, never stored. User-facing text calls him Zico (`t.mascot`); code names stay generic (`BeagleBuddy`, `HoundLogo`).
-- **Network.** Open Library (search, editions, ISBN, covers), Wikidata SPARQL (series, genres), GoatCounter (anonymous visit count, deploy builds only), self-hosted Tesseract OCR assets under `/ocr/`. All Open Library traffic goes through the throttled, cached `HttpClient` (1 request/s in the browser).
+- **Network.** Open Library (search, editions, ISBN, covers), Google Books (fallback, only with the reader's own API key), Wikidata SPARQL (series, genres), GoatCounter (anonymous visit count, deploy builds only), self-hosted Tesseract OCR assets under `/ocr/`. All Open Library traffic goes through the throttled, cached `HttpClient` (1 request/s in the browser).
 
 ## Rules for working on this codebase
 
@@ -151,7 +152,7 @@ Imports use the `@/` alias for `src/`.
 ### Tests
 
 - Tests must not depend on today's date or the time of day. Zico sleeps 00:00–06:00 and dresses up in December, so anything showing Zico, the weekly goal or Home needs a pinned clock: screen tests use `daytimeClock()` in `screens.test.tsx`; e2e specs use `page.clock.setSystemTime(...)` / `page.clock.install(...)` at midday on a fixed date. Repositories take a `Clock`; pass one instead of calling `new Date()` in logic.
-- Never hit live services from tests. Open Library is answered by recorded responses in `src/sources/openlibrary/__fixtures__` (unit: `fixtureFetch`; e2e: `e2e/fixtures.ts` route stubs); Wikidata by fixtures in `src/sources/series/__fixtures__`. Import `test`/`expect` from `e2e/fixtures.ts` in new e2e specs.
+- Never hit live services from tests. Open Library is answered by recorded responses in `src/sources/openlibrary/__fixtures__` (unit: `fixtureFetch`; e2e: `e2e/fixtures.ts` route stubs); Wikidata by fixtures in `src/sources/series/__fixtures__`; Google Books by sample responses in `src/sources/googlebooks/__fixtures__` (`googleBooksFixtureFetch`; it is off in e2e because no key is saved). Import `test`/`expect` from `e2e/fixtures.ts` in new e2e specs.
 - Unit tests sit next to the code (`*.test.ts(x)`). Pure logic belongs in `domain/` with a unit test; screen behaviour in `screens.test.tsx` or an e2e spec.
 - e2e runs on a phone-sized Chromium (Pixel 7, `Europe/Copenhagen`, `en-GB`) with the service worker blocked. Specs that open a Profile section must first open the right Profile tab.
 

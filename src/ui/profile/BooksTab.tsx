@@ -1,6 +1,6 @@
-import { ArrowDown, ArrowUp, Pencil, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ExternalLink, Pencil, Sparkles, Trash2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 
 import { useServices } from '@/app/services'
@@ -9,6 +9,8 @@ import { DEFAULT_PREFERRED_LANGUAGES } from '@/domain/editions'
 import { SETTING_PREFERRED_LANGUAGES } from '@/domain/settings'
 import type { Category } from '@/domain/types'
 import { t } from '@/i18n'
+import { googleBooksKey, saveGoogleBooksKey, subscribeGoogleBooksKey } from '@/lib/googleBooksKey'
+import { GoogleBooksSource } from '@/sources'
 import { Button } from '@/ui/components/ui/button'
 import { Field, Input, Select } from '@/ui/components/ui/input'
 import { useCollections } from '@/ui/hooks/useCollections'
@@ -18,12 +20,13 @@ import { Status } from '@/ui/profile/Status'
 
 const p = t.screens.profile
 
-/** Profile > Books: lists, categories and preferred edition languages. */
+/** Profile > Books: lists, categories, book sources and preferred edition languages. */
 export function BooksTab() {
   return (
     <>
       <ListsSection />
       <CategoriesSection />
+      <BookSourcesSection />
       <LanguagesSection />
     </>
   )
@@ -331,6 +334,79 @@ function LanguagesForm({ initial, message, setMessage }: { initial: string[]; me
         </div>
         <Status>{message ?? p.languages.hint}</Status>
       </form>
+    </Section>
+  )
+}
+
+// ---------- Book sources ----------
+
+const GOOGLE_BOOKS_CONSOLE = 'https://console.cloud.google.com/apis/library/books.googleapis.com'
+
+function BookSourcesSection() {
+  const { sources } = useServices()
+  const key = useSyncExternalStore(subscribeGoogleBooksKey, googleBooksKey, googleBooksKey)
+  const [draft, setDraft] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<string>()
+  const s = p.bookSources
+  const google = sources.get('googlebooks')
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault()
+    if (!draft.trim() || !(google instanceof GoogleBooksSource)) return
+    setBusy(true)
+    setMessage(s.checking)
+    const check = await google.checkKey(draft)
+    setBusy(false)
+    if (check === 'invalid') return setMessage(s.invalid)
+    saveGoogleBooksKey(draft)
+    setDraft('')
+    setMessage(check === 'ok' ? s.saved : check === 'quota' ? s.savedQuota : s.savedNoAnswer)
+  }
+
+  return (
+    <Section title={s.title}>
+      <p className="mb-3 text-sm text-muted-foreground">{s.intro}</p>
+      <p className="mb-3 text-sm font-medium">{key ? s.on : s.off}</p>
+      {key ? (
+        <Button
+          variant="outline"
+          className="mb-1 self-start"
+          onClick={() => {
+            saveGoogleBooksKey('')
+            setMessage(s.removed)
+          }}
+        >
+          {s.remove}
+        </Button>
+      ) : (
+        <form className="flex items-end gap-2" onSubmit={save}>
+          <Field label={s.keyLabel} className="flex-1">
+            <Input value={draft} onChange={(e) => setDraft(e.target.value)} autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} />
+          </Field>
+          <Button type="submit" disabled={busy || !draft.trim()}>
+            {s.save}
+          </Button>
+        </form>
+      )}
+      <Status>{message ?? s.privacy}</Status>
+      {!key && (
+        <details className="mt-2 text-sm">
+          <summary className="min-h-11 cursor-pointer py-2 font-medium">{s.howTitle}</summary>
+          <ol className="mb-2 list-decimal pl-5 text-muted-foreground">
+            {s.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p className="mb-2 text-muted-foreground">{s.quota}</p>
+          <Button asChild variant="outline" size="sm">
+            <a href={GOOGLE_BOOKS_CONSOLE} target="_blank" rel="noreferrer">
+              {s.console}
+              <ExternalLink />
+            </a>
+          </Button>
+        </details>
+      )}
     </Section>
   )
 }

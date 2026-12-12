@@ -87,7 +87,7 @@ export function usePickActions() {
   return {
     /** Resolves to the new entry id, or undefined when no edition could be found (the caller sends the reader to the edition picker). */
     async addToRead(result: SearchResult): Promise<string | undefined> {
-      const source = sources.get('openlibrary')
+      const source = sources.get(result.work.source)
       if (!source) return undefined
       const [editions, preferred] = await Promise.all([source.listEditions(result.work, { limit: 20 }), getSetting(db, SETTING_PREFERRED_LANGUAGES, DEFAULT_PREFERRED_LANGUAGES)])
       const edition = pickEdition(editions, preferred)

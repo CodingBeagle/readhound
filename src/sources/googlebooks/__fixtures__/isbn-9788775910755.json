@@ -1,0 +1,25 @@
+{
+  "kind": "books#volumes",
+  "totalItems": 1,
+  "items": [
+    {
+      "kind": "books#volume",
+      "id": "kokonDA0001",
+      "volumeInfo": {
+        "title": "Kokon",
+        "authors": ["Zhang Yueran"],
+        "publishedDate": "2025",
+        "description": "Sample description from the search response.",
+        "industryIdentifiers": [{ "type": "ISBN_13", "identifier": "9788775910755" }],
+        "pageCount": 400,
+        "printType": "BOOK",
+        "categories": ["Fiction"],
+        "imageLinks": {
+          "smallThumbnail": "http://books.google.com/books/content?id=kokonDA0001&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+          "thumbnail": "http://books.google.com/books/content?id=kokonDA0001&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+        },
+        "language": "da"
+      }
+    }
+  ]
+}
