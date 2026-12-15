@@ -1521,6 +1521,8 @@ export const en = {
     scanAgain: 'Scan another',
     addManually: 'Add manually',
     notFound: (isbn: string) => `Open Library doesn’t know ISBN ${isbn} yet. Fill in the details from your copy, and the ISBN is already filled in.`,
+    wrongNumber: 'Not the number under the barcode on your book?',
+    rescan: 'Scan again',
   },
 }
 

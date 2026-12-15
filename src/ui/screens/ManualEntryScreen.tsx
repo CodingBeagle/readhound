@@ -1,3 +1,4 @@
+import { ScanBarcode } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 
@@ -83,9 +84,15 @@ export function ManualEntryScreen() {
       <BackLink />
       <h1 className="text-2xl title">{m.title}</h1>
       {notFound ? (
-        <p role="status" className="surface mb-4 p-3 text-sm">
-          {t.scan.notFound(queryIsbn!)}
-        </p>
+        <div className="surface mb-4 flex flex-col items-start gap-2 p-3 text-sm">
+          <p role="status">{t.scan.notFound(queryIsbn!)}</p>
+          {/* A scan can misread; offer the way back to the scanner. */}
+          <p className="text-muted-foreground">{t.scan.wrongNumber}</p>
+          <Button type="button" variant="outline" size="sm" onClick={() => navigate('/library?scan=1', { replace: true })}>
+            <ScanBarcode />
+            {t.scan.rescan}
+          </Button>
+        </div>
       ) : (
         <p className="mb-4 text-sm text-muted-foreground">{m.intro}</p>
       )}
